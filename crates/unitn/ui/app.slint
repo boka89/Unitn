@@ -204,6 +204,7 @@ export component AppWindow inherits Window {
     in property <[string]> artist-bio-languages;
     in property <int> artist-bio-language: -1;
     callback pick-bio-language(int);
+    callback artist-choose-image();
     /// Back from an artist's page: to the Artists grid.
     function artist-back() {
         root.show-all-albums();
@@ -1354,6 +1355,7 @@ export component AppWindow inherits Window {
                             artist-bio-languages: root.artist-bio-languages;
                             artist-bio-language: root.artist-bio-language;
                             pick-bio-language(i) => { root.pick-bio-language(i); }
+                            choose-artist-image => { root.artist-choose-image(); }
                         }
                         if root.page == 9: ServerPage {
                             width: parent.width;

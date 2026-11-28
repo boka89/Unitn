@@ -2307,6 +2307,13 @@ impl App {
             let mut found = Vec::new();
             let mut missing = Vec::new();
             for (name, sample) in artists {
+                // A picture the user chose comes first.
+                if let Ok(Some(Some(photo))) = library.artist_image(&name) {
+                    if scanner::is_own_artist_photo(&photo) && photo.is_file() {
+                        found.push((name, photo));
+                        continue;
+                    }
+                }
                 if let Some(photo) = sample.as_deref().and_then(scanner::local_artist_image) {
                     found.push((name, photo));
                     continue;
@@ -2720,6 +2727,31 @@ impl App {
         }
         self.artist_info = info;
         self.show_artist_details();
+    }
+
+    /// "Change picture…" on an artist's page: the chosen image becomes the
+    /// artist's picture (copied into Unitn's artists folder).
+    pub fn set_own_artist_photo(&mut self, file: PathBuf) {
+        let Some(name) = self.open_artist.as_ref().map(|a| a.name.clone()) else { return };
+        let saved = std::fs::read(&file).ok().and_then(|data| scanner::save_own_artist_photo(&data, &self.paths.artists, &name));
+        let Some(path) = saved else {
+            self.show_toast("That file isn't a JPEG or PNG picture");
+            return;
+        };
+        if let Err(e) = self.library.set_artist_image(&name, Some(&path)) {
+            log(format!("artist picture: {e:#}"));
+        }
+        // Forget the old picture (and a decoded copy of this path).
+        self.thumbs.remove(&path);
+        if let Some(old) = self.artist_photos.insert(name.clone(), path) {
+            self.thumbs.remove(&old);
+        }
+        if let Some(ui) = self.ui() {
+            ui.set_artist_has_image(false);
+        }
+        self.refresh_artist(&name);
+        self.sync_thumbs();
+        self.show_toast(&format!("New picture for {name}"));
     }
 
     /// A language picked under the biography: used for every artist.
@@ -5981,6 +6013,14 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
         ui.on_fix_choose_image(move || {
             if let Some(file) = crate::dialogs::pick_cover_image() {
                 with(&app, |a| a.fix_set_local_image(file));
+            }
+        });
+    }
+    {
+        let app = app.clone();
+        ui.on_artist_choose_image(move || {
+            if let Some(file) = crate::dialogs::pick_artist_image() {
+                with(&app, |a| a.set_own_artist_photo(file));
             }
         });
     }

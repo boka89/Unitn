@@ -2,6 +2,18 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 0.7.5 — 2026-11-28
+
+The artist page, polished after **@jo-el414**'s testing (#43). Thanks!
+
+- **Easier to read**: the biography is bigger (15 px instead of 13 px) with more room around it.
+- **Show more / Show less** is now a button next to a "Biography" title above the text, so it
+  stays in the same place: closing the biography no longer moves an album under the mouse
+  (before, a second click could open an album). Clicking the short text opens it too.
+- **Your own artist picture**: point at the artist's picture and click **Change picture…** to
+  use a JPEG or PNG from your computer. It's kept in Unitn's artists folder and wins over an
+  `artist.jpg` next to the music and over downloaded photos.
+
 ## 0.7.4 — 2026-11-26
 
 From **@jo-el414**'s suggestions (#43, #46). Thanks!

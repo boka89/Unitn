@@ -59,7 +59,8 @@ no account and no tracking.
   off: the queue, the song and the position come back when you open it (can be turned off)
 - **Artist pages** with the artist's photo, Play / Shuffle, their albums and a biography from
   [TheAudioDB](https://www.theaudiodb.com) in your computer's language (several languages; can
-  be turned off). Missing artist photos are downloaded from TheAudioDB, then Wikimedia Commons
+  be turned off). Missing artist photos are downloaded from TheAudioDB, then Wikimedia Commons;
+  you can also use your own picture
 - **Statistics**: plays and listening time for the last 30 days or all time, top songs,
   artists, albums and genres, listening time per day and your library's totals. A song counts
   once you've listened to 30 seconds of it (half of a song shorter than a minute)

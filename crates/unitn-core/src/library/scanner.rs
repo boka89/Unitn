@@ -221,6 +221,31 @@ pub fn save_artist_photo(data: &[u8], dir: &Path, artist: &str) -> Option<PathBu
     Some(file)
 }
 
+/// Saves a picture the user chose for an artist (`Artist.own.jpg`). It wins
+/// over an `artist.jpg` in the music folder and over downloaded photos.
+pub fn save_own_artist_photo(data: &[u8], dir: &Path, artist: &str) -> Option<PathBuf> {
+    let ext = if data.starts_with(&[0x89, b'P', b'N', b'G']) {
+        "png"
+    } else if data.starts_with(&[0xFF, 0xD8]) {
+        "jpg"
+    } else {
+        return None;
+    };
+    fs::create_dir_all(dir).ok()?;
+    let stem = artist_file_stem(artist);
+    for old in ["jpg", "png"] {
+        let _ = fs::remove_file(dir.join(format!("{stem}.own.{old}")));
+    }
+    let file = dir.join(format!("{stem}.own.{ext}"));
+    fs::write(&file, data).ok()?;
+    Some(file)
+}
+
+/// Whether `path` is a picture the user chose (see `save_own_artist_photo`).
+pub fn is_own_artist_photo(path: &Path) -> bool {
+    path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.contains(".own."))
+}
+
 /// Moves an artist photo saved by an older version (a hashed name in the
 /// covers folder) into `dir` under the artist's name. Returns the new path,
 /// or `None` when it is already there or can't be moved.
@@ -297,6 +322,19 @@ pub fn local_artist_image(track: &Path) -> Option<PathBuf> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn own_artist_photo_replaces_the_last_one() {
+        let dir = std::env::temp_dir().join(format!("unitn-own-{}", std::process::id()));
+        let png = [0x89, b'P', b'N', b'G', 0, 0];
+        let jpg = [0xFF, 0xD8, 0xFF, 0];
+        let a = super::save_own_artist_photo(&png, &dir, "Band").unwrap();
+        assert!(super::is_own_artist_photo(&a) && a.exists());
+        let b = super::save_own_artist_photo(&jpg, &dir, "Band").unwrap();
+        assert!(!a.exists() && b.exists());
+        assert!(super::save_own_artist_photo(b"text", &dir, "Band").is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     use super::*;
 
     #[test]
