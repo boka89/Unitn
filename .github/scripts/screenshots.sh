@@ -124,8 +124,10 @@ run_theme() { # theme-number name
   click 347 170 3          # first artist: their page
   shot "$2-artist"
   if [ "$2" = light ]; then
-    click 290 352 2        # biography: Show more
+    click 390 309 2        # biography: Show more
     shot "$2-artist-bio-open"
+    xdotool mousemove 357 176; sleep 1   # pointing at the picture
+    shot "$2-artist-picture-hover"
   fi
   click 280 34 2           # back arrow: to the Artists grid
   shot "$2-artist-back"

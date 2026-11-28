@@ -182,6 +182,8 @@ export component AlbumsPage inherits Rectangle {
     in property <[string]> artist-bio-languages;
     in property <int> artist-bio-language;
     callback pick-bio-language(int);
+    /// "Change picture…": choose the artist's picture from the computer.
+    callback choose-artist-image();
     property <bool> bio-open: false;
     changed artist-name => { root.bio-open = false; }
 
@@ -253,6 +255,36 @@ export component AlbumsPage inherits Rectangle {
                         init => { self.opacity = 1; }
                         animate opacity { duration: 180ms; easing: ease-out; }
                     }
+                    // Desktop: pointing at the picture offers to change it.
+                    if !Theme.mobile: pic-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.choose-artist-image(); }
+                      Rectangle {
+                        y: parent.height - self.height;
+                        height: 44px;
+                        background: #000000a8;
+                        opacity: pic-touch.has-hover ? 1 : 0;
+                        animate opacity { duration: 120ms; }
+                        HorizontalLayout {
+                            alignment: center;
+                            spacing: 8px;
+                            Image {
+                                y: (parent.height - self.height) / 2;
+                                width: 18px;
+                                height: 18px;
+                                source: @image-url("icons/image-edit.svg");
+                                colorize: white;
+                            }
+                            Text {
+                                text: "Change picture…";
+                                color: white;
+                                font-size: 13px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                        }
+                      }
+                    }
                 }
                 VerticalLayout {
                     alignment: end;
@@ -317,18 +349,44 @@ export component AlbumsPage inherits Rectangle {
                 color: Theme.fg-muted;
                 font-size: 12px;
             }
-            // The biography: a few lines, "Show more" for all of it.
+            // The biography: a title with Show more / Show less (always in
+            // the same place, so the albums never slide under the pointer),
+            // then three lines or all of it.
             if root.artist-bio != "": VerticalLayout {
-                spacing: 6px;
-                // One line's height, to show exactly three lines when closed.
-                line-probe := Text {
-                    visible: false;
-                    height: 0px;
-                    text: "Ag";
-                    font-size: 13px;
+                spacing: 10px;
+                padding-top: 6px;
+                HorizontalLayout {
+                    spacing: 12px;
+                    alignment: start;
+                    Text {
+                        text: "BIOGRAPHY";
+                        color: Theme.fg-muted;
+                        font-size: 11px;
+                        font-weight: 700;
+                        letter-spacing: 1.5px;
+                        vertical-alignment: center;
+                    }
+                    if bio-text.preferred-height > 3 * line-probe.preferred-height + 1px: PillButton {
+                        height: 30px;
+                        text: root.bio-open ? "Show less" : "Show more";
+                        has-icon: false;
+                        clicked => { root.bio-open = !root.bio-open; }
+                    }
+                    Text {
+                        text: "from TheAudioDB";
+                        color: Theme.fg-muted;
+                        font-size: 11px;
+                        vertical-alignment: center;
+                    }
                 }
                 Rectangle {
                     property <length> short: 3 * line-probe.preferred-height;
+                    // One line's height, to show exactly three lines when closed.
+                    line-probe := Text {
+                        visible: false;
+                        text: "Ag";
+                        font-size: 15px;
+                    }
                     height: root.bio-open ? bio-text.preferred-height : Math.min(bio-text.preferred-height, self.short);
                     clip: true;
                     bio-text := Text {
@@ -337,36 +395,21 @@ export component AlbumsPage inherits Rectangle {
                         height: self.preferred-height;
                         text: root.artist-bio;
                         color: Theme.fg;
-                        font-size: 13px;
+                        font-size: 15px;
                         wrap: word-wrap;
                         vertical-alignment: top;
                     }
-                    animate height { duration: 160ms; easing: ease-out; }
-                }
-                HorizontalLayout {
-                    alignment: start;
-                    spacing: 14px;
-                    if bio-text.preferred-height > 3 * line-probe.preferred-height + 1px: Text {
-                        text: root.bio-open ? "Show less" : "Show more";
-                        color: Theme.accent;
-                        font-size: 12px;
-                        font-weight: 600;
-                        TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.bio-open = !root.bio-open; }
-                        }
-                    }
-                    Text {
-                        text: "Biography from TheAudioDB";
-                        color: Theme.fg-muted;
-                        font-size: 11px;
-                        vertical-alignment: center;
+                    // Clicking the short text opens it too.
+                    if !root.bio-open: TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.bio-open = true; }
                     }
                 }
                 // Other languages of the biography.
                 if root.bio-open && root.artist-bio-languages.length > 1: HorizontalLayout {
                     alignment: start;
                     spacing: 6px;
+                    padding-top: 4px;
                     for lang[i] in root.artist-bio-languages: Chip {
                         text: lang;
                         selected: i == root.artist-bio-language;

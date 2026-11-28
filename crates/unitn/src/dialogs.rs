@@ -22,6 +22,13 @@ mod imp {
             .pick_file()
     }
 
+    pub fn pick_artist_image() -> Option<PathBuf> {
+        rfd::FileDialog::new()
+            .set_title("Choose a picture of the artist")
+            .add_filter("Images", &["jpg", "jpeg", "png"])
+            .pick_file()
+    }
+
     pub fn save_playlist(file_name: &str) -> Option<PathBuf> {
         rfd::FileDialog::new()
             .set_title("Export playlist")
@@ -59,6 +66,10 @@ mod imp {
 
     pub fn pick_cover_image() -> Option<PathBuf> {
         unavailable("choosing a cover image")
+    }
+
+    pub fn pick_artist_image() -> Option<PathBuf> {
+        unavailable("choosing an artist picture")
     }
 
     pub fn save_playlist(_file_name: &str) -> Option<PathBuf> {
