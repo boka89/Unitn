@@ -801,6 +801,8 @@ impl App {
             ui.set_double_click_play(self.settings.double_click_play);
             ui.set_scroll_titles(self.settings.scroll_titles);
             ui.set_keep_awake(self.settings.keep_awake);
+            ui.set_np_compact_card(self.settings.np_compact_card);
+            ui.set_fullscreen_lyrics(self.settings.fullscreen_lyrics);
             ui.set_artist_info_online(self.settings.artist_info_online);
             ui.set_launch_at_startup(crate::system::launch_at_login());
             ui.set_eq_gains(ModelRc::from(self.eq_gains_model.clone()));
@@ -958,7 +960,9 @@ impl App {
     /// Whether lyrics are shown anywhere: the lyrics panel, or the mini
     /// player's line.
     fn lyrics_wanted(&self) -> bool {
-        self.settings.lyrics_open || (self.settings.mini_lyrics && self.ui().is_some_and(|ui| ui.get_mini_player()))
+        self.settings.lyrics_open
+            || (self.settings.mini_lyrics && self.ui().is_some_and(|ui| ui.get_mini_player()))
+            || (self.settings.fullscreen_lyrics && self.ui().is_some_and(|ui| ui.get_viz_fullscreen()))
     }
 
     pub fn save_settings(&self) {
@@ -5119,6 +5123,24 @@ impl App {
         }
     }
 
+    pub fn set_np_compact_card(&mut self, on: bool) {
+        self.settings.np_compact_card = on;
+        self.save_settings();
+        if let Some(ui) = self.ui() {
+            ui.set_np_compact_card(on);
+        }
+    }
+
+    /// Lyrics or visualizer in full screen.
+    pub fn set_fullscreen_lyrics(&mut self, on: bool) {
+        self.settings.fullscreen_lyrics = on;
+        self.save_settings();
+        if let Some(ui) = self.ui() {
+            ui.set_fullscreen_lyrics(on);
+        }
+        self.load_lyrics();
+    }
+
     pub fn set_keep_awake(&mut self, on: bool) {
         self.settings.keep_awake = on;
         self.save_settings();
@@ -5899,6 +5921,9 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_double_click_play_changed, |a, on| a.set_double_click_play(on));
     on!(on_scroll_titles_changed, |a, on| a.set_scroll_titles(on));
     on!(on_keep_awake_changed, |a, on| a.set_keep_awake(on));
+    on!(on_np_compact_card_changed, |a, on| a.set_np_compact_card(on));
+    on!(on_fullscreen_lyrics_changed, |a, on| a.set_fullscreen_lyrics(on));
+    on!(on_fullscreen_opened, |a| a.load_lyrics());
     on!(on_launch_at_startup_changed, |a, on| a.set_launch_at_startup(on));
     on!(on_pick_bio_language, |a, i| a.pick_bio_language(i.max(0) as usize));
     on!(on_artist_info_online_changed, |a, on| a.set_artist_info_online(on));

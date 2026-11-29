@@ -2,6 +2,25 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 0.7.6 — 2026-11-29
+
+Now Playing and full screen, from **@jo-el414**'s suggestions (#49, #50, #51). Thanks!
+
+- **Artist photos keep their heads**: behind Now Playing and in full screen, photos are now cut
+  at the bottom instead of the top.
+- **Now Playing buttons are icons**: Like, Lyrics and Equalizer (and the new size button) show
+  only their icon; the name appears when the mouse rests on one.
+- **Smaller lyrics / visualizer card** (optional): the new button next to Equalizer makes the
+  card as short as when the equalizer is open, leaving more room for the artist photo. Click it
+  again for the normal size. Remembered.
+- **Lyrics in full screen**: the lyrics button at the top (or the **L** key) shows the lyrics
+  big, karaoke-like, instead of the visualizer. Remembered.
+- **Fixed**: in full screen, the line under the song title (artist and album, or the station)
+  wasn't visible. It is now.
+- **Radio in full screen**: "● LIVE RADIO" above the title and the station name under it, and,
+  like everything without an artist photo, a soft background in Unitn's colours instead of
+  black (also on Now Playing).
+
 ## 0.7.5 — 2026-11-28
 
 The artist page, polished after **@jo-el414**'s testing (#43). Thanks!

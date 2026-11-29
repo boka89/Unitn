@@ -1324,3 +1324,93 @@ export component Marquee inherits Rectangle {
         animate x { duration: root.travel; easing: ease-in-out; }
     }
 }
+
+/// A round button with only an icon; its name shows in a small tip after
+/// the mouse rests on it.
+export component IconToggle inherits Rectangle {
+    in property <image> icon;
+    in property <string> tip;
+    in property <bool> on;
+    /// Show the tip to the left of the button (else below it).
+    in property <bool> tip-left;
+    callback clicked;
+    width: 38px;
+    height: 38px;
+    border-radius: 19px;
+    background: root.on
+        ? (touch.has-hover ? Theme.accent-hover : Theme.accent)
+        : (touch.has-hover ? Theme.surface-hover : Theme.surface);
+    border-width: root.on ? 0px : 1px;
+    border-color: Theme.border;
+    animate background { duration: 120ms; }
+    property <bool> show-tip: false;
+    Image {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 18px;
+        height: 18px;
+        source: root.icon;
+        colorize: root.on ? white : Theme.fg;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.show-tip = false;
+            root.clicked();
+        }
+        changed has-hover => {
+            if (!self.has-hover) { root.show-tip = false; }
+        }
+    }
+    Timer {
+        interval: 450ms;
+        running: touch.has-hover && !root.show-tip && root.tip != "";
+        triggered => { root.show-tip = true; }
+    }
+    if root.show-tip: Rectangle {
+        width: tip-text.preferred-width + 16px;
+        height: 26px;
+        x: root.tip-left ? -self.width - 8px : (root.width - self.width) / 2;
+        y: root.tip-left ? (root.height - self.height) / 2 : root.height + 6px;
+        border-radius: 6px;
+        background: Theme.dark ? #f2f2f5 : #1b1b22;
+        tip-text := Text {
+            text: root.tip;
+            color: Theme.dark ? #1b1b22 : #f2f2f5;
+            font-size: 12px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+/// Soft glows in Unitn's colours (indigo, violet, amber), for screens that
+/// have no artist photo to show, such as a radio station.
+export component AmbientBackdrop inherits Rectangle {
+    clip: true;
+    background: Theme.dark ? #0d0b1f : #f1eefb;
+    Rectangle {
+        x: -parent.width * 0.18;
+        y: -parent.width * 0.32;
+        width: parent.width * 0.85;
+        height: self.width;
+        background: @radial-gradient(circle, #6a46f5 0%, #6a46f500 70%);
+        opacity: Theme.dark ? 0.55 : 0.28;
+    }
+    Rectangle {
+        x: parent.width * 0.48;
+        y: parent.height * 0.18;
+        width: parent.width * 0.7;
+        height: self.width;
+        background: @radial-gradient(circle, #d061ff 0%, #d061ff00 70%);
+        opacity: Theme.dark ? 0.32 : 0.18;
+    }
+    Rectangle {
+        x: parent.width * 0.05;
+        y: parent.height * 0.62;
+        width: parent.width * 0.55;
+        height: self.width;
+        background: @radial-gradient(circle, #F5A524 0%, #F5A52400 70%);
+        opacity: Theme.dark ? 0.2 : 0.14;
+    }
+}
