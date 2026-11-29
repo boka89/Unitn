@@ -191,6 +191,8 @@ run_theme() { # theme-number name
   click 588 765 2          # previous: the song with a synced .lrc again
   click 1141 92 3          # Lyrics button (synced .lrc next to the song)
   shot "$2-lyrics"
+  xdotool mousemove 800 480; sleep 1   # mouse over the lyrics: full-screen button
+  shot "$2-lyrics-hover"
   click 1233 92 2          # smaller lyrics / visualizer card
   shot "$2-lyrics-compact"
   xdotool key v; sleep 1   # full screen…

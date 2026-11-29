@@ -1524,7 +1524,15 @@ export component AppWindow inherits Window {
                                 path-a: root.viz-path-a;
                                 path-b: root.viz-path-b;
                                 covered: root.viz-fullscreen;
-                                open-fullscreen => { root.viz-fullscreen = true; }
+                                open-fullscreen => {
+                                    // From the visualizer: full screen with the visualizer.
+                                    if (root.fullscreen-lyrics) { root.fullscreen-lyrics-changed(false); }
+                                    root.viz-fullscreen = true;
+                                }
+                                open-lyrics-fullscreen => {
+                                    if (!root.fullscreen-lyrics) { root.fullscreen-lyrics-changed(true); }
+                                    root.viz-fullscreen = true;
+                                }
                                 step-viz(d) => { root.step-viz(d); }
                                 eq-open: root.eq-open;
                                 eq-enabled: root.eq-enabled;
