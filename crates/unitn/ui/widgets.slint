@@ -1333,6 +1333,7 @@ export component IconToggle inherits Rectangle {
     in property <bool> on;
     /// Show the tip to the left of the button (else below it).
     in property <bool> tip-left;
+    out property <bool> hovered: touch.has-hover;
     callback clicked;
     width: 38px;
     height: 38px;

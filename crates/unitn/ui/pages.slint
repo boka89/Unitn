@@ -1703,6 +1703,10 @@ export component LyricsPanel inherits Rectangle {
     /// with it (0 = as a file next to it, 1 = in the song's tags).
     in property <bool> can-save;
     callback save(int);
+    /// Now Playing: a button (shown while the mouse is over the lyrics)
+    /// that opens them in full screen.
+    in property <bool> can-fullscreen;
+    callback open-fullscreen();
     property <length> line-h: root.big ? 76px : 40px;
 
     border-radius: 16px;
@@ -1710,6 +1714,9 @@ export component LyricsPanel inherits Rectangle {
     border-width: root.big ? 0px : 1px;
     border-color: Theme.border;
     clip: true;
+
+    // Under everything: notices the mouse over the panel.
+    panel-hover := TouchArea { }
 
     if root.lines.length == 0: Text {
         x: 24px;
@@ -1737,18 +1744,33 @@ export component LyricsPanel inherits Rectangle {
             width: parent.width - 48px;
             y: parent.height * 0.42 - (Math.max(root.current, 0) + 0.5) * root.line-h;
             animate y { duration: 380ms; easing: ease-in-out; }
-            for line[i] in root.lines: Text {
+            for line[i] in root.lines: Rectangle {
                 height: root.line-h;
-                text: line;
-                font-size: root.big ? (i == root.current ? 46px : 30px) : (i == root.current ? 24px : 18px);
-                font-weight: i == root.current ? 800 : 600;
-                color: i == root.current ? Theme.fg : Theme.fg-muted.transparentize(i < root.current ? 0.35 : 0.0);
-                horizontal-alignment: center;
-                vertical-alignment: center;
-                overflow: elide;
+                property <length> size: root.big ? (i == root.current ? 46px : 30px) : (i == root.current ? 24px : 18px);
                 // Fade out while scrolling off the top, instead of being cut in half.
                 opacity: Math.max(0, Math.min(1, (synced-col.y + i * root.line-h) / root.line-h));
-                animate font-size { duration: 200ms; }
+                // The line's width at full size, to shrink a long line so it
+                // fits instead of losing its last words to "…".
+                probe := Text {
+                    visible: false;
+                    text: line;
+                    font-size: parent.size;
+                    font-weight: i == root.current ? 800 : 600;
+                }
+                Text {
+                    width: parent.width;
+                    height: parent.height;
+                    text: line;
+                    font-size: probe.preferred-width > parent.width && parent.width > 0
+                        ? Math.max(parent.size * 0.4, parent.size * (parent.width / probe.preferred-width) * 0.97)
+                        : parent.size;
+                    font-weight: i == root.current ? 800 : 600;
+                    color: i == root.current ? Theme.fg : Theme.fg-muted.transparentize(i < root.current ? 0.35 : 0.0);
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    animate font-size { duration: 200ms; }
+                }
             }
         }
         if root.lines.length > 0 && !root.synced: plain := ScrollView {
@@ -1802,6 +1824,17 @@ export component LyricsPanel inherits Rectangle {
             }
         }
     }
+    if root.can-fullscreen: IconToggle {
+        x: parent.width - self.width - 12px;
+        y: 12px;
+        icon: @image-url("icons/fullscreen.svg");
+        tip: "Full screen";
+        tip-left: true;
+        opacity: Theme.mobile || panel-hover.has-hover || self.hovered ? 1.0 : 0.0;
+        visible: self.opacity > 0.01;
+        animate opacity { duration: 250ms; }
+        clicked => { root.open-fullscreen(); }
+    }
 }
 
 export component NowPlayingPage inherits Rectangle {
@@ -1822,6 +1855,8 @@ export component NowPlayingPage inherits Rectangle {
     /// The full-screen visualizer is open on top of this page.
     in property <bool> covered;
     callback open-fullscreen();
+    /// The lyrics card's full-screen button: full screen with the lyrics.
+    callback open-lyrics-fullscreen();
     callback step-viz(int);
     // Equalizer section
     in property <bool> eq-open;
@@ -2032,7 +2067,12 @@ export component NowPlayingPage inherits Rectangle {
                 }
             }
         }
+        // Short card: it sits at the bottom, the space above stays free for
+        // the artist photo.
+        if root.short-card: Rectangle { vertical-stretch: 1; }
         if root.lyrics-open: LyricsPanel {
+            can-fullscreen: true;
+            open-fullscreen => { root.open-lyrics-fullscreen(); }
             vertical-stretch: root.short-card ? 0 : 1;
             min-height: root.short-card ? root.short-card-h : 140px;
             max-height: root.short-card ? root.short-card-h : 100000px;
@@ -2102,8 +2142,6 @@ export component NowPlayingPage inherits Rectangle {
                 toggle-fullscreen => { root.open-fullscreen(); }
             }
         }
-        // Short card: the rest stays free for the artist photo.
-        if root.short-card: Rectangle { vertical-stretch: 1; }
     }
 }
 

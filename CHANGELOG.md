@@ -2,6 +2,18 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 0.7.7 — 2026-11-29
+
+Follow-ups from **@jo-el414** (#49). Thanks!
+
+- **The smaller lyrics / visualizer card sits at the bottom** of Now Playing, with the artist
+  photo above it, like two parts of one screen.
+- **Lyrics to full screen in one click**: point at the lyrics on Now Playing and a full-screen
+  button appears at the top right; it opens full screen with the karaoke lyrics. (The
+  visualizer's full-screen button still opens the visualizer.)
+- **Long lyric lines fit**: a line too long for the width is drawn a little smaller instead
+  of losing its last words to "…" (in full screen and on Now Playing).
+
 ## 0.7.6 — 2026-11-29
 
 Now Playing and full screen, from **@jo-el414**'s suggestions (#49, #50, #51). Thanks!
