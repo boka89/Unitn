@@ -243,6 +243,10 @@ run_theme() { # theme-number name
   fi
   click 120 201            # Songs
   shot "$2-songs"
+  xdotool mousemove 775 34; sleep 1   # Songs: the duplicates button (its name shows)
+  shot "$2-songs-dup-button"
+  click 775 34 3           # duplicates: the same songs on this computer and on Jellyfin
+  shot "$2-duplicates"
   click 120 242 2          # Statistics
   shot "$2-statistics"
   click 1110 34 1          # search box: suggestions under it

@@ -2266,6 +2266,7 @@ export component SettingsPage inherits Rectangle {
     callback startup-sound-changed(bool);
     in property <bool> resume-session;
     callback resume-session-changed(bool);
+    callback open-duplicates();
     in property <bool> launch-at-startup;
     callback launch-at-startup-changed(bool);
     in property <bool> keep-awake;
@@ -2456,6 +2457,18 @@ export component SettingsPage inherits Rectangle {
                     color: Theme.fg-muted;
                     font-size: 12px;
                     wrap: word-wrap;
+                }
+            }
+
+            if !Theme.mobile: SettingsCard {
+                title: "Duplicate songs";
+                SettingRow {
+                    label: "Songs in your library twice or more";
+                    PillButton {
+                        text: "Find duplicates";
+                        icon: @image-url("icons/duplicates.svg");
+                        clicked => { root.open-duplicates(); }
+                    }
                 }
             }
 
@@ -3484,6 +3497,159 @@ export component StatisticsPage inherits Rectangle {
                 for t in root.library-tiles: StatCard { tile: t; }
             }
             if Theme.phone: StatGrid { tiles: root.library-tiles; }
+        }
+    }
+}
+
+/// A row of the duplicates list: a song (header) or one of its copies.
+export struct DupRow {
+    header: bool,
+    title: string,
+    subtitle: string,
+    /// Copies: the format and quality ("FLAC · 1,010 kbps").
+    detail: string,
+    best: bool,
+    /// On this computer (can be shown in its folder).
+    local: bool,
+    /// Copies: their number, for Play and Show in folder.
+    index: int,
+}
+
+/// Songs that are in the library more than once.
+export component DuplicatesPage inherits Rectangle {
+    in property <[DupRow]> rows;
+    in property <string> summary;
+    in property <bool> hide-in-songs;
+    in property <bool> busy;
+    callback play(int);
+    callback show-in-folder(int);
+    callback hide-in-songs-changed(bool);
+    callback refresh();
+
+    VerticalLayout {
+        padding-left: Theme.phone ? 12px : 24px;
+        padding-right: Theme.phone ? 12px : 24px;
+        padding-top: 4px;
+        spacing: 12px;
+        Text {
+            text: root.busy ? "Looking for duplicates…" : root.summary;
+            color: Theme.fg;
+            font-size: 14px;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Text {
+                text: "In Songs, show each song";
+                color: Theme.fg-muted;
+                font-size: 13px;
+                vertical-alignment: center;
+            }
+            Chip { text: "Every copy"; selected: !root.hide-in-songs; clicked => { root.hide-in-songs-changed(false); } }
+            Chip { text: "Once (the best copy)"; selected: root.hide-in-songs; clicked => { root.hide-in-songs-changed(true); } }
+            Rectangle { width: 8px; }
+            PillButton {
+                text: "Look again";
+                icon: @image-url("icons/refresh.svg");
+                clicked => { root.refresh(); }
+            }
+        }
+        Text {
+            text: "The same title by the same artist, about as long, counts as one song (\"Remastered\" and the like are ignored; live versions and remixes are not the same song). The best copy has the best quality: lossless first, then the highest bitrate, then a file on this computer. Nothing is deleted: use Show in folder to remove files you don't want.";
+            color: Theme.fg-muted;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+        ListView {
+            vertical-stretch: 1;
+            for row in root.rows: Rectangle {
+                height: row.header ? 44px : 52px;
+                width: parent.width;
+                if row.header: HorizontalLayout {
+                    padding-top: 14px;
+                    padding-right: Theme.scroll-gutter;
+                    spacing: 8px;
+                    Text {
+                        text: row.title;
+                        color: Theme.fg;
+                        font-size: 15px;
+                        font-weight: 700;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: row.subtitle;
+                        color: Theme.fg-muted;
+                        font-size: 13px;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                }
+                if !row.header: Rectangle {
+                    width: parent.width - Theme.scroll-gutter;
+                    border-radius: 8px;
+                    background: copy-touch.has-hover ? Theme.surface-hover : Theme.surface;
+                    copy-touch := TouchArea {
+                        double-clicked => { root.play(row.index); }
+                    }
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 8px;
+                        spacing: 10px;
+                        // The format and quality, with "Best" on the best copy.
+                        VerticalLayout {
+                            alignment: center;
+                            width: 150px;
+                            spacing: 2px;
+                            Text {
+                                text: row.detail;
+                                color: Theme.fg;
+                                font-size: 13px;
+                                font-weight: 600;
+                                overflow: elide;
+                            }
+                            if row.best: Text {
+                                text: "★ Best copy";
+                                color: Theme.accent;
+                                font-size: 11px;
+                                font-weight: 700;
+                            }
+                        }
+                        Text {
+                            horizontal-stretch: 1;
+                            min-width: 0px;
+                            preferred-width: 0px;
+                            text: row.subtitle;
+                            color: Theme.fg-muted;
+                            font-size: 12px;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            IconButton {
+                                icon: @image-url("icons/play.svg");
+                                size: 32px;
+                                icon-size: 14px;
+                                tint: Theme.fg-muted;
+                                clicked => { root.play(row.index); }
+                            }
+                        }
+                        if row.local && !Theme.mobile: VerticalLayout {
+                            alignment: center;
+                            IconButton {
+                                icon: @image-url("icons/folder.svg");
+                                size: 32px;
+                                icon-size: 15px;
+                                tint: Theme.fg-muted;
+                                clicked => { root.show-in-folder(row.index); }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

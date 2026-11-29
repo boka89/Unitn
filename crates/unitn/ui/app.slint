@@ -6,9 +6,9 @@ import {
     AlbumItem, TrackItem, ArtistItem, StationItem, QueueEntry, PlaylistItem, MenuRow, FixCandidate, ServerItem, Chip,
     PodcastItem, EpisodeItem,
     IconButton, PillButton, NavItem, Dnd, DropTarget, SeekBar, SearchBox, Artwork, Spectrum, Visualizer, VizInfo, TextField, VizControls, BrandMark, IdleArea, SearchHit, Marquee, IconToggle, AmbientBackdrop, NavTip } from "widgets.slint";
-import { AlbumsPage, AlbumDetailPage, ArtistsPage, SongsPage, RadioPage, QueuePage, NowPlayingPage, SettingsPage, PlaylistPage, ServerPage, PodcastsPage, StatisticsPage, StatTile, StatRow, DayBar, LyricsPanel } from "pages.slint";
+import { AlbumsPage, AlbumDetailPage, ArtistsPage, SongsPage, RadioPage, QueuePage, NowPlayingPage, SettingsPage, PlaylistPage, ServerPage, PodcastsPage, StatisticsPage, StatTile, StatRow, DayBar, LyricsPanel, DuplicatesPage, DupRow } from "pages.slint";
 
-export { StatTile, StatRow, DayBar, SearchHit }
+export { StatTile, StatRow, DayBar, SearchHit, DupRow }
 export { Theme, Dnd, VizInfo, AlbumItem, TrackItem, ArtistItem, StationItem, QueueEntry, PlaylistItem, FixCandidate, ServerItem, PodcastItem, EpisodeItem }
 
 component ThemeSwitch inherits Rectangle {
@@ -298,6 +298,15 @@ export component AppWindow inherits Window {
     callback fullscreen-opened();
     /// Now Playing: a shorter lyrics / visualizer card.
     in property <bool> np-compact-card: false;
+    // Duplicates page (page 14).
+    in property <[DupRow]> dup-rows;
+    in property <string> dup-summary;
+    in property <bool> dup-busy;
+    in property <bool> dup-hide: false;
+    callback dup-open();
+    callback dup-play(int);
+    callback dup-show(int);
+    callback dup-hide-changed(bool);
     /// The sidebar collapsed to its icons (button at its top; remembered).
     in property <bool> sidebar-collapsed: false;
     callback sidebar-collapsed-changed(bool);
@@ -569,6 +578,7 @@ export component AppWindow inherits Window {
         if (root.fix-visible) { root.fix-cancel(); return true; }
         if (root.page == 2 && root.song-selection-count > 0) { root.clear-song-selection(); return true; }
         if (root.search-open) { root.search-open = false; keys.focus(); return true; }
+        if (root.page == 14) { root.page = 2; return true; }
         if (root.page == 5) { root.page = root.album-from-server-page ? 9 : 0; return true; }
         if (root.page == 10 && root.podcast-view == 1) { root.podcast-back(); return true; }
         if (root.page == 0 && root.albums-filtered) { root.artist-back(); return true; }
@@ -968,6 +978,15 @@ export component AppWindow inherits Window {
                         padding-left: root.phone ? 16px : 24px;
                         padding-right: root.phone ? 12px : 24px;
                         spacing: root.phone ? 6px : 12px;
+                        if root.page == 14 && !root.phone: VerticalLayout {
+                            alignment: center;
+                            IconButton {
+                                icon: @image-url("icons/back.svg");
+                                size: 34px;
+                                icon-size: 18px;
+                                clicked => { root.page = 2; }
+                            }
+                        }
                         if root.page == 5 || (root.page == 0 && root.albums-filtered): VerticalLayout {
                             alignment: center;
                             IconButton {
@@ -1005,6 +1024,7 @@ export component AppWindow inherits Window {
                                 : root.page == 9 ? root.server-name
                                 : root.page == 10 ? (root.podcast-view == 1 ? "Podcast" : "Podcasts")
                                 : root.page == 13 ? "Statistics"
+                                : root.page == 14 ? "Duplicates"
                                 : "";
                             color: Theme.fg;
                             font-size: root.phone ? 21px : 24px;
@@ -1041,6 +1061,20 @@ export component AppWindow inherits Window {
                                         font-weight: 600;
                                         vertical-alignment: center;
                                     }
+                                }
+                            }
+                        }
+                        // Songs: find songs that are in the library more than once.
+                        if root.page == 2 && !root.phone: VerticalLayout {
+                            alignment: center;
+                            IconToggle {
+                                icon: @image-url("icons/duplicates.svg");
+                                tip: "Find duplicates";
+                                tip-left: true;
+                                on: root.dup-hide;
+                                clicked => {
+                                    root.dup-open();
+                                    root.page = 14;
                                 }
                             }
                         }
@@ -1535,6 +1569,18 @@ export component AppWindow inherits Window {
                             play-station(i) => { root.play-station(i); }
                             toggle-favorite(i) => { root.toggle-favorite(i); }
                         }
+                        if root.page == 14: DuplicatesPage {
+                            width: parent.width;
+                            height: parent.height;
+                            rows: root.dup-rows;
+                            summary: root.dup-summary;
+                            busy: root.dup-busy;
+                            hide-in-songs: root.dup-hide;
+                            play(i) => { root.dup-play(i); }
+                            show-in-folder(i) => { root.dup-show(i); }
+                            hide-in-songs-changed(on) => { root.dup-hide-changed(on); }
+                            refresh => { root.dup-open(); }
+                        }
                         if root.page == 13: StatisticsPage {
                             width: parent.width;
                             height: parent.height;
@@ -1721,6 +1767,10 @@ export component AppWindow inherits Window {
                             startup-sound-changed(on) => { root.startup-sound-changed(on); }
                             resume-session: root.resume-session;
                             resume-session-changed(on) => { root.resume-session-changed(on); }
+                            open-duplicates => {
+                                root.dup-open();
+                                root.page = 14;
+                            }
                             launch-at-startup: root.launch-at-startup;
                             launch-at-startup-changed(on) => { root.launch-at-startup-changed(on); }
                             keep-awake: root.keep-awake;

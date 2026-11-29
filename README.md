@@ -61,6 +61,8 @@ no account and no tracking.
   [TheAudioDB](https://www.theaudiodb.com) in your computer's language (several languages; can
   be turned off). Missing artist photos are downloaded from TheAudioDB, then Wikimedia Commons;
   you can also use your own picture
+- **Duplicate songs**: finds songs that are in your library more than once (also across music
+  servers), marks the best copy, and can show each song only once
 - **Statistics**: plays and listening time for the last 30 days or all time, top songs,
   artists, albums and genres, listening time per day and your library's totals. A song counts
   once you've listened to 30 seconds of it (half of a song shorter than a minute)
