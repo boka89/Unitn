@@ -177,9 +177,6 @@ run_theme() { # theme-number name
   xdotool windowfocus "$WID" 2>/dev/null || true
   xdotool key Right; sleep 2  # arrow key: next style
   shot "$2-viz-4"
-  xdotool key l; sleep 3      # L: lyrics instead of the visualizer
-  shot "$2-viz-lyrics"
-  xdotool key l; sleep 1
   xdotool key Escape; sleep 1
   click 1240 40 1          # close button, in case Escape did not arrive
   click 1187 92 2          # Equalizer button on Now Playing
@@ -191,10 +188,16 @@ run_theme() { # theme-number name
   click 297 255 1          # ON/off: back to bypassed
   click 1187 92 1          # close it again
   xdotool key Escape; sleep 1
+  click 588 765 2          # previous: the song with a synced .lrc again
   click 1141 92 3          # Lyrics button (synced .lrc next to the song)
   shot "$2-lyrics"
   click 1233 92 2          # smaller lyrics / visualizer card
   shot "$2-lyrics-compact"
+  xdotool key v; sleep 1   # full screen…
+  xdotool key l; sleep 2   # …L: the lyrics instead of the visualizer
+  shot "$2-viz-lyrics"
+  xdotool key l; sleep 0.5
+  xdotool key Escape; sleep 1
   click 1141 92 2          # back to the visualizer (still small)
   shot "$2-nowplaying-compact"
   click 1233 92 1          # and the normal size again
