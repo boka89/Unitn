@@ -803,6 +803,7 @@ impl App {
             ui.set_keep_awake(self.settings.keep_awake);
             ui.set_np_compact_card(self.settings.np_compact_card);
             ui.set_fullscreen_lyrics(self.settings.fullscreen_lyrics);
+            ui.set_sidebar_collapsed(self.settings.sidebar_collapsed);
             ui.set_artist_info_online(self.settings.artist_info_online);
             ui.set_launch_at_startup(crate::system::launch_at_login());
             ui.set_eq_gains(ModelRc::from(self.eq_gains_model.clone()));
@@ -5123,6 +5124,14 @@ impl App {
         }
     }
 
+    pub fn set_sidebar_collapsed(&mut self, on: bool) {
+        self.settings.sidebar_collapsed = on;
+        self.save_settings();
+        if let Some(ui) = self.ui() {
+            ui.set_sidebar_collapsed(on);
+        }
+    }
+
     pub fn set_np_compact_card(&mut self, on: bool) {
         self.settings.np_compact_card = on;
         self.save_settings();
@@ -5922,6 +5931,7 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_scroll_titles_changed, |a, on| a.set_scroll_titles(on));
     on!(on_keep_awake_changed, |a, on| a.set_keep_awake(on));
     on!(on_np_compact_card_changed, |a, on| a.set_np_compact_card(on));
+    on!(on_sidebar_collapsed_changed, |a, on| a.set_sidebar_collapsed(on));
     on!(on_fullscreen_lyrics_changed, |a, on| a.set_fullscreen_lyrics(on));
     on!(on_fullscreen_opened, |a| a.load_lyrics());
     on!(on_launch_at_startup_changed, |a, on| a.set_launch_at_startup(on));
