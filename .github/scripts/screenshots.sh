@@ -188,9 +188,19 @@ run_theme() { # theme-number name
   click 297 255 1          # ON/off: back to bypassed
   click 1187 92 1          # close it again
   xdotool key Escape; sleep 1
-  click 1070 92 3          # Lyrics button (synced .lrc next to the song)
+  click 588 765 2          # previous: the song with a synced .lrc again
+  click 1141 92 3          # Lyrics button (synced .lrc next to the song)
   shot "$2-lyrics"
-  click 1070 92 1          # back to the visualizer
+  click 1233 92 2          # smaller lyrics / visualizer card
+  shot "$2-lyrics-compact"
+  xdotool key v; sleep 1   # full screen…
+  xdotool key l; sleep 2   # …L: the lyrics instead of the visualizer
+  shot "$2-viz-lyrics"
+  xdotool key l; sleep 0.5
+  xdotool key Escape; sleep 1
+  click 1141 92 2          # back to the visualizer (still small)
+  shot "$2-nowplaying-compact"
+  click 1233 92 1          # and the normal size again
   click 120 326 6          # Radio (wait for stations)
   shot "$2-radio"
   if [ "$2" = dark ]; then
@@ -202,6 +212,9 @@ run_theme() { # theme-number name
     shot "$2-radio-playing"
     click 45 776 3         # Now Playing: the cover on the player bar
     shot "$2-nowplaying-radio"
+    xdotool key v; sleep 3 # full screen radio: station name, soft colours
+    shot "$2-viz-radio"
+    xdotool key Escape; sleep 1
     click 120 368 2        # Podcasts
     shot "$2-podcasts-empty"
     click 1110 42 1        # search box

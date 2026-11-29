@@ -7,7 +7,7 @@ import {
     ServerItem, PodcastItem, EpisodeItem,
     AlbumItem, TrackItem, ArtistItem, StationItem, QueueEntry, PlaylistItem, TextField,
     IconButton, PillButton, Chip, Artwork, DragSource, Spectrum, SeekBar, Visualizer, EqPanel, VizControls, IdleArea,
-    SearchBox, Marquee,
+    SearchBox, Marquee, IconToggle, AmbientBackdrop,
 } from "widgets.slint";
 
 component EmptyState inherits VerticalLayout {
@@ -1691,8 +1691,10 @@ export component QueuePage inherits Rectangle {
 
 /// Song lyrics. Synced lyrics follow the music with the current line
 /// highlighted in the middle; plain lyrics can be scrolled.
-component LyricsPanel inherits Rectangle {
+export component LyricsPanel inherits Rectangle {
     in property <[string]> lines;
+    /// Full screen: big, karaoke-like lines without a frame.
+    in property <bool> big;
     in property <int> current: -1;
     in property <bool> synced;
     in property <string> status;
@@ -1701,11 +1703,11 @@ component LyricsPanel inherits Rectangle {
     /// with it (0 = as a file next to it, 1 = in the song's tags).
     in property <bool> can-save;
     callback save(int);
-    property <length> line-h: 40px;
+    property <length> line-h: root.big ? 76px : 40px;
 
     border-radius: 16px;
-    background: Theme.dark ? #0a0a0f8c : Theme.surface.transparentize(0.45);
-    border-width: 1px;
+    background: root.big ? transparent : Theme.dark ? #0a0a0f8c : Theme.surface.transparentize(0.45);
+    border-width: root.big ? 0px : 1px;
     border-color: Theme.border;
     clip: true;
 
@@ -1715,7 +1717,7 @@ component LyricsPanel inherits Rectangle {
         height: parent.height;
         text: root.status;
         color: Theme.fg-muted;
-        font-size: 16px;
+        font-size: root.big ? 24px : 16px;
         horizontal-alignment: center;
         vertical-alignment: center;
         wrap: word-wrap;
@@ -1738,7 +1740,7 @@ component LyricsPanel inherits Rectangle {
             for line[i] in root.lines: Text {
                 height: root.line-h;
                 text: line;
-                font-size: i == root.current ? 24px : 18px;
+                font-size: root.big ? (i == root.current ? 46px : 30px) : (i == root.current ? 24px : 18px);
                 font-weight: i == root.current ? 800 : 600;
                 color: i == root.current ? Theme.fg : Theme.fg-muted.transparentize(i < root.current ? 0.35 : 0.0);
                 horizontal-alignment: center;
@@ -1761,7 +1763,7 @@ component LyricsPanel inherits Rectangle {
                 for line in root.lines: Text {
                     text: line;
                     color: Theme.fg;
-                    font-size: 17px;
+                    font-size: root.big ? 28px : 17px;
                     wrap: word-wrap;
                     horizontal-alignment: center;
                 }
@@ -1778,7 +1780,7 @@ component LyricsPanel inherits Rectangle {
         horizontal-alignment: right;
     }
     // Keep online lyrics: as a file next to the song, or in the song itself.
-    if root.can-save && root.lines.length > 0: HorizontalLayout {
+    if root.can-save && root.lines.length > 0 && !root.big: HorizontalLayout {
         x: 12px;
         y: parent.height - 26px;
         height: 22px;
@@ -1849,8 +1851,21 @@ export component NowPlayingPage inherits Rectangle {
     in property <bool> can-like;
     in property <bool> liked;
     callback toggle-like();
+    /// A shorter lyrics / visualizer card (like with the equalizer open),
+    /// so more of the artist photo shows.
+    in property <bool> compact-card;
+    callback compact-card-changed(bool);
+    property <bool> short-card: root.compact-card && !root.eq-open && !Theme.phone;
+    property <length> short-card-h: Math.max(170px, root.height * 0.34);
 
-    // Artist photo, faded into the background.
+    // No artist photo (a radio station, an unknown artist): soft colours.
+    if !root.has-backdrop: AmbientBackdrop {
+        width: parent.width;
+        height: parent.height;
+        opacity: root.is-radio ? 1.0 : 0.6;
+    }
+    // Artist photo, faded into the background. Square photos are cut at the
+    // bottom rather than the top, so heads stay in the picture.
     if root.has-backdrop: Rectangle {
         width: parent.width;
         height: parent.height;
@@ -1860,6 +1875,7 @@ export component NowPlayingPage inherits Rectangle {
             height: parent.height;
             source: root.backdrop;
             image-fit: ImageFit.cover;
+            vertical-alignment: top;
             opacity: Theme.dark ? 0.32 : 0.24;
         }
         Rectangle {
@@ -1917,28 +1933,36 @@ export component NowPlayingPage inherits Rectangle {
             if !Theme.phone: VerticalLayout {
                 alignment: start;
                 horizontal-stretch: 0;
+                // Icons only; their names show when the mouse rests on them.
                 HorizontalLayout {
                     spacing: 8px;
-                    if root.can-like: PillButton {
-                        horizontal-stretch: 0;
-                        text: root.liked ? "Liked" : "Like";
+                    if root.can-like: IconToggle {
                         icon: root.liked ? @image-url("icons/heart-filled.svg") : @image-url("icons/heart.svg");
-                        primary: root.liked;
+                        tip: root.liked ? "Liked" : "Like";
+                        tip-left: true;
+                        on: root.liked;
                         clicked => { root.toggle-like(); }
                     }
-                    PillButton {
-                        horizontal-stretch: 0;
-                        text: "Lyrics";
+                    IconToggle {
                         icon: @image-url("icons/lyrics.svg");
-                        primary: root.lyrics-open;
+                        tip: "Lyrics";
+                        tip-left: true;
+                        on: root.lyrics-open;
                         clicked => { root.lyrics-open-changed(!root.lyrics-open); }
                     }
-                    PillButton {
-                        horizontal-stretch: 0;
-                        text: "Equalizer";
+                    IconToggle {
                         icon: @image-url("icons/equalizer.svg");
-                        primary: root.eq-open;
+                        tip: "Equalizer";
+                        tip-left: true;
+                        on: root.eq-open;
                         clicked => { root.eq-open-changed(!root.eq-open); }
+                    }
+                    IconToggle {
+                        icon: root.compact-card ? @image-url("icons/card-expand.svg") : @image-url("icons/card-compact.svg");
+                        tip: root.compact-card ? "Bigger lyrics and visualizer" : "Smaller lyrics and visualizer";
+                        tip-left: true;
+                        on: root.compact-card;
+                        clicked => { root.compact-card-changed(!root.compact-card); }
                     }
                 }
             }
@@ -2009,8 +2033,9 @@ export component NowPlayingPage inherits Rectangle {
             }
         }
         if root.lyrics-open: LyricsPanel {
-            vertical-stretch: 1;
-            min-height: 140px;
+            vertical-stretch: root.short-card ? 0 : 1;
+            min-height: root.short-card ? root.short-card-h : 140px;
+            max-height: root.short-card ? root.short-card-h : 100000px;
             lines: root.lyrics-lines;
             current: root.lyrics-current;
             synced: root.lyrics-synced;
@@ -2020,8 +2045,9 @@ export component NowPlayingPage inherits Rectangle {
             save(kind) => { root.save-lyrics(kind); }
         }
         if !root.lyrics-open: Rectangle {
-            vertical-stretch: 1;
-            min-height: 140px;
+            vertical-stretch: root.short-card ? 0 : 1;
+            min-height: root.short-card ? root.short-card-h : 140px;
+            max-height: root.short-card ? root.short-card-h : 100000px;
             border-radius: 16px;
             // See-through, so the artist photo shows behind the visualizer.
             background: Theme.dark ? #0a0a0f8c : Theme.surface.transparentize(0.45);
@@ -2076,6 +2102,8 @@ export component NowPlayingPage inherits Rectangle {
                 toggle-fullscreen => { root.open-fullscreen(); }
             }
         }
+        // Short card: the rest stays free for the artist photo.
+        if root.short-card: Rectangle { vertical-stretch: 1; }
     }
 }
 
