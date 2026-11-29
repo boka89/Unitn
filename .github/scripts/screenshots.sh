@@ -47,8 +47,8 @@ cat > "$MUSIC/Aurora Lane/Northern Lights/01 Polar Night.lrc" <<'LRC'
 [ar:Aurora Lane]
 [ti:Polar Night]
 [00:00.50]Snow is falling on the frozen bay
-[00:04.00]Every lantern keeps the dark away
-[00:08.00]Polar night, hold on to me
+[00:04.00]Every lantern keeps the dark away while the harbour bells ring out across the frozen water
+[00:08.00]Polar night, hold on to me, hold on to me until the very last light of the morning finally comes home
 [00:12.00]Northern lights across the sea
 [00:16.00]Glass rivers sleeping under ice
 [00:20.00]Midnight sun will come, it will come twice
