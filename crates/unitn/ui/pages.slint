@@ -1762,7 +1762,7 @@ export component LyricsPanel inherits Rectangle {
                     height: parent.height;
                     text: line;
                     font-size: probe.preferred-width > parent.width && parent.width > 0
-                        ? Math.max(parent.size * 0.55, parent.size * (parent.width / probe.preferred-width) * 0.98)
+                        ? Math.max(parent.size * 0.4, parent.size * (parent.width / probe.preferred-width) * 0.97)
                         : parent.size;
                     font-weight: i == root.current ? 800 : 600;
                     color: i == root.current ? Theme.fg : Theme.fg-muted.transparentize(i < root.current ? 0.35 : 0.0);
