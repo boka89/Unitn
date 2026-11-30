@@ -5149,9 +5149,11 @@ impl App {
         let mut extra_bytes = 0u64;
         for g in &groups {
             let first = &g.tracks[0];
+            // The plainest title ("Song" rather than "Song (Remastered)").
+            let title = g.tracks.iter().map(|t| t.title.as_str()).min_by_key(|t| t.len()).unwrap_or("");
             rows.push(DupRow {
                 header: true,
-                title: first.title.as_str().into(),
+                title: title.into(),
                 subtitle: format!("{} · {} copies", first.artist, g.tracks.len()).into(),
                 ..Default::default()
             });
@@ -5200,8 +5202,10 @@ impl App {
                 if groups.len() == 1 { "song is" } else { "songs are" },
                 plural(extra, "extra copy", "extra copies"),
             );
-            if extra_bytes > 0 {
+            if extra_bytes >= 1_000_000_000 {
                 s.push_str(&format!(" ({:.1} GB of files on this computer)", extra_bytes as f64 / 1e9));
+            } else if extra_bytes > 0 {
+                s.push_str(&format!(" ({} MB of files on this computer)", (extra_bytes / 1_000_000).max(1)));
             }
             s.push('.');
             s

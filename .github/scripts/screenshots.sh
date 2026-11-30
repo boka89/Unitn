@@ -266,7 +266,7 @@ run_theme() { # theme-number name
   xdotool mousemove 700 400; for _ in 1 2 3 4 5 6 7; do xdotool click 5; sleep 0.1; done; sleep 1
   shot "$2-settings-general"  # further down: the General card
   click 216 37 2           # collapse the sidebar to icons
-  xdotool mousemove 34 160; sleep 1   # resting on an icon: its name
+  xdotool mousemove 34 181; sleep 1   # resting on an icon: its name
   shot "$2-sidebar-collapsed"
   click 34 81 2            # and open it again
   if [ -f /tmp/jellyfin.json ]; then
