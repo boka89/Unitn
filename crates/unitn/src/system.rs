@@ -126,6 +126,48 @@ impl Drop for StayAwake {
     }
 }
 
+/// Opens the file manager at `file`, with the file selected where the
+/// system can do that.
+pub fn show_in_folder(file: &std::path::Path) -> std::io::Result<()> {
+    #[cfg(windows)]
+    {
+        let mut arg = std::ffi::OsString::from("/select,");
+        arg.push(file.as_os_str());
+        std::process::Command::new("explorer").arg(arg).spawn().map(|_| ())
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open").arg("-R").arg(file).spawn().map(|_| ())
+    }
+    #[cfg(all(unix, not(target_os = "macos"), not(target_os = "android")))]
+    {
+        // The file manager's "show this file" (D-Bus), else just its folder.
+        let uri = format!("file://{}", file.display());
+        let shown = std::process::Command::new("dbus-send")
+            .args([
+                "--session",
+                "--dest=org.freedesktop.FileManager1",
+                "--type=method_call",
+                "/org/freedesktop/FileManager1",
+                "org.freedesktop.FileManager1.ShowItems",
+            ])
+            .arg(format!("array:string:{uri}"))
+            .arg("string:")
+            .status()
+            .is_ok_and(|s| s.success());
+        if shown {
+            return Ok(());
+        }
+        let dir = file.parent().unwrap_or(file);
+        std::process::Command::new("xdg-open").arg(dir).spawn().map(|_| ())
+    }
+    #[cfg(target_os = "android")]
+    {
+        let _ = file;
+        Err(std::io::Error::other("not on Android"))
+    }
+}
+
 /// Whether Unitn opens when the user logs in.
 pub fn launch_at_login() -> bool {
     login::enabled()

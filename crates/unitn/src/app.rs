@@ -27,7 +27,7 @@ use unitn_core::util::format_time;
 use crate::media::{Media, MediaCmd};
 use crate::settings::{Paths, Settings};
 use crate::{
-    AlbumItem, AppWindow, ArtistItem, DayBar, SearchHit, Dnd, EpisodeItem, FixCandidate, PlaylistItem, PodcastItem, QueueEntry, ServerItem,
+    AlbumItem, AppWindow, ArtistItem, DayBar, DupRow, SearchHit, Dnd, EpisodeItem, FixCandidate, PlaylistItem, PodcastItem, QueueEntry, ServerItem,
     StatRow, StatTile, StationItem, Theme, TrackItem, VizInfo,
 };
 
@@ -482,6 +482,8 @@ pub struct App {
     open_artist: Option<Artist>,
     /// TheAudioDB's info on the open artist.
     artist_info: Option<artistinfo::ArtistInfo>,
+    /// The copies listed on the Duplicates page, by their row index.
+    dup_copies: Vec<Track>,
     album_from_server: bool,
     /// The open server album was opened from the library's Albums (not a
     /// server's own album page).
@@ -664,6 +666,7 @@ impl App {
             open_album: None,
             open_artist: None,
             artist_info: None,
+            dup_copies: Vec::new(),
             album_from_server: false,
             album_in_library: false,
             open_server_key: None,
@@ -803,6 +806,8 @@ impl App {
             ui.set_keep_awake(self.settings.keep_awake);
             ui.set_np_compact_card(self.settings.np_compact_card);
             ui.set_fullscreen_lyrics(self.settings.fullscreen_lyrics);
+            ui.set_sidebar_collapsed(self.settings.sidebar_collapsed);
+            ui.set_dup_hide(self.settings.hide_duplicates);
             ui.set_artist_info_online(self.settings.artist_info_online);
             ui.set_launch_at_startup(crate::system::launch_at_login());
             ui.set_eq_gains(ModelRc::from(self.eq_gains_model.clone()));
@@ -1867,6 +1872,9 @@ impl App {
         }
         self.artists = self.library_artists();
         self.songs = self.library_songs();
+        if self.settings.hide_duplicates {
+            self.songs = keep_best_copies(std::mem::take(&mut self.songs));
+        }
         // "Your library is empty" (with the way to add music) only when the
         // chosen source has nothing at all.
         let local = self.library.track_count().unwrap_or(0);
@@ -5123,6 +5131,124 @@ impl App {
         }
     }
 
+    // ------------------------------------------------------------------
+    // Duplicates
+    // ------------------------------------------------------------------
+
+    /// The Duplicates page: songs that are in the library more than once
+    /// (every source, whatever the search).
+    pub fn find_duplicates(&mut self) {
+        let query = std::mem::take(&mut self.query);
+        let source = std::mem::replace(&mut self.music_source, MusicSource::All);
+        let all = self.library_songs();
+        self.query = query;
+        self.music_source = source;
+        let groups = unitn_core::duplicates::find(&all, copy_quality);
+        let mut rows = Vec::new();
+        let mut copies = Vec::new();
+        let mut extra_bytes = 0u64;
+        for g in &groups {
+            let first = &g.tracks[0];
+            // The plainest title ("Song" rather than "Song (Remastered)").
+            let title = g.tracks.iter().map(|t| t.title.as_str()).min_by_key(|t| t.len()).unwrap_or("");
+            rows.push(DupRow {
+                header: true,
+                title: title.into(),
+                subtitle: format!("{} · {} copies", first.artist, g.tracks.len()).into(),
+                ..Default::default()
+            });
+            for (i, t) in g.tracks.iter().enumerate() {
+                let local = !t.is_remote();
+                let size = if local { std::fs::metadata(&t.path).map(|m| m.len()).unwrap_or(0) } else { 0 };
+                if i != g.best {
+                    extra_bytes += size;
+                }
+                let format = unitn_core::duplicates::format_of(t).to_uppercase();
+                let kbps = bitrate_kbps(t, size);
+                let mut detail = if format.is_empty() { "Song".to_string() } else { format };
+                if let Some(k) = kbps {
+                    detail = format!("{detail} · {} kbps", grouped(u64::from(k)));
+                }
+                let place = if local {
+                    t.path.display().to_string()
+                } else {
+                    self.settings
+                        .servers
+                        .iter()
+                        .find(|c| servers::owns_track(c, &t.path))
+                        .map(|c| if c.name.is_empty() { c.kind.label().to_string() } else { c.name.clone() })
+                        .unwrap_or_else(|| "Music server".to_string())
+                };
+                let album = if t.album.is_empty() { String::new() } else { format!("{} · ", t.album) };
+                rows.push(DupRow {
+                    header: false,
+                    title: t.title.as_str().into(),
+                    subtitle: format!("{album}{} · {place}", format_duration(t.duration_ms)).into(),
+                    detail: detail.into(),
+                    best: i == g.best,
+                    local,
+                    index: copies.len() as i32,
+                });
+                copies.push(t.clone());
+            }
+        }
+        let extra = copies.len() - groups.len();
+        let summary = if groups.is_empty() {
+            "No duplicates: every song is in your library once.".to_string()
+        } else {
+            let mut s = format!(
+                "{} {} in your library more than once: {} you could do without",
+                grouped(groups.len() as u64),
+                if groups.len() == 1 { "song is" } else { "songs are" },
+                plural(extra, "extra copy", "extra copies"),
+            );
+            if extra_bytes >= 1_000_000_000 {
+                s.push_str(&format!(" ({:.1} GB of files on this computer)", extra_bytes as f64 / 1e9));
+            } else if extra_bytes > 0 {
+                s.push_str(&format!(" ({} MB of files on this computer)", (extra_bytes / 1_000_000).max(1)));
+            }
+            s.push('.');
+            s
+        };
+        self.dup_copies = copies;
+        if let Some(ui) = self.ui() {
+            ui.set_dup_rows(model(rows));
+            ui.set_dup_summary(summary.into());
+            ui.set_dup_busy(false);
+        }
+    }
+
+    pub fn play_duplicate(&mut self, index: usize) {
+        if let Some(t) = self.dup_copies.get(index).cloned() {
+            self.play_tracks(vec![t], 0, false);
+        }
+    }
+
+    pub fn show_duplicate(&mut self, index: usize) {
+        if let Some(t) = self.dup_copies.get(index).filter(|t| !t.is_remote()) {
+            if let Err(e) = crate::system::show_in_folder(&t.path) {
+                self.show_toast(&format!("Could not open the folder: {e}"));
+            }
+        }
+    }
+
+    pub fn set_hide_duplicates(&mut self, on: bool) {
+        self.settings.hide_duplicates = on;
+        self.save_settings();
+        if let Some(ui) = self.ui() {
+            ui.set_dup_hide(on);
+        }
+        self.reload_library();
+    }
+
+    pub fn set_sidebar_collapsed(&mut self, on: bool) {
+        self.settings.sidebar_collapsed = on;
+        self.save_settings();
+        if let Some(ui) = self.ui() {
+            ui.set_sidebar_collapsed(on);
+        }
+    }
+
     pub fn set_np_compact_card(&mut self, on: bool) {
         self.settings.np_compact_card = on;
         self.save_settings();
@@ -5922,6 +6048,11 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_scroll_titles_changed, |a, on| a.set_scroll_titles(on));
     on!(on_keep_awake_changed, |a, on| a.set_keep_awake(on));
     on!(on_np_compact_card_changed, |a, on| a.set_np_compact_card(on));
+    on!(on_sidebar_collapsed_changed, |a, on| a.set_sidebar_collapsed(on));
+    on!(on_dup_open, |a| a.find_duplicates());
+    on!(on_dup_play, |a, i| a.play_duplicate(i.max(0) as usize));
+    on!(on_dup_show, |a, i| a.show_duplicate(i.max(0) as usize));
+    on!(on_dup_hide_changed, |a, on| a.set_hide_duplicates(on));
     on!(on_fullscreen_lyrics_changed, |a, on| a.set_fullscreen_lyrics(on));
     on!(on_fullscreen_opened, |a| a.load_lyrics());
     on!(on_launch_at_startup_changed, |a, on| a.set_launch_at_startup(on));
@@ -6209,6 +6340,41 @@ fn system_locales() -> Vec<String> {
         }
     }
     out
+}
+
+/// Duplicates: how good a copy is (see `duplicates::quality`), with the
+/// bitrate worked out from a local file's size.
+fn copy_quality(t: &Track) -> f64 {
+    let size = if t.is_remote() { 0 } else { std::fs::metadata(&t.path).map(|m| m.len()).unwrap_or(0) };
+    unitn_core::duplicates::quality(t, bitrate_kbps(t, size))
+}
+
+/// Average bitrate of a file of `size` bytes, when its length is known.
+fn bitrate_kbps(t: &Track, size: u64) -> Option<u32> {
+    (size > 0 && t.duration_ms > 1000).then(|| (size * 8 / t.duration_ms) as u32)
+}
+
+/// Songs page with "each song once": the best copy of every duplicate.
+fn keep_best_copies(songs: Vec<Track>) -> Vec<Track> {
+    let groups = unitn_core::duplicates::find(&songs, copy_quality);
+    if groups.is_empty() {
+        return songs;
+    }
+    let drop: HashSet<PathBuf> = groups
+        .iter()
+        .flat_map(|g| g.tracks.iter().enumerate().filter(move |(i, _)| *i != g.best).map(|(_, t)| t.path.clone()))
+        .collect();
+    songs.into_iter().filter(|t| !drop.contains(&t.path)).collect()
+}
+
+/// 3:05, 1:02:03.
+fn format_duration(ms: u64) -> String {
+    let s = ms / 1000;
+    if s >= 3600 {
+        format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60)
+    } else {
+        format!("{}:{:02}", s / 60, s % 60)
+    }
 }
 
 /// 12345 → "12,345".

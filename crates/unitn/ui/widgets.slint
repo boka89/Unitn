@@ -256,6 +256,14 @@ export component DropTarget inherits DropArea {
     }
 }
 
+/// The name of the sidebar icon the mouse rests on (collapsed sidebar),
+/// drawn by the window above everything else.
+export global NavTip {
+    in-out property <string> text;
+    in-out property <length> y;
+    in-out property <bool> shown;
+}
+
 export component NavItem inherits Rectangle {
     in property <image> icon;
     in property <string> label;
@@ -289,7 +297,16 @@ export component NavItem inherits Rectangle {
         animate height { duration: 150ms; }
     }
 
-    HorizontalLayout {
+    // Collapsed sidebar: the icon only, in the middle.
+    if Theme.rail: Image {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        source: root.icon;
+        width: 20px;
+        height: 20px;
+        colorize: root.selected ? Theme.accent : Theme.fg-muted;
+    }
+    if !Theme.rail: HorizontalLayout {
         padding-left: 14px;
         padding-right: 12px;
         spacing: 12px;
@@ -308,12 +325,26 @@ export component NavItem inherits Rectangle {
             font-size: 14px;
             font-weight: root.selected ? 600 : 400;
             vertical-alignment: center;
+            overflow: elide;
         }
     }
 
     touch := TouchArea {
         mouse-cursor: pointer;
-        clicked => { root.clicked(); }
+        clicked => {
+            NavTip.shown = false;
+            root.clicked();
+        }
+        // Collapsed sidebar: show the name next to the icon.
+        changed has-hover => {
+            if (self.has-hover && Theme.rail) {
+                NavTip.text = root.label;
+                NavTip.y = root.absolute-position.y + root.height / 2;
+                NavTip.shown = true;
+            } else if (!self.has-hover && NavTip.text == root.label) {
+                NavTip.shown = false;
+            }
+        }
     }
 }
 
@@ -1255,6 +1286,8 @@ export component VizControls inherits Rectangle {
 
 /// The "Unitn Music" lockup, as in the startup animation.
 export component BrandMark inherits HorizontalLayout {
+    /// Only the icon (collapsed sidebar).
+    in property <bool> icon-only;
     spacing: 10px;
     alignment: start;
     Image {
@@ -1262,7 +1295,7 @@ export component BrandMark inherits HorizontalLayout {
         width: 34px;
         height: 34px;
     }
-    HorizontalLayout {
+    if !root.icon-only: HorizontalLayout {
         spacing: 5px;
         alignment: start;
         Text {

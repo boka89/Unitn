@@ -2,6 +2,23 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 0.8.0 — 2026-11-30
+
+Two new features suggested by **@jo-el414** (#53, #54). Thanks!
+
+- **Collapsible sidebar** (#54): the button at the top of the sidebar shrinks it to its icons;
+  resting the mouse on one shows its name. The button at the top opens it again. Remembered.
+  In a narrow window the sidebar collapses by itself.
+- **Duplicate songs** (#53): the new button next to Sort on the Songs page (or Settings →
+  Duplicate songs → Find duplicates) lists the songs that are in your library more than once:
+  the same title by the same artist and about as long, whatever the album, the format or where
+  it is (a folder or a music server). "Remastered", "Bonus track" and the like are ignored;
+  live versions and remixes are other songs. Each copy shows its format, bitrate, album, length
+  and place, and the **best copy** (lossless first, then the highest bitrate, then a file on
+  this computer) is marked. Play any copy, or **Show in folder** to delete the ones you don't
+  want (Unitn never deletes files). **In Songs, show each song: Once** hides the extra copies
+  from the Songs page.
+
 ## 0.7.7 — 2026-11-29
 
 Follow-ups from **@jo-el414** (#49). Thanks!

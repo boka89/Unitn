@@ -34,6 +34,13 @@ make_album "Mira Solano" "Café Noir" 2023 "#2a2a2a" "Espresso" "Rue de la Paix"
 make_album "Static Bloom" "Neon Gardens" 2022 "#1fb58f" "Photosynthesis" "Chlorophyll" "Night Garden" "Overgrowth"
 make_album "Duna Quartet" "Danube Sessions" 2018 "#3d7be8" "Buda" "Pest" "Margaret Island"
 make_album "Kalimba Kids" "Sunday Morning" 2024 "#f2c230" "Pancakes" "Garden Hose"
+# Duplicates: a remastered FLAC copy on a compilation, and a stray copy in Downloads.
+dir="$MUSIC/Aurora Lane/Best Of"; mkdir -p "$dir"
+ffmpeg -loglevel error -y -i "$MUSIC/Aurora Lane/Northern Lights/02 Glass Rivers.mp3" -map 0:a -c:a flac \
+  -metadata title="Glass Rivers (Remastered)" -metadata artist="Aurora Lane" -metadata album="Best Of" \
+  -metadata date=2025 -metadata track=1 "$dir/01 Glass Rivers.flac"
+mkdir -p "$MUSIC/Downloads"
+cp "$MUSIC/The Copper Kites/Paper Skies/01 Lift Off.mp3" "$MUSIC/Downloads/Lift Off (1).mp3"
 
 # An album without any cover, to exercise the online album art lookup
 # (Ghosts I–IV is released under a Creative Commons license).
@@ -243,6 +250,16 @@ run_theme() { # theme-number name
   fi
   click 120 201            # Songs
   shot "$2-songs"
+  xdotool mousemove 775 34; sleep 1   # Songs: the duplicates button (its name shows)
+  shot "$2-songs-dup-button"
+  click 775 34 3           # duplicates: the same songs on this computer and on Jellyfin
+  shot "$2-duplicates"
+  if [ "$2" = light ]; then
+    click 613 117 2        # In Songs, show each song: Once
+    click 120 201 2        # Songs: the extra copies are gone
+    shot "$2-songs-once"
+    click 775 34 2; click 475 117 2   # back to every copy
+  fi
   click 120 242 2          # Statistics
   shot "$2-statistics"
   click 1110 34 1          # search box: suggestions under it
@@ -254,6 +271,10 @@ run_theme() { # theme-number name
   shot "$2-settings"
   xdotool mousemove 700 400; for _ in 1 2 3 4 5 6 7; do xdotool click 5; sleep 0.1; done; sleep 1
   shot "$2-settings-general"  # further down: the General card
+  click 216 37 2           # collapse the sidebar to icons
+  xdotool mousemove 34 181; sleep 1   # resting on an icon: its name
+  shot "$2-sidebar-collapsed"
+  click 34 81 2            # and open it again
   if [ -f /tmp/jellyfin.json ]; then
     click 120 527 6        # the Jellyfin server in the sidebar
     shot "$2-server"
