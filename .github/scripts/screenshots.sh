@@ -254,6 +254,12 @@ run_theme() { # theme-number name
   shot "$2-songs-dup-button"
   click 775 34 3           # duplicates: the same songs on this computer and on Jellyfin
   shot "$2-duplicates"
+  if [ "$2" = light ]; then
+    click 613 117 2        # In Songs, show each song: Once
+    click 120 201 2        # Songs: the extra copies are gone
+    shot "$2-songs-once"
+    click 775 34 2; click 475 117 2   # back to every copy
+  fi
   click 120 242 2          # Statistics
   shot "$2-statistics"
   click 1110 34 1          # search box: suggestions under it
