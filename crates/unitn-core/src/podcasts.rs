@@ -1,6 +1,7 @@
 //! Podcasts: find shows in Apple's public podcast directory (no account or
 //! key needed) or by RSS link, read their feeds and list the episodes.
 
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use anyhow::{anyhow, bail, Context, Result};
@@ -63,6 +64,112 @@ fn agent() -> ureq::Agent {
         .timeout_connect(Duration::from_secs(10))
         .timeout(Duration::from_secs(45))
         .build()
+}
+
+// ---------------------------------------------------------------------------
+// Downloads (listening offline)
+// ---------------------------------------------------------------------------
+
+/// File types a downloaded episode can have (its name is `<key>.<type>`).
+pub const DOWNLOAD_TYPES: [&str; 8] = ["mp3", "m4a", "aac", "ogg", "opus", "flac", "wav", "mp4"];
+
+/// The downloaded file of an episode, if there is one. `key` is the
+/// episode's "podcast://…" key; files live in `dir` as `<hash>.<type>`.
+pub fn downloaded_file(dir: &Path, key: &Path) -> Option<PathBuf> {
+    let stem = download_stem(key)?;
+    DOWNLOAD_TYPES.iter().map(|t| dir.join(format!("{stem}.{t}"))).find(|f| f.is_file())
+}
+
+/// Where an episode is downloaded to.
+pub fn download_target(dir: &Path, key: &Path, episode: &Episode) -> Option<PathBuf> {
+    let stem = download_stem(key)?;
+    let ext = episode.extension().filter(|e| DOWNLOAD_TYPES.contains(&e.as_str())).unwrap_or_else(|| "mp3".into());
+    Some(dir.join(format!("{stem}.{ext}")))
+}
+
+fn download_stem(key: &Path) -> Option<String> {
+    let key = key.to_string_lossy();
+    let stem = key.strip_prefix("podcast://")?;
+    (!stem.is_empty() && stem.chars().all(|c| c.is_ascii_alphanumeric())).then(|| stem.to_string())
+}
+
+/// Downloads an episode's audio to `target` (through a `.part` file, so a
+/// cancelled or broken download never looks finished). `progress` gets the
+/// share done (0..1, or -1 when the size is unknown) about every 1 %;
+/// `cancel` stops it.
+pub fn download(
+    url: &str,
+    target: &Path,
+    cancel: &std::sync::atomic::AtomicBool,
+    mut progress: impl FnMut(f32),
+) -> Result<u64> {
+    use std::io::{Read, Write};
+    use std::sync::atomic::Ordering;
+    let response = ureq::AgentBuilder::new()
+        .user_agent(crate::USER_AGENT)
+        .timeout_connect(Duration::from_secs(15))
+        .timeout_read(Duration::from_secs(60))
+        .build()
+        .get(url)
+        .call()
+        .context("could not reach the podcast")?;
+    let total: Option<u64> = response.header("Content-Length").and_then(|v| v.parse().ok()).filter(|n| *n > 0);
+    if let Some(dir) = target.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let part = target.with_extension("part");
+    let result = (|| -> Result<u64> {
+        let mut file = std::fs::File::create(&part)?;
+        let mut reader = response.into_reader();
+        let mut buf = vec![0u8; 64 * 1024];
+        let (mut done, mut reported) = (0u64, -1.0f32);
+        loop {
+            if cancel.load(Ordering::Relaxed) {
+                bail!("cancelled");
+            }
+            let n = reader.read(&mut buf)?;
+            if n == 0 {
+                break;
+            }
+            file.write_all(&buf[..n])?;
+            done += n as u64;
+            let share = total.map_or(-1.0, |t| (done as f32 / t as f32).min(1.0));
+            if share < 0.0 || share - reported >= 0.01 {
+                reported = share;
+                progress(share);
+            }
+        }
+        if let Some(t) = total {
+            if done < t {
+                bail!("the download stopped early ({done} of {t} bytes)");
+            }
+        }
+        if done == 0 {
+            bail!("the podcast sent an empty file");
+        }
+        file.sync_all()?;
+        Ok(done)
+    })();
+    match result {
+        Ok(bytes) => {
+            std::fs::rename(&part, target)?;
+            Ok(bytes)
+        }
+        Err(e) => {
+            let _ = std::fs::remove_file(&part);
+            Err(e)
+        }
+    }
+}
+
+/// Downloaded episodes in `dir`: how many and their total size in bytes.
+pub fn downloads_size(dir: &Path) -> (usize, u64) {
+    let Ok(entries) = std::fs::read_dir(dir) else { return (0, 0) };
+    entries
+        .flatten()
+        .filter(|e| e.path().extension().is_some_and(|x| DOWNLOAD_TYPES.iter().any(|t| x == *t)))
+        .filter_map(|e| e.metadata().ok())
+        .fold((0, 0), |(n, size), m| (n + 1, size + m.len()))
 }
 
 /// Searches Apple's podcast directory.
@@ -303,6 +410,24 @@ pub fn format_date(unix: i64) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn download_files_are_named_after_the_episode() {
+        let dir = std::env::temp_dir().join(format!("unitn-dl-{}", std::process::id()));
+        let key = std::path::Path::new("podcast://0123abcd");
+        let ep = super::Episode { mime: Some("audio/mp4".into()), audio_url: "https://x/a.m4a".into(), ..Default::default() };
+        let target = super::download_target(&dir, key, &ep).unwrap();
+        assert_eq!(target, dir.join("0123abcd.m4a"));
+        assert_eq!(super::downloaded_file(&dir, key), None);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(&target, b"audio").unwrap();
+        assert_eq!(super::downloaded_file(&dir, key), Some(target.clone()));
+        assert_eq!(super::downloads_size(&dir), (1, 5));
+        // Not an episode key, or one that could leave the folder.
+        assert!(super::download_target(&dir, std::path::Path::new("/music/a.mp3"), &ep).is_none());
+        assert!(super::download_target(&dir, std::path::Path::new("podcast://../x"), &ep).is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     use super::*;
 
     const FEED: &str = r#"<?xml version="1.0" encoding="UTF-8"?>

@@ -93,6 +93,10 @@ enum Bg {
     PodcastSubscribed(Result<String, String>),
     /// A show's feed was reloaded.
     PodcastRefreshed { feed: String, result: Result<(), String> },
+    /// An episode download got further (0..1, or -1 when the size isn't known).
+    EpisodeDownload { key: PathBuf, progress: f32 },
+    /// An episode download finished: its size, or why it failed.
+    EpisodeDownloaded { key: PathBuf, result: Result<u64, String> },
     /// "Sign in with Plex": waiting for the user to approve in the browser.
     PlexWaiting { login: u64, code: Option<String>, opened: bool },
     /// The Plex sign-in was approved in the browser; connecting to the server.
@@ -179,6 +183,8 @@ struct Listen {
     last: f64,
 }
 
+/// Settings page.
+const PAGE_SETTINGS: i32 = 7;
 /// Statistics page.
 // (11 and 12 are the phone's Playlists and Sources pages.)
 const PAGE_STATS: i32 = 13;
@@ -336,6 +342,18 @@ fn initial(name: &str) -> SharedString {
         .map(|c| c.to_uppercase().collect::<String>())
         .unwrap_or_else(|| "♪".into())
         .into()
+}
+
+/// A file size for people: "840 KB", "12.3 MB", "1.4 GB".
+fn format_bytes(bytes: u64) -> String {
+    let mb = bytes as f64 / 1_048_576.0;
+    if mb < 1.0 {
+        format!("{} KB", (bytes / 1024).max(1))
+    } else if mb < 1024.0 {
+        format!("{mb:.1} MB")
+    } else {
+        format!("{:.1} GB", mb / 1024.0)
+    }
 }
 
 fn plural(n: usize, one: &str, many: &str) -> String {
@@ -520,6 +538,8 @@ pub struct App {
     podcast_episodes: Vec<EpisodeState>,
     /// Episodes started in this session: song key → (feed, guid).
     episode_keys: HashMap<PathBuf, (String, String)>,
+    /// Episodes being downloaded: key → (stop it, how far: 0..1 or -1).
+    downloads: HashMap<PathBuf, (Arc<AtomicBool>, f32)>,
     /// Where to continue an episode once it starts playing.
     resume_at: Option<(PathBuf, f64)>,
     episode_saved_at: f64,
@@ -691,6 +711,7 @@ impl App {
             podcast_feed: None,
             podcast_episodes: Vec::new(),
             episode_keys: HashMap::new(),
+            downloads: HashMap::new(),
             resume_at: None,
             episode_saved_at: 0.0,
             fix: FixState::default(),
@@ -808,6 +829,7 @@ impl App {
             ui.set_fullscreen_lyrics(self.settings.fullscreen_lyrics);
             ui.set_sidebar_collapsed(self.settings.sidebar_collapsed);
             ui.set_dup_hide(self.settings.hide_duplicates);
+            ui.set_podcast_delete_played(self.settings.podcast_delete_played);
             ui.set_artist_info_online(self.settings.artist_info_online);
             ui.set_launch_at_startup(crate::system::launch_at_login());
             ui.set_eq_gains(ModelRc::from(self.eq_gains_model.clone()));
@@ -832,6 +854,7 @@ impl App {
         self.sync_servers(false);
         self.refresh_podcasts();
         self.refresh_all_podcasts();
+        self.clean_played_downloads(None);
         self.load_radio_tab(RADIO_TAB_POPULAR);
         self.refresh_now_playing();
         self.refresh_position();
@@ -1343,6 +1366,8 @@ impl App {
             Bg::PodcastResults { request, result } => self.on_podcast_results(request, result),
             Bg::PodcastSubscribed(result) => self.on_podcast_subscribed(result),
             Bg::PodcastRefreshed { feed, result } => self.on_podcast_refreshed(feed, result),
+            Bg::EpisodeDownload { key, progress } => self.on_episode_download(key, progress),
+            Bg::EpisodeDownloaded { key, result } => self.on_episode_downloaded(key, result),
             Bg::ServerAlbums { request, key, result } => {
                 if request != self.server_request.load(Ordering::Relaxed) {
                     return;
@@ -2287,6 +2312,9 @@ impl App {
         self.page = page;
         if page == PAGE_STATS {
             self.refresh_stats();
+        }
+        if page == PAGE_SETTINGS {
+            self.show_downloads_size();
         }
         if page != 0 {
             self.album_range = None;
@@ -4688,7 +4716,12 @@ impl App {
         match &item {
             Item::Track(t) => {
                 self.duration = Some(t.duration_secs()).filter(|d| *d > 0.0);
-                self.player.load(t.source());
+                let source = self.track_source(t);
+                self.player.load(source);
+                if is_episode(t) {
+                    let key = t.path.clone();
+                    self.clean_played_downloads(Some(key.as_path()));
+                }
             }
             Item::Station(s) => {
                 self.duration = None;
@@ -4788,7 +4821,7 @@ impl App {
             _ => None,
         };
         let source = next.and_then(|i| match self.queue.get(i) {
-            Some(Item::Track(t)) => Some(t.source()),
+            Some(Item::Track(t)) => Some(self.track_source(t)),
             _ => None,
         });
         self.planned_next = if source.is_some() { next } else { None };
@@ -5858,6 +5891,8 @@ impl App {
 
     fn episode_item(&self, feed: &str, e: &EpisodeState) -> EpisodeItem {
         let ep = &e.episode;
+        let key = Self::episode_key(feed, &ep.guid);
+        let downloaded = podcasts::downloaded_file(&self.paths.podcasts, &key).is_some();
         let mut parts = Vec::new();
         let date = podcasts::format_date(ep.published);
         if !date.is_empty() {
@@ -5872,12 +5907,173 @@ impl App {
             let left = (ep.duration as f64 - e.position).max(0.0);
             parts.push(format!("{} left", long_duration((left * 1000.0) as u64)));
         }
+        if downloaded {
+            parts.push("Downloaded".into());
+        }
         EpisodeItem {
-            key: Self::episode_key(feed, &ep.guid).to_string_lossy().as_ref().into(),
+            key: key.to_string_lossy().as_ref().into(),
             title: ep.title.as_str().into(),
             info: parts.join(" • ").into(),
             played: e.played,
             progress: if ep.duration > 0 { (e.position / ep.duration as f64) as f32 } else { 0.0 },
+            downloaded,
+            download: self.downloads.get(&key).map_or(-2.0, |d| d.1),
+        }
+    }
+
+    /// What the player opens for a song: a downloaded episode plays from its
+    /// file, everything else as usual.
+    fn track_source(&self, t: &Track) -> Source {
+        if is_episode(t) {
+            if let Some(file) = podcasts::downloaded_file(&self.paths.podcasts, &t.path) {
+                return Source::File(file);
+            }
+        }
+        t.source()
+    }
+
+    /// The download button of an episode on the open show: downloads it,
+    /// stops its download, or deletes the downloaded file.
+    pub fn episode_download(&mut self, index: usize) {
+        let Some(feed) = self.podcast_feed.clone() else { return };
+        let Some(state) = self.podcast_episodes.get(index).cloned() else { return };
+        let key = Self::episode_key(&feed, &state.episode.guid);
+        if let Some((cancel, _)) = self.downloads.get(&key) {
+            cancel.store(true, Ordering::Relaxed);
+            return;
+        }
+        if let Some(file) = podcasts::downloaded_file(&self.paths.podcasts, &key) {
+            match std::fs::remove_file(&file) {
+                Ok(()) => self.show_toast("Download deleted"),
+                Err(e) => self.show_toast(&format!("Could not delete the download: {e}")),
+            }
+            self.update_episode_row(&key);
+            self.show_downloads_size();
+            return;
+        }
+        let Some(target) = podcasts::download_target(&self.paths.podcasts, &key, &state.episode) else { return };
+        let cancel = Arc::new(AtomicBool::new(false));
+        self.downloads.insert(key.clone(), (cancel.clone(), -1.0));
+        self.update_episode_row(&key);
+        log(format!("podcasts: downloading {}", state.episode.audio_url));
+        let (tx, url) = (self.bg_tx.clone(), state.episode.audio_url.clone());
+        thread::spawn(move || {
+            let progress_tx = tx.clone();
+            let progress_key = key.clone();
+            let result = podcasts::download(&url, &target, &cancel, |progress| {
+                let _ = progress_tx.send(Bg::EpisodeDownload { key: progress_key.clone(), progress });
+            });
+            let _ = tx.send(Bg::EpisodeDownloaded { key, result: result.map_err(|e| format!("{e:#}")) });
+        });
+    }
+
+    fn on_episode_download(&mut self, key: PathBuf, progress: f32) {
+        let Some(d) = self.downloads.get_mut(&key) else { return };
+        d.1 = progress;
+        self.update_episode_row(&key);
+    }
+
+    fn on_episode_downloaded(&mut self, key: PathBuf, result: Result<u64, String>) {
+        let Some((cancel, _)) = self.downloads.remove(&key) else { return };
+        match result {
+            Ok(bytes) => log(format!("podcasts: downloaded {} ({bytes} bytes)", key.display())),
+            Err(_) if cancel.load(Ordering::Relaxed) => {}
+            Err(e) => {
+                log(format!("podcasts: downloading {} failed: {e}", key.display()));
+                self.show_toast(&format!("Download failed: {e}"));
+            }
+        }
+        self.update_episode_row(&key);
+        self.show_downloads_size();
+    }
+
+    /// Redraws one episode of the open show (its download state changed).
+    fn update_episode_row(&self, key: &Path) {
+        let Some(feed) = self.podcast_feed.as_deref() else { return };
+        let Some(i) = self.podcast_episodes.iter().position(|e| Self::episode_key(feed, &e.episode.guid) == key) else {
+            return;
+        };
+        let item = self.episode_item(feed, &self.podcast_episodes[i]);
+        if let Some(ui) = self.ui() {
+            let rows = ui.get_podcast_episodes();
+            if i < rows.row_count() {
+                rows.set_row_data(i, item);
+            }
+        }
+    }
+
+    /// Settings: how many episodes are downloaded and how much space they take.
+    fn show_downloads_size(&self) {
+        let (count, bytes) = podcasts::downloads_size(&self.paths.podcasts);
+        let text = if count == 0 {
+            "No episodes are downloaded.".to_string()
+        } else {
+            format!("{} downloaded, {}.", plural(count, "episode", "episodes"), format_bytes(bytes))
+        };
+        if let Some(ui) = self.ui() {
+            ui.set_podcast_downloads(text.into());
+        }
+    }
+
+    pub fn set_podcast_delete_played(&mut self, on: bool) {
+        self.settings.podcast_delete_played = on;
+        self.save_settings();
+        if let Some(ui) = self.ui() {
+            ui.set_podcast_delete_played(on);
+        }
+        if on {
+            let playing = match self.current_item() {
+                Some(Item::Track(t)) if is_episode(t) => Some(t.path.clone()),
+                _ => None,
+            };
+            self.clean_played_downloads(playing.as_deref());
+        }
+    }
+
+    /// Deletes every downloaded episode (Settings), except one downloading.
+    pub fn delete_podcast_downloads(&mut self) {
+        let mut deleted = 0;
+        if let Ok(entries) = std::fs::read_dir(&self.paths.podcasts) {
+            for e in entries.flatten() {
+                let path = e.path();
+                let ext = path.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default();
+                if podcasts::DOWNLOAD_TYPES.contains(&ext.as_str()) && std::fs::remove_file(&path).is_ok() {
+                    deleted += 1;
+                }
+            }
+        }
+        self.show_toast(&match deleted {
+            0 => "There were no downloads to delete".to_string(),
+            n => format!("Deleted {}", plural(n, "download", "downloads")),
+        });
+        self.show_downloads_size();
+        self.reload_episodes();
+    }
+
+    /// With "delete it after it's played" on: removes the downloads of played
+    /// episodes, except `keep` (the one playing now).
+    fn clean_played_downloads(&mut self, keep: Option<&Path>) {
+        if !self.settings.podcast_delete_played || podcasts::downloads_size(&self.paths.podcasts).0 == 0 {
+            return;
+        }
+        let feeds: Vec<String> = self.podcasts.iter().map(|p| p.show.feed_url.clone()).collect();
+        let mut deleted = 0;
+        for feed in feeds {
+            for e in self.library.episodes(&feed).unwrap_or_default().iter().filter(|e| e.played) {
+                let key = Self::episode_key(&feed, &e.episode.guid);
+                if Some(key.as_path()) == keep || self.downloads.contains_key(&key) {
+                    continue;
+                }
+                if let Some(file) = podcasts::downloaded_file(&self.paths.podcasts, &key) {
+                    if std::fs::remove_file(&file).is_ok() {
+                        deleted += 1;
+                    }
+                }
+            }
+        }
+        if deleted > 0 {
+            log(format!("podcasts: deleted {deleted} played downloads"));
+            self.reload_episodes();
         }
     }
 
@@ -6164,6 +6360,9 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_podcast_refresh, |a| a.podcast_refresh());
     on!(on_podcast_unsubscribe, |a| a.podcast_unsubscribe());
     on!(on_podcast_play, |a, i| a.podcast_play(i.max(0) as usize));
+    on!(on_podcast_download, |a, i| a.episode_download(i.max(0) as usize));
+    on!(on_podcast_delete_played_changed, |a, on| a.set_podcast_delete_played(on));
+    on!(on_delete_podcast_downloads, |a| a.delete_podcast_downloads());
     on!(on_podcast_toggle_favorite, |a, i| a.podcast_toggle_favorite(i.max(0) as usize));
     on!(on_podcast_toggle_show_favorite, |a| a.podcast_toggle_show_favorite());
     on!(on_fix_search, |a, artist, album| a.fix_search(artist.to_string(), album.to_string()));

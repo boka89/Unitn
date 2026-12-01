@@ -2268,6 +2268,12 @@ export component SettingsPage inherits Rectangle {
     callback resume-session-changed(bool);
     callback open-duplicates();
     callback open-link(string);
+    /// Podcast downloads: how many and how big; delete them all; delete an
+    /// episode's download once it's been played.
+    in property <string> podcast-downloads;
+    in property <bool> podcast-delete-played;
+    callback podcast-delete-played-changed(bool);
+    callback delete-podcast-downloads();
     in property <bool> launch-at-startup;
     callback launch-at-startup-changed(bool);
     in property <bool> keep-awake;
@@ -2455,6 +2461,35 @@ export component SettingsPage inherits Rectangle {
                     text: (Theme.mobile ? "" : "\"Keep the computer awake\" stops it from going to sleep while music plays; the screen can still turn off. ")
                         + "Long song and artist names on the player bar and Now Playing scroll slowly instead of being cut off. "
                         + "Artist biographies and photos come from TheAudioDB (theaudiodb.com); the biography is shown in your computer's language when there is one.";
+                    color: Theme.fg-muted;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+            }
+
+            SettingsCard {
+                title: "Podcast downloads";
+                Text {
+                    text: root.podcast-downloads;
+                    color: Theme.fg;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+                SettingRow {
+                    label: "After an episode is played";
+                    Chip { text: "Keep the download"; selected: !root.podcast-delete-played; clicked => { root.podcast-delete-played-changed(false); } }
+                    Chip { text: "Delete it"; selected: root.podcast-delete-played; clicked => { root.podcast-delete-played-changed(true); } }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    PillButton {
+                        text: "Delete all downloads";
+                        icon: @image-url("icons/trash.svg");
+                        clicked => { root.delete-podcast-downloads(); }
+                    }
+                }
+                Text {
+                    text: "Download an episode with the arrow next to it on the show's page; it then plays without the internet. Downloads are kept in Unitn's own folder.";
                     color: Theme.fg-muted;
                     font-size: 12px;
                     wrap: word-wrap;
@@ -3008,6 +3043,9 @@ export component PodcastsPage inherits Rectangle {
     callback play-episode(int);
     callback toggle-favorite(int);
     callback toggle-show-favorite();
+    /// The download button of an episode: download, cancel, or delete the
+    /// download.
+    callback download-episode(int);
 
     if root.view == 0: VerticalLayout {
         padding-left: Theme.phone ? 8px : 24px;
@@ -3233,6 +3271,49 @@ export component PodcastsPage inherits Rectangle {
                                     border-radius: 1.5px;
                                     background: Theme.accent;
                                 }
+                            }
+                        }
+                        // Download: the arrow; while downloading, how far (click
+                        // to cancel); downloaded, a tick (click to delete it).
+                        if ep.download > -1.5: VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 74px;
+                                height: 28px;
+                                border-radius: 14px;
+                                background: dl-touch.has-hover ? Theme.surface-hover : Theme.surface;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                clip: true;
+                                Rectangle {
+                                    x: 0;
+                                    width: ep.download >= 0 ? parent.width * ep.download : 0px;
+                                    background: Theme.accent-soft;
+                                    animate width { duration: 300ms; }
+                                }
+                                Text {
+                                    text: dl-touch.has-hover ? "Cancel"
+                                        : ep.download >= 0 ? Math.round(ep.download * 100) + "%" : "…";
+                                    color: Theme.accent;
+                                    font-size: 12px;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                dl-touch := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.download-episode(i); }
+                                }
+                            }
+                        }
+                        if ep.download < -1.5: VerticalLayout {
+                            alignment: center;
+                            IconButton {
+                                icon: ep.downloaded ? @image-url("icons/downloaded.svg") : @image-url("icons/download.svg");
+                                size: 34px;
+                                icon-size: 18px;
+                                tint: ep.downloaded ? Theme.accent : Theme.fg-muted;
+                                clicked => { root.download-episode(i); }
                             }
                         }
                     }

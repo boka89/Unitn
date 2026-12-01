@@ -449,6 +449,11 @@ export component AppWindow inherits Window {
     callback podcast-refresh();
     callback podcast-unsubscribe();
     callback podcast-play(int);
+    callback podcast-download(int);
+    in property <string> podcast-downloads;
+    in property <bool> podcast-delete-played;
+    callback podcast-delete-played-changed(bool);
+    callback delete-podcast-downloads();
     callback podcast-toggle-favorite(int);
     callback podcast-toggle-show-favorite();
     in property <bool> podcast-favorite;
@@ -1625,6 +1630,7 @@ export component AppWindow inherits Window {
                             refresh => { root.podcast-refresh(); }
                             unsubscribe => { root.podcast-unsubscribe(); }
                             play-episode(i) => { root.podcast-play(i); }
+                            download-episode(i) => { root.podcast-download(i); }
                             toggle-favorite(i) => { root.podcast-toggle-favorite(i); }
                             toggle-show-favorite => { root.podcast-toggle-show-favorite(); }
                         }
@@ -1774,6 +1780,10 @@ export component AppWindow inherits Window {
                             resume-session: root.resume-session;
                             resume-session-changed(on) => { root.resume-session-changed(on); }
                             open-link(url) => { root.open-link(url); }
+                            podcast-downloads: root.podcast-downloads;
+                            podcast-delete-played: root.podcast-delete-played;
+                            podcast-delete-played-changed(on) => { root.podcast-delete-played-changed(on); }
+                            delete-podcast-downloads => { root.delete-podcast-downloads(); }
                             open-duplicates => {
                                 root.dup-open();
                                 root.page = 14;

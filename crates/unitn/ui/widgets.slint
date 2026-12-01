@@ -76,6 +76,11 @@ export struct EpisodeItem {
     played: bool,
     /// How far it was listened to, 0..1.
     progress: float,
+    /// Downloaded: plays without the internet.
+    downloaded: bool,
+    /// Being downloaded: 0..1 done, or -1 when the size isn't known yet
+    /// (-2: not downloading).
+    download: float,
 }
 
 export struct FixCandidate {
