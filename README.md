@@ -44,7 +44,8 @@ no account and no tracking.
   included. Search finds songs on your servers too, and server songs can go into playlists.
   See [Music servers](#music-servers)
 - **Podcasts**: search Apple's public podcast directory or paste any RSS link, subscribe, and
-  play episodes. Unitn remembers where you stopped in each episode and shows what's new
+  play episodes. Unitn remembers where you stopped in each episode and shows what's new.
+  Download episodes to listen without the internet
 - **Lyrics** on Now Playing: synced lyrics scroll along with the song and highlight the current
   line. They come from a `.lrc` or `.txt` file named like the song (next to it, or in a `Lyrics`
   subfolder of the album folder), from the song's own tags, or online from the free
@@ -225,8 +226,9 @@ preview, install the Slint VS Code extension or `slint-viewer` and open
 | Windows | `%APPDATA%\bokors\Unitn\data\`                   | `%APPDATA%\bokors\Unitn\config\`        |
 
 Inside the data folder: `library.sqlite3` (the library), `covers/` (album art cache),
-`artists/` (downloaded artist photos, named after the artist, e.g. `Daft Punk.jpg`) and
-`thumbs/` (small copies of covers and artist photos for the grids; safe to delete).
+`artists/` (downloaded artist photos, named after the artist, e.g. `Daft Punk.jpg`),
+`thumbs/` (small copies of covers and artist photos for the grids; safe to delete) and
+`podcasts/` (downloaded podcast episodes).
 Your own `artist.jpg` files stay in your music folders and are not copied.
 
 On first start, your system Music folder is added automatically.
@@ -234,7 +236,6 @@ On first start, your system Music folder is added automatically.
 ## Roadmap
 
 - High-quality resampler, ReplayGain
-- Podcast downloads for offline listening
 - HLS radio streams, full-quality HE-AAC, Opus
 
 ## License

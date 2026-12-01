@@ -2,6 +2,16 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 0.8.5 — 2026-12-01
+
+- **Podcast downloads**: the arrow next to an episode downloads it; it then plays from your
+  computer or phone, without the internet (handy on a plane or on the train). While it
+  downloads, the button shows how far it got (click to stop); a downloaded episode shows a tick
+  and "Downloaded" (click the tick to delete the download).
+- **Settings → Podcast downloads**: how many episodes are downloaded and how much space they
+  take, **Delete all downloads**, and whether to keep an episode's download or delete it once
+  you've played it.
+
 ## 0.8.1 — 2026-12-01
 
 - **Collapsed sidebar**: bigger icons (24 px instead of 20 px) and a little wider; on macOS wide
