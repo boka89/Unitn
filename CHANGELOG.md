@@ -4,8 +4,8 @@ Older versions: see the [changelog on the website](https://unitn.bokors.net/chan
 
 ## 0.8.1 — 2026-12-01
 
-- **Collapsed sidebar on macOS**: a little wider, so the window buttons (close, minimise, zoom)
-  at the top left fit inside it instead of crowding its edge.
+- **Collapsed sidebar**: bigger icons (24 px instead of 20 px) and a little wider; on macOS wide
+  enough for the window buttons (close, minimise, zoom) at the top left to fit inside it.
 - **Collapsed sidebar in tall windows**: the logo and the open-sidebar button stay at the top
   instead of drifting towards the middle (all systems).
 - **About** (Settings): links to the official GitHub repository (source code, releases and

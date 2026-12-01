@@ -316,7 +316,7 @@ export component AppWindow inherits Window {
     property <bool> rail: !root.phone && (root.sidebar-collapsed || root.width < 980px);
     /// Collapsed width: on macOS it also holds the window buttons (close,
     /// minimise, zoom) at the top left.
-    property <length> rail-width: root.titlebar-inset > 0 ? 86px : 68px;
+    property <length> rail-width: root.titlebar-inset > 0 ? 88px : 76px;
     changed rail => {
         Theme.rail = self.rail;
         NavTip.shown = false;
@@ -725,8 +725,8 @@ export component AppWindow inherits Window {
                                 alignment: center;
                                 IconButton {
                                     icon: @image-url("icons/sidebar-expand.svg");
-                                    size: 34px;
-                                    icon-size: 18px;
+                                    size: 40px;
+                                    icon-size: 22px;
                                     tint: Theme.fg-muted;
                                     // Too narrow a window keeps it collapsed.
                                     enabled: root.width >= 980px;
@@ -827,8 +827,8 @@ export component AppWindow inherits Window {
                             alignment: center;
                             IconButton {
                                 icon: @image-url("icons/plus.svg");
-                                size: 30px;
-                                icon-size: 16px;
+                                size: 38px;
+                                icon-size: 22px;
                                 tint: Theme.fg-muted;
                                 clicked => {
                                     root.new-playlist();
@@ -913,8 +913,8 @@ export component AppWindow inherits Window {
                                 alignment: center;
                                 IconButton {
                                     icon: b.icon;
-                                    size: 36px;
-                                    icon-size: 18px;
+                                    size: 42px;
+                                    icon-size: 22px;
                                     tint: Theme.fg-muted;
                                     active: i == 2 && root.page == 7;
                                     enabled: i != 0 || !root.scanning;
