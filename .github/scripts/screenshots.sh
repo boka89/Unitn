@@ -256,8 +256,10 @@ run_theme() { # theme-number name
     grep -i "podcasts: download" "$HOME/.local/share/unitn/unitn.log" || true
     click 198 697 2          # Settings: the Podcast downloads card
     xdotool mousemove 700 400
-    for _ in $(seq 40); do xdotool click 5; done; sleep 1
-    shot "$2-settings-downloads"
+    for n in 1 2 3 4; do
+      for _ in $(seq 8); do xdotool click 5; done; sleep 1
+      shot "$2-settings-downloads-$n"
+    done
   fi
   click 120 201            # Songs
   shot "$2-songs"
