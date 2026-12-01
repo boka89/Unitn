@@ -2267,6 +2267,7 @@ export component SettingsPage inherits Rectangle {
     in property <bool> resume-session;
     callback resume-session-changed(bool);
     callback open-duplicates();
+    callback open-link(string);
     in property <bool> launch-at-startup;
     callback launch-at-startup-changed(bool);
     in property <bool> keep-awake;
@@ -2662,10 +2663,33 @@ export component SettingsPage inherits Rectangle {
             SettingsCard {
                 title: "About";
                 Text {
-                    text: "Unitn player " + root.version + " • free and open source (GPL-3.0) • github.com/boka89/Unitn";
+                    text: "Unitn player " + root.version + " • free and open source (GPL-3.0)";
                     color: Theme.fg-muted;
                     font-size: 13px;
                     wrap: word-wrap;
+                }
+                // The official places: the source code and the website.
+                for link in [
+                    { label: "Source code, releases and issues", url: "https://github.com/boka89/Unitn", shown: "github.com/boka89/Unitn" },
+                    { label: "Website", url: "https://unitn.bokors.net", shown: "unitn.bokors.net" },
+                ]: HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    Text {
+                        text: link.label + ":";
+                        color: Theme.fg-muted;
+                        font-size: 13px;
+                    }
+                    Text {
+                        text: link.shown;
+                        color: Theme.accent;
+                        font-size: 13px;
+                        font-weight: 600;
+                        TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.open-link(link.url); }
+                        }
+                    }
                 }
                 Text {
                     text: "Log file: " + root.log-path;

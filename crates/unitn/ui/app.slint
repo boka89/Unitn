@@ -310,8 +310,13 @@ export component AppWindow inherits Window {
     /// The sidebar collapsed to its icons (button at its top; remembered).
     in property <bool> sidebar-collapsed: false;
     callback sidebar-collapsed-changed(bool);
+    /// Opens a web page (About: GitHub, website).
+    callback open-link(string);
     /// Collapsed: by choice, or because the window is narrow.
     property <bool> rail: !root.phone && (root.sidebar-collapsed || root.width < 980px);
+    /// Collapsed width: on macOS it also holds the window buttons (close,
+    /// minimise, zoom) at the top left.
+    property <length> rail-width: root.titlebar-inset > 0 ? 88px : 76px;
     changed rail => {
         Theme.rail = self.rail;
         NavTip.shown = false;
@@ -679,7 +684,7 @@ export component AppWindow inherits Window {
                 // ---------------- Sidebar ----------------
                 // Not on a phone: there the "More" menu and page take its place.
                 Rectangle {
-                    width: root.phone ? 0px : root.rail ? 68px : 232px;
+                    width: root.phone ? 0px : root.rail ? root.rail-width : 232px;
                     visible: !root.phone;
                     clip: true;
                     background: Theme.sidebar.transparentize(Theme.see-through);
@@ -707,7 +712,9 @@ export component AppWindow inherits Window {
                         }
                         // Collapsed: the logo, and the button to open the sidebar again.
                         if root.rail: VerticalLayout {
-                            alignment: center;
+                            // Stays at the top in a tall window.
+                            vertical-stretch: 0;
+                            alignment: start;
                             spacing: 10px;
                             padding-bottom: 12px;
                             HorizontalLayout {
@@ -718,8 +725,8 @@ export component AppWindow inherits Window {
                                 alignment: center;
                                 IconButton {
                                     icon: @image-url("icons/sidebar-expand.svg");
-                                    size: 34px;
-                                    icon-size: 18px;
+                                    size: 40px;
+                                    icon-size: 22px;
                                     tint: Theme.fg-muted;
                                     // Too narrow a window keeps it collapsed.
                                     enabled: root.width >= 980px;
@@ -820,8 +827,8 @@ export component AppWindow inherits Window {
                             alignment: center;
                             IconButton {
                                 icon: @image-url("icons/plus.svg");
-                                size: 30px;
-                                icon-size: 16px;
+                                size: 38px;
+                                icon-size: 22px;
                                 tint: Theme.fg-muted;
                                 clicked => {
                                     root.new-playlist();
@@ -906,8 +913,8 @@ export component AppWindow inherits Window {
                                 alignment: center;
                                 IconButton {
                                     icon: b.icon;
-                                    size: 36px;
-                                    icon-size: 18px;
+                                    size: 42px;
+                                    icon-size: 22px;
                                     tint: Theme.fg-muted;
                                     active: i == 2 && root.page == 7;
                                     enabled: i != 0 || !root.scanning;
@@ -1766,6 +1773,7 @@ export component AppWindow inherits Window {
                             startup-sound-changed(on) => { root.startup-sound-changed(on); }
                             resume-session: root.resume-session;
                             resume-session-changed(on) => { root.resume-session-changed(on); }
+                            open-link(url) => { root.open-link(url); }
                             open-duplicates => {
                                 root.dup-open();
                                 root.page = 14;
@@ -3380,7 +3388,7 @@ export component AppWindow inherits Window {
 
     // Collapsed sidebar: the name of the icon the mouse rests on.
     if NavTip.shown && root.rail: Rectangle {
-        x: 68px + 6px;
+        x: root.rail-width + 6px;
         y: NavTip.y - self.height / 2;
         width: nav-tip.preferred-width + 18px;
         height: 28px;
