@@ -116,12 +116,37 @@ jobs:
         # The packager downloads helper tools from GitHub releases, which sometimes
         # answer 504: try a few times before giving up.
         run: |
+          package() {
+            for attempt in 1 2 3 4 5; do
+              cargo packager --release --formats "$1" $TARGET_FLAG && return 0
+              echo "::warning::packaging ($1) attempt $attempt failed, retrying in 45 s"
+              sleep 45
+            done
+            return 1
+          }
+          if [ "${{ runner.os }}" != Linux ]; then
+            package "${{ matrix.formats }}"
+            exit $?
+          fi
+          package deb
+          # AppImage: appimagetool (since November 2026) refuses the AppRun that
+          # cargo-packager writes with mode 0744. If the packager fails, fix the
+          # permissions of the AppDir it left and run appimagetool ourselves.
+          cargo packager --release --formats appimage $TARGET_FLAG && exit 0
+          echo "::warning::packager's AppImage failed; packaging the AppDir with appimagetool"
+          VERSION=$(grep -m1 '^version' ../../Cargo.toml | cut -d'"' -f2)
+          APPDIR=../../dist/.cargo-packager/appimage/unitn.AppDir
+          test -d "$APPDIR"
+          chmod -R a+rX "$APPDIR"
+          chmod a+rx "$APPDIR/AppRun"
           for attempt in 1 2 3 4 5; do
-            cargo packager --release --formats ${{ matrix.formats }} $TARGET_FLAG && exit 0
-            echo "::warning::packaging attempt $attempt failed, retrying in 45 s"
-            sleep 45
+            curl -fsSL -o /tmp/appimagetool \
+              https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage && break
+            sleep 30
           done
-          exit 1
+          chmod +x /tmp/appimagetool
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 /tmp/appimagetool "$APPDIR" "../../dist/unitn_${VERSION}_x86_64.AppImage"
+          ls -la ../../dist/*.AppImage
 
       - name: Portable archives
         shell: bash
