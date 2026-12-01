@@ -247,6 +247,19 @@ run_theme() { # theme-number name
     click 120 368 2
     click 600 250 10         # same episode: continues where it was
     shot "$2-podcast-resume"
+    click 1211 296 4         # download the second episode
+    shot "$2-podcast-downloading"
+    sleep 45
+    shot "$2-podcast-downloaded"
+    click 600 296 8          # play it: from the downloaded file
+    shot "$2-podcast-offline"
+    grep -i "podcasts: download" "$HOME/.local/share/unitn/unitn.log" || true
+    click 198 697 2          # Settings: the Podcast downloads card
+    xdotool mousemove 700 400
+    for n in 1 2 3 4; do
+      for _ in $(seq 8); do xdotool click 5; done; sleep 1
+      shot "$2-settings-downloads-$n"
+    done
   fi
   click 120 201            # Songs
   shot "$2-songs"
