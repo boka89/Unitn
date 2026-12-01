@@ -6049,6 +6049,12 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_keep_awake_changed, |a, on| a.set_keep_awake(on));
     on!(on_np_compact_card_changed, |a, on| a.set_np_compact_card(on));
     on!(on_sidebar_collapsed_changed, |a, on| a.set_sidebar_collapsed(on));
+    ui.on_open_link(|url| {
+        // Only the app's own pages.
+        if url.starts_with("https://github.com/boka89/") || url.starts_with("https://unitn.bokors.net") {
+            open_in_browser(url.as_str());
+        }
+    });
     on!(on_dup_open, |a| a.find_duplicates());
     on!(on_dup_play, |a, i| a.play_duplicate(i.max(0) as usize));
     on!(on_dup_show, |a, i| a.show_duplicate(i.max(0) as usize));
