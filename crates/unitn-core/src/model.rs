@@ -23,6 +23,10 @@ pub struct Track {
     pub stream_url: Option<String>,
     /// File type of the stream (e.g. "flac"), if known.
     pub stream_ext: Option<String>,
+    /// Online music (Jamendo, Audius): where to download the song from,
+    /// only when its artist allows downloads. Server songs download their
+    /// stream (the original file) instead.
+    pub download_url: Option<String>,
 }
 
 impl Track {

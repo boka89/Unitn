@@ -28,6 +28,8 @@ export struct TrackItem {
     duration: string,
     /// Picked on the Songs page (long press).
     selected: bool,
+    /// Listening offline: 0 no, 1 downloading, 2 downloaded.
+    offline: int,
 }
 
 export struct ArtistItem {

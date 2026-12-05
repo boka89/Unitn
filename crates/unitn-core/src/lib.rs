@@ -5,6 +5,7 @@
 pub mod artistinfo;
 pub mod artwork;
 pub mod catalogs;
+pub mod downloads;
 pub mod duplicates;
 pub mod audio;
 pub mod library;

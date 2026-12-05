@@ -797,6 +797,14 @@ export component TrackRow inherits Rectangle {
             vertical-alignment: center;
             overflow: elide;
         }
+        // Downloaded (or being downloaded) for listening offline.
+        if root.item.offline > 0: Image {
+            source: root.item.offline == 2 ? @image-url("icons/downloaded.svg") : @image-url("icons/download.svg");
+            width: 14px;
+            height: 14px;
+            y: (parent.height - self.height) / 2;
+            colorize: root.item.offline == 2 ? Theme.accent : Theme.fg-muted;
+        }
         Text {
             width: Theme.phone ? 40px : 52px;
             text: root.item.duration;
@@ -2416,6 +2424,8 @@ export component SettingsPage inherits Rectangle {
     in property <bool> podcast-delete-played;
     callback podcast-delete-played-changed(bool);
     callback delete-podcast-downloads();
+    in property <string> song-downloads;
+    callback delete-song-downloads();
     in property <bool> launch-at-startup;
     callback launch-at-startup-changed(bool);
     in property <bool> keep-awake;
@@ -2655,7 +2665,31 @@ export component SettingsPage inherits Rectangle {
                 }
             }
 
-            if !Theme.mobile && (!root.sectioned || root.section == 7): SettingsCard {
+            if (!root.sectioned || root.section == 7): SettingsCard {
+                title: "Downloaded songs";
+                Text {
+                    text: root.song-downloads;
+                    color: Theme.fg;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    PillButton {
+                        text: "Delete all downloads";
+                        icon: @image-url("icons/trash.svg");
+                        clicked => { root.delete-song-downloads(); }
+                    }
+                }
+                Text {
+                    text: "Download a song with \"Download\" in its … menu, or a whole album from the album's … menu. Downloaded songs show an arrow and play without the internet. Songs from your music servers download as their original files; Jamendo and Audius songs only when the artist allows downloads. Downloads are kept in Unitn's own folder.";
+                    color: Theme.fg-muted;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+            }
+
+            if !Theme.mobile && (!root.sectioned || root.section == 8): SettingsCard {
                 title: "Duplicate songs";
                 SettingRow {
                     label: "Songs in your library twice or more";
@@ -2955,7 +2989,7 @@ export component SettingsPage inherits Rectangle {
                 }
             }
 
-            if !Theme.mobile && (!root.sectioned || root.section == 8): SettingsCard {
+            if !Theme.mobile && (!root.sectioned || root.section == 9): SettingsCard {
                 title: "Keyboard shortcuts";
                 for row in [
                     { keys: "Space", action: "Play / pause" },
@@ -2984,7 +3018,7 @@ export component SettingsPage inherits Rectangle {
                 }
             }
 
-            if (!root.sectioned || root.section == 9): SettingsCard {
+            if (!root.sectioned || root.section == 10): SettingsCard {
                 title: "About";
                 Text {
                     text: "Unitn player " + root.version + " • free and open source (GPL-3.0)";

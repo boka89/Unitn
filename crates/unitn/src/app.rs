@@ -17,6 +17,7 @@ use unitn_core::audio::eq::EqSettings;
 use unitn_core::audio::{PlayState, Player, PlayerEvent, Source, Spectrum};
 use unitn_core::library::{m3u, scanner, EpisodeState, Library, Podcast};
 use unitn_core::lyrics::{self, Lyrics};
+use unitn_core::downloads;
 use unitn_core::podcasts::{self, Show};
 use unitn_core::model::{Album, Artist, Playlist, Station, Track};
 use unitn_core::radio::RadioBrowser;
@@ -97,6 +98,8 @@ enum Bg {
     EpisodeDownload { key: PathBuf, progress: f32 },
     /// An episode download finished: its size, or why it failed.
     EpisodeDownloaded { key: PathBuf, result: Result<u64, String> },
+    /// A song download finished: its size, or why it failed.
+    SongDownloaded { key: PathBuf, result: Result<u64, String> },
     /// "Sign in with Plex": waiting for the user to approve in the browser.
     PlexWaiting { login: u64, code: Option<String>, opened: bool },
     /// The Plex sign-in was approved in the browser; connecting to the server.
@@ -319,6 +322,26 @@ fn decode_thumb(path: &Path, dir: &Path) -> Option<slint::SharedPixelBuffer<slin
 
 
 /// A podcast episode (its path is a made-up "podcast://…" key).
+/// The stems (md5 of the song key) of the downloaded songs in `dir`.
+fn downloaded_stems(dir: &Path) -> HashSet<String> {
+    std::fs::read_dir(dir)
+        .map(|entries| {
+            entries
+                .flatten()
+                .map(|e| e.path())
+                .filter(|p| p.extension().is_some_and(|x| downloads::TYPES.iter().any(|t| x == *t)))
+                .filter_map(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The download stem of a song key (only keys like `plex://…` can be downloaded).
+fn song_stem(key: &Path) -> Option<String> {
+    let k = key.to_string_lossy();
+    k.contains("://").then(|| unitn_core::util::md5_hex(k.as_bytes()))
+}
+
 fn is_episode(t: &Track) -> bool {
     t.path.to_string_lossy().starts_with("podcast://")
 }
@@ -613,6 +636,12 @@ pub struct App {
     episode_keys: HashMap<PathBuf, (String, String)>,
     /// Episodes being downloaded: key → (stop it, how far: 0..1 or -1).
     downloads: HashMap<PathBuf, (Arc<AtomicBool>, f32)>,
+    /// Songs waiting for or being downloaded: key → stop the batch.
+    song_downloads: HashMap<PathBuf, Arc<AtomicBool>>,
+    /// Downloaded songs, as the stems of their files (md5 of the key).
+    downloaded_songs: HashSet<String>,
+    /// The download asked for last: how many songs, how many done, failed.
+    song_batch: (usize, usize, usize),
     /// Where to continue an episode once it starts playing.
     resume_at: Option<(PathBuf, f64)>,
     episode_saved_at: f64,
@@ -735,6 +764,7 @@ impl App {
         ui.set_mini_bars(ModelRc::from(mini_bars.clone()));
         ui.set_mini_peaks(ModelRc::from(mini_peaks.clone()));
         let spectrum = player.spectrum(VIZ_BARS);
+        let downloaded_songs = downloaded_stems(&paths.songs);
         Self {
             ui: ui.as_weak(),
             paths,
@@ -789,6 +819,9 @@ impl App {
             podcast_episodes: Vec::new(),
             episode_keys: HashMap::new(),
             downloads: HashMap::new(),
+            song_downloads: HashMap::new(),
+            downloaded_songs,
+            song_batch: (0, 0, 0),
             resume_at: None,
             episode_saved_at: 0.0,
             fix: FixState::default(),
@@ -1453,6 +1486,7 @@ impl App {
             Bg::PodcastRefreshed { feed, result } => self.on_podcast_refreshed(feed, result),
             Bg::EpisodeDownload { key, progress } => self.on_episode_download(key, progress),
             Bg::EpisodeDownloaded { key, result } => self.on_episode_downloaded(key, result),
+            Bg::SongDownloaded { key, result } => self.on_song_downloaded(key, result),
             Bg::ServerAlbums { request, key, result } => {
                 if request != self.server_request.load(Ordering::Relaxed) {
                     return;
@@ -1847,8 +1881,9 @@ impl App {
         }
     }
 
-    fn track_item(t: &Track, number: String) -> TrackItem {
+    fn track_item(&self, t: &Track, number: String) -> TrackItem {
         TrackItem {
+            offline: self.offline_state(t),
             key: track_key(t).into(),
             number: number.into(),
             title: t.title.as_str().into(),
@@ -1864,7 +1899,7 @@ impl App {
         self.songs
             .iter()
             .enumerate()
-            .map(|(i, t)| TrackItem { selected: self.is_song_selected(t), ..Self::track_item(t, (i + 1).to_string()) })
+            .map(|(i, t)| TrackItem { selected: self.is_song_selected(t), ..self.track_item(t, (i + 1).to_string()) })
             .collect()
     }
 
@@ -2425,6 +2460,7 @@ impl App {
         }
         if page == PAGE_SETTINGS {
             self.show_downloads_size();
+            self.show_song_downloads_size();
         }
         if page != 0 {
             self.album_range = None;
@@ -2763,7 +2799,7 @@ impl App {
             .enumerate()
             .map(|(i, t)| {
                 let n = if t.track_no > 0 { t.track_no as usize } else { i + 1 };
-                Self::track_item(t, n.to_string())
+                self.track_item(t, n.to_string())
             })
             .collect();
         if let Some(ui) = self.ui() {
@@ -3129,7 +3165,7 @@ impl App {
             .playlist_tracks
             .iter()
             .enumerate()
-            .map(|(i, t)| Self::track_item(t, (i + 1).to_string()))
+            .map(|(i, t)| self.track_item(t, (i + 1).to_string()))
             .collect();
         if let Some(ui) = self.ui() {
             ui.set_current_playlist(index as i32);
@@ -4309,6 +4345,210 @@ impl App {
 
     pub fn track_menu_requested(&mut self, context: i32, index: i32) {
         self.menu_target = (context, index);
+        // The menu's download line: 0 none, 1 download, 2 delete the
+        // download, 3 stop downloading.
+        let tracks = if context == 4 { Vec::new() } else { self.list_tracks(context, index) };
+        let state = if tracks.iter().any(|t| self.song_downloads.contains_key(&t.path)) {
+            3
+        } else if tracks.iter().any(|t| !self.is_downloaded(t) && self.can_download(t)) {
+            1
+        } else if tracks.iter().any(|t| self.is_downloaded(t)) {
+            2
+        } else {
+            0
+        };
+        if let Some(ui) = self.ui() {
+            ui.set_menu_download(state);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Downloaded songs (listening offline)
+    // -----------------------------------------------------------------------
+
+    fn is_downloaded(&self, t: &Track) -> bool {
+        song_stem(&t.path).is_some_and(|s| self.downloaded_songs.contains(&s))
+    }
+
+    /// Where a song can be downloaded from: a server song from its server,
+    /// an online song only if its artist allows downloads.
+    fn download_source(&self, t: &Track) -> Option<String> {
+        if is_episode(t) {
+            return None;
+        }
+        let mut t = t.clone();
+        self.resolve_server_songs(std::slice::from_mut(&mut t));
+        downloads::source(&t)
+    }
+
+    fn can_download(&self, t: &Track) -> bool {
+        !is_episode(t) && (t.download_url.is_some() || self.download_source(t).is_some())
+    }
+
+    /// 0 nothing, 1 downloading, 2 downloaded (the mark in song lists).
+    fn offline_state(&self, t: &Track) -> i32 {
+        if self.song_downloads.contains_key(&t.path) {
+            1
+        } else if self.is_downloaded(t) {
+            2
+        } else {
+            0
+        }
+    }
+
+    /// The song menu's download line, for the songs it refers to.
+    fn menu_download(&mut self) {
+        let (context, index) = self.menu_target;
+        if context == 4 {
+            return;
+        }
+        let tracks = self.list_tracks(context, index);
+        if tracks.iter().any(|t| self.song_downloads.contains_key(&t.path)) {
+            // Stop: every batch these songs are in.
+            for t in &tracks {
+                if let Some(cancel) = self.song_downloads.get(&t.path) {
+                    cancel.store(true, Ordering::Relaxed);
+                }
+            }
+            self.show_toast("Stopping the download");
+            return;
+        }
+        let wanted: Vec<(Track, String)> = tracks
+            .iter()
+            .filter(|t| !self.is_downloaded(t))
+            .filter_map(|t| self.download_source(t).map(|url| (t.clone(), url)))
+            .collect();
+        if wanted.is_empty() {
+            let mut deleted = 0;
+            for t in &tracks {
+                if downloads::delete(&self.paths.songs, &t.path) {
+                    deleted += 1;
+                }
+                if let Some(stem) = song_stem(&t.path) {
+                    self.downloaded_songs.remove(&stem);
+                }
+            }
+            self.show_toast(&match deleted {
+                0 => "Nothing to delete".to_string(),
+                1 => "Download deleted".to_string(),
+                n => format!("Deleted {n} downloads"),
+            });
+            self.refresh_song_rows();
+            self.show_song_downloads_size();
+            return;
+        }
+        self.download_songs(wanted);
+    }
+
+    /// Downloads songs one after the other in the background.
+    fn download_songs(&mut self, songs: Vec<(Track, String)>) {
+        let cancel = Arc::new(AtomicBool::new(false));
+        for (t, _) in &songs {
+            self.song_downloads.insert(t.path.clone(), cancel.clone());
+        }
+        self.song_batch = (songs.len(), 0, 0);
+        self.show_toast(&if songs.len() == 1 {
+            format!("Downloading \"{}\"", songs[0].0.title)
+        } else {
+            format!("Downloading {} songs", songs.len())
+        });
+        self.refresh_song_rows();
+        let (tx, dir) = (self.bg_tx.clone(), self.paths.songs.clone());
+        thread::spawn(move || {
+            for (t, url) in songs {
+                let result = if cancel.load(Ordering::Relaxed) {
+                    Err("cancelled".to_string())
+                } else {
+                    log(format!("downloads: {} ({})", t.title, t.path.display()));
+                    downloads::download(&url, &dir, &t.path, t.stream_ext.as_deref(), &cancel, |_| {})
+                        .map(|(_, bytes)| bytes)
+                        .map_err(|e| format!("{e:#}"))
+                };
+                let _ = tx.send(Bg::SongDownloaded { key: t.path, result });
+            }
+        });
+    }
+
+    fn on_song_downloaded(&mut self, key: PathBuf, result: Result<u64, String>) {
+        let Some(cancel) = self.song_downloads.remove(&key) else { return };
+        self.song_batch.1 += 1;
+        match result {
+            Ok(bytes) => {
+                log(format!("downloads: saved {} ({bytes} bytes)", key.display()));
+                if let Some(stem) = song_stem(&key) {
+                    self.downloaded_songs.insert(stem);
+                }
+            }
+            Err(_) if cancel.load(Ordering::Relaxed) => {}
+            Err(e) => {
+                log(format!("downloads: {} failed: {e}", key.display()));
+                self.song_batch.2 += 1;
+                if self.song_batch.0 == 1 {
+                    self.show_toast(&format!("Download failed: {e}"));
+                }
+            }
+        }
+        let (total, done, failed) = self.song_batch;
+        if done >= total && total > 1 {
+            if cancel.load(Ordering::Relaxed) {
+                self.show_toast("Download stopped");
+            } else if failed > 0 {
+                self.show_toast(&format!("Downloaded {} of {total} songs; {failed} failed", total - failed));
+            } else {
+                self.show_toast(&format!("Downloaded {total} songs"));
+            }
+        } else if total == 1 && failed == 0 && !cancel.load(Ordering::Relaxed) {
+            self.show_toast("Downloaded: it plays without the internet now");
+        }
+        self.refresh_song_rows();
+        self.show_song_downloads_size();
+    }
+
+    /// Redraws the download marks of the open album, playlist and Songs page.
+    fn refresh_song_rows(&self) {
+        let Some(ui) = self.ui() else { return };
+        let update = |rows: ModelRc<TrackItem>, tracks: &[Track]| {
+            for (i, t) in tracks.iter().enumerate().take(rows.row_count()) {
+                let state = self.offline_state(t);
+                if let Some(mut row) = rows.row_data(i) {
+                    if row.offline != state {
+                        row.offline = state;
+                        rows.set_row_data(i, row);
+                    }
+                }
+            }
+        };
+        update(ui.get_album_tracks(), &self.album_tracks);
+        update(ui.get_playlist_tracks(), &self.playlist_tracks);
+        update(ui.get_songs(), &self.songs);
+    }
+
+    /// Settings: how many songs are downloaded and how much space they take.
+    fn show_song_downloads_size(&self) {
+        let (count, bytes) = downloads::size(&self.paths.songs);
+        let text = if count == 0 {
+            "No songs are downloaded.".to_string()
+        } else {
+            format!("{} downloaded, {}.", plural(count, "song", "songs"), format_bytes(bytes))
+        };
+        if let Some(ui) = self.ui() {
+            ui.set_song_downloads(text.into());
+        }
+    }
+
+    /// Settings: deletes every downloaded song (stops running downloads first).
+    pub fn delete_song_downloads(&mut self) {
+        for cancel in self.song_downloads.values() {
+            cancel.store(true, Ordering::Relaxed);
+        }
+        let deleted = downloads::delete_all(&self.paths.songs);
+        self.downloaded_songs.clear();
+        self.show_toast(&match deleted {
+            0 => "There were no downloads to delete".to_string(),
+            n => format!("Deleted {}", plural(n, "downloaded song", "downloaded songs")),
+        });
+        self.show_song_downloads_size();
+        self.refresh_song_rows();
     }
 
     /// Songs the open menu refers to.
@@ -4336,6 +4576,9 @@ impl App {
     pub fn track_menu_action(&mut self, action: i32, playlist: i32) {
         if action == 5 {
             return self.open_fix_dialog();
+        }
+        if action == 8 {
+            return self.menu_download();
         }
         let tracks = self.menu_tracks();
         if action == 6 || action == 7 {
@@ -6379,6 +6622,10 @@ impl App {
             if let Some(file) = podcasts::downloaded_file(&self.paths.podcasts, &t.path) {
                 return Source::File(file);
             }
+        } else if self.is_downloaded(t) {
+            if let Some(file) = downloads::file(&self.paths.songs, &t.path) {
+                return Source::File(file);
+            }
         }
         t.source()
     }
@@ -6825,6 +7072,7 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_sleep_timer, |a, choice| a.sleep_timer(choice));
     on!(on_podcast_delete_played_changed, |a, on| a.set_podcast_delete_played(on));
     on!(on_delete_podcast_downloads, |a| a.delete_podcast_downloads());
+    on!(on_delete_song_downloads, |a| a.delete_song_downloads());
     on!(on_podcast_toggle_favorite, |a, i| a.podcast_toggle_favorite(i.max(0) as usize));
     on!(on_podcast_toggle_show_favorite, |a| a.podcast_toggle_show_favorite());
     on!(on_fix_search, |a, artist, album| a.fix_search(artist.to_string(), album.to_string()));

@@ -47,7 +47,16 @@ fn run(kind: ServerKind, url: &str, user: &str, secret: &str) -> anyhow::Result<
     }
     println!("search \"{}\": {}", track.title, if found > 0 { "found" } else { "NOT found" });
     anyhow::ensure!(found > 0, "search did not find \"{}\"", track.title);
-    check_source(&track.source(), 3.0)
+    let streamed = check_source(&track.source(), 3.0)?;
+    // Downloading for listening offline: the original file, which then plays.
+    let dir = std::env::temp_dir().join(format!("unitn-downloads-{}", kind.label()));
+    let url = unitn_core::downloads::source(track).ok_or_else(|| anyhow::anyhow!("server song can't be downloaded"))?;
+    let cancel = std::sync::atomic::AtomicBool::new(false);
+    let (file, bytes) = unitn_core::downloads::download(&url, &dir, &track.path, track.stream_ext.as_deref(), &cancel, |_| {})?;
+    let offline = check_source(&unitn_core::audio::Source::File(file.clone()), 3.0)?;
+    println!("download: {} ({bytes} bytes), plays: {offline}", file.display());
+    anyhow::ensure!(unitn_core::downloads::file(&dir, &track.path) == Some(file), "download not found again");
+    Ok(format!("{streamed}; downloaded {bytes} bytes"))
 }
 
 fn main() {

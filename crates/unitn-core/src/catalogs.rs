@@ -183,6 +183,16 @@ fn year_of(v: &Value) -> u32 {
     v.as_str().and_then(|d| d.get(..4)).and_then(|y| y.parse().ok()).unwrap_or(0)
 }
 
+/// A yes/no field, sent as `true`, `"true"`, `1` or `"1"`.
+fn allowed(v: &Value) -> bool {
+    match v {
+        Value::Bool(b) => *b,
+        Value::Number(n) => n.as_i64() == Some(1),
+        Value::String(s) => matches!(s.as_str(), "true" | "1"),
+        _ => false,
+    }
+}
+
 fn non_empty(v: &Value, fallback: &str) -> String {
     v.as_str().map(str::trim).filter(|s| !s.is_empty()).unwrap_or(fallback).to_string()
 }
@@ -242,7 +252,12 @@ pub(crate) mod jamendo {
 
     fn track_query() -> Vec<(&'static str, String)> {
         // mp32: variable bitrate, good quality (the default mp31 is 96 kbps).
-        vec![("audioformat", "mp32".into()), ("imagesize", "300".into()), ("include", "musicinfo".into())]
+        vec![
+            ("audioformat", "mp32".into()),
+            ("audiodlformat", "mp32".into()),
+            ("imagesize", "300".into()),
+            ("include", "musicinfo".into()),
+        ]
     }
 
     pub fn popular_tracks(cfg: &ServerConfig) -> Result<Vec<Song>> {
@@ -326,6 +341,11 @@ pub(crate) mod jamendo {
                     duration_ms: num_of(&it["duration"]) * 1000,
                     stream_url: Some(audio),
                     stream_ext: Some("mp3".into()),
+                    // Only when the artist allows downloads (Jamendo then
+                    // also fills in the address).
+                    download_url: allowed(&it["audiodownload_allowed"])
+                        .then(|| it["audiodownload"].as_str().filter(|u| !u.is_empty()).map(str::to_string))
+                        .flatten(),
                     ..Default::default()
                 };
                 let art = it["image"].as_str().or(it["album_image"].as_str()).filter(|u| !u.is_empty()).map(str::to_string);
@@ -446,6 +466,9 @@ pub(crate) mod audius {
                     // Resolved when played: it redirects to a signed address that expires.
                     stream_url: Some(format!("{AUDIUS_API}/tracks/{id}/stream?app_name={APP_NAME}")),
                     stream_ext: Some("mp3".into()),
+                    // Only songs the artist made downloadable for everyone.
+                    download_url: (allowed(&it["is_downloadable"]) && !allowed(&it["is_download_gated"]))
+                        .then(|| format!("{AUDIUS_API}/tracks/{id}/download?app_name={APP_NAME}")),
                     ..Default::default()
                 };
                 Some(Song { track: t, art: artwork(&it["artwork"]), album_id: None })
@@ -498,13 +521,19 @@ mod tests {
         let album_json: Value = serde_json::from_str(
             r#"{"headers":{"status":"success","code":0},"results":[{"id":"104336","name":"Season One","artist_name":"WE ARE FM",
                 "tracks":[{"id":"887202","position":"10","name":"Press Record","duration":"192",
-                           "audio":"https://prod-1.storage.jamendo.com/?trackid=887202&format=mp32"},
-                          {"id":"887203","position":2,"name":"Two","duration":200,"audio":""}]}]}"#,
+                           "audio":"https://prod-1.storage.jamendo.com/?trackid=887202&format=mp32",
+                           "audiodownload":"https://prod-1.storage.jamendo.com/download/track/887202/mp32/","audiodownload_allowed":true},
+                          {"id":"887203","position":2,"name":"Two","duration":200,"audio":""},
+                          {"id":"887204","position":3,"name":"Stream only","duration":100,
+                           "audio":"https://prod-1.storage.jamendo.com/?trackid=887204&format=mp32",
+                           "audiodownload":"","audiodownload_allowed":false}]}]}"#,
         )
         .unwrap();
         let first = &album_json["results"][0];
         let t = tracks(jamendo::parse_tracks(&c, Some((&a[0], first)), &first["tracks"]));
-        assert_eq!(t.len(), 1, "songs without audio are left out");
+        assert_eq!(t.len(), 2, "songs without audio are left out");
+        assert_eq!(t[0].download_url.as_deref(), Some("https://prod-1.storage.jamendo.com/download/track/887202/mp32/"));
+        assert_eq!(t[1].download_url, None, "the artist doesn't allow downloads");
         assert_eq!(t[0].track_no, 10);
         assert_eq!(t[0].duration_ms, 192_000);
         assert_eq!(t[0].artist, "WE ARE FM");
@@ -545,15 +574,20 @@ mod tests {
             r#"{"data":[{"track_id":1282750420,"genre":"Electronic - Techno","id":"mRqz49r","title":"Drunken Banana",
                 "duration":298,"release_date":"2026-11-24T23:13:33.402343Z","is_streamable":true,"is_stream_gated":false,
                 "artwork":{"480x480":"https://n/t480.jpg"},"user":{"name":"Fer Bronckers"}},
-               {"id":"gated","title":"Fans only","duration":100,"is_streamable":true,"is_stream_gated":true,"user":{"name":"X"}}]}"#,
+               {"id":"gated","title":"Fans only","duration":100,"is_streamable":true,"is_stream_gated":true,"user":{"name":"X"}},
+               {"id":"dl","title":"Free","duration":100,"is_streamable":true,"is_downloadable":true,"is_download_gated":false,"user":{"name":"Y"}},
+               {"id":"dlgated","title":"Follow first","duration":100,"is_streamable":true,"is_downloadable":true,"is_download_gated":true,"user":{"name":"Z"}}]}"#,
         )
         .unwrap();
         let songs = audius::parse_tracks(&c, None, &data["data"]);
-        assert_eq!(songs.len(), 1, "gated songs are left out");
+        assert_eq!(songs.len(), 3, "gated songs are left out");
         assert_eq!(songs[0].art.as_deref(), Some("https://n/t480.jpg"));
         let t = super::tracks(songs);
         assert_eq!((t[0].title.as_str(), t[0].artist.as_str(), t[0].duration_ms, t[0].year), ("Drunken Banana", "Fer Bronckers", 298_000, 2026));
         assert_eq!(t[0].stream_url.as_deref(), Some("https://api.audius.co/v1/tracks/mRqz49r/stream?app_name=Unitn"));
+        assert_eq!(t[0].download_url, None);
+        assert_eq!(t[1].download_url.as_deref(), Some("https://api.audius.co/v1/tracks/dl/download?app_name=Unitn"));
+        assert_eq!(t[2].download_url, None, "download-gated songs can't be downloaded");
         assert!(ServerKind::Audius.is_catalog() && !ServerKind::Plex.is_catalog());
     }
 }

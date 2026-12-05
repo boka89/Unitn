@@ -20,6 +20,8 @@ pub struct Paths {
     pub session: PathBuf,
     /// Downloaded podcast episodes, named after the episode.
     pub podcasts: PathBuf,
+    /// Songs downloaded for listening offline (server and online songs).
+    pub songs: PathBuf,
     pub settings: PathBuf,
 }
 
@@ -49,6 +51,7 @@ impl Paths {
             thumbs: data.join("thumbs"),
             session: data.join("session.json"),
             podcasts: data.join("podcasts"),
+            songs: data.join("downloads"),
             settings: config.join("settings.json"),
         })
     }

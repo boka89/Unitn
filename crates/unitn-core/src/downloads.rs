@@ -1,0 +1,217 @@
+//! Songs downloaded for listening offline: songs from the user's music
+//! servers (their original files) and online songs whose artist allows it.
+//!
+//! Files live in one folder as `<md5 of the song key>.<type>`, so a song is
+//! found again from its key alone, without a database.
+
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+use anyhow::{bail, Context, Result};
+
+use crate::model::Track;
+use crate::util::md5_hex;
+
+/// File types a downloaded song can have.
+pub const TYPES: [&str; 7] = ["mp3", "flac", "m4a", "ogg", "opus", "wav", "aac"];
+
+fn stem(key: &Path) -> String {
+    md5_hex(key.to_string_lossy().as_bytes())
+}
+
+/// The downloaded file of the song with this key, if there is one.
+pub fn file(dir: &Path, key: &Path) -> Option<PathBuf> {
+    let stem = stem(key);
+    TYPES.iter().map(|t| dir.join(format!("{stem}.{t}"))).find(|f| f.is_file())
+}
+
+/// Where to download a song from: online songs only with their artist's
+/// permission (`download_url`), server songs from their stream, which is
+/// the original file. Radio and podcasts are not songs to download here.
+pub fn source(t: &Track) -> Option<String> {
+    if let Some(url) = &t.download_url {
+        return Some(url.clone());
+    }
+    let key = t.path.to_string_lossy();
+    let server = ["jellyfin://", "plex://", "subsonic://"].iter().any(|s| key.starts_with(s));
+    if server {
+        t.stream_url.clone()
+    } else {
+        None
+    }
+}
+
+/// How many songs are downloaded and how many bytes they take.
+pub fn size(dir: &Path) -> (usize, u64) {
+    let Ok(entries) = std::fs::read_dir(dir) else { return (0, 0) };
+    entries
+        .flatten()
+        .filter(|e| is_song_file(&e.path()))
+        .filter_map(|e| e.metadata().ok())
+        .fold((0, 0), |(n, size), m| (n + 1, size + m.len()))
+}
+
+fn is_song_file(path: &Path) -> bool {
+    path.extension().is_some_and(|x| TYPES.iter().any(|t| x == *t))
+}
+
+/// Deletes one downloaded song. True if there was one.
+pub fn delete(dir: &Path, key: &Path) -> bool {
+    file(dir, key).is_some_and(|f| std::fs::remove_file(f).is_ok())
+}
+
+/// Deletes every downloaded song; returns how many.
+pub fn delete_all(dir: &Path) -> usize {
+    let Ok(entries) = std::fs::read_dir(dir) else { return 0 };
+    entries.flatten().filter(|e| is_song_file(&e.path()) && std::fs::remove_file(e.path()).is_ok()).count()
+}
+
+/// The file type of audio data, from its first bytes.
+pub fn sniff(head: &[u8]) -> Option<&'static str> {
+    if head.starts_with(b"fLaC") {
+        Some("flac")
+    } else if head.starts_with(b"OggS") {
+        // Opus inside Ogg says so in its first packet.
+        Some(if head.windows(8).any(|w| w == b"OpusHead") { "opus" } else { "ogg" })
+    } else if head.starts_with(b"RIFF") && head.get(8..12) == Some(b"WAVE") {
+        Some("wav")
+    } else if head.get(4..8) == Some(b"ftyp") {
+        Some("m4a")
+    } else if head.starts_with(b"ID3") || (head.len() > 1 && head[0] == 0xFF && head[1] & 0xE0 == 0xE0) {
+        // MP3 frames and ADTS AAC both start with a sync word; ADTS has
+        // layer bits 00.
+        if head.len() > 1 && head[0] == 0xFF && head[1] & 0x06 == 0 && !head.starts_with(b"ID3") {
+            Some("aac")
+        } else {
+            Some("mp3")
+        }
+    } else {
+        None
+    }
+}
+
+/// Downloads a song into `dir` and returns the file and its size. Goes
+/// through a `.part` file, so a cancelled or broken download never looks
+/// finished; the file type comes from the data itself (`fallback_ext` if it
+/// can't be told). `progress` gets the share done (0..1, or -1 when the
+/// size is unknown); `cancel` stops it.
+pub fn download(
+    url: &str,
+    dir: &Path,
+    key: &Path,
+    fallback_ext: Option<&str>,
+    cancel: &AtomicBool,
+    mut progress: impl FnMut(f32),
+) -> Result<(PathBuf, u64)> {
+    let response = ureq::AgentBuilder::new()
+        .user_agent(crate::USER_AGENT)
+        .timeout_connect(Duration::from_secs(15))
+        .timeout_read(Duration::from_secs(60))
+        .build()
+        .get(url)
+        .call()
+        .map_err(|e| crate::servers::explain(e, "the song"))?;
+    let total: Option<u64> = response.header("Content-Length").and_then(|v| v.parse().ok()).filter(|n| *n > 0);
+    std::fs::create_dir_all(dir)?;
+    let stem = stem(key);
+    let part = dir.join(format!("{stem}.part"));
+    let result = (|| -> Result<(u64, Vec<u8>)> {
+        let mut out = std::fs::File::create(&part)?;
+        let mut reader = response.into_reader();
+        let mut buf = vec![0u8; 64 * 1024];
+        let (mut done, mut reported) = (0u64, -1.0f32);
+        let mut head = Vec::new();
+        loop {
+            if cancel.load(Ordering::Relaxed) {
+                bail!("cancelled");
+            }
+            let n = reader.read(&mut buf)?;
+            if n == 0 {
+                break;
+            }
+            if head.len() < 64 {
+                head.extend_from_slice(&buf[..n.min(64 - head.len())]);
+            }
+            out.write_all(&buf[..n])?;
+            done += n as u64;
+            let share = total.map_or(-1.0, |t| (done as f32 / t as f32).min(1.0));
+            if share < 0.0 || share - reported >= 0.02 {
+                reported = share;
+                progress(share);
+            }
+        }
+        if let Some(t) = total {
+            if done < t {
+                bail!("the download stopped early ({done} of {t} bytes)");
+            }
+        }
+        if done == 0 {
+            bail!("the server sent an empty file");
+        }
+        out.sync_all()?;
+        Ok((done, head))
+    })();
+    let (bytes, head) = match result {
+        Ok(r) => r,
+        Err(e) => {
+            let _ = std::fs::remove_file(&part);
+            return Err(e);
+        }
+    };
+    let ext = sniff(&head)
+        .or_else(|| fallback_ext.filter(|e| TYPES.contains(e)))
+        .with_context(|| {
+            let _ = std::fs::remove_file(&part);
+            "the server didn't send audio"
+        })?;
+    // A different type left from before would be found first: remove it.
+    let _ = delete(dir, key);
+    let target = dir.join(format!("{stem}.{ext}"));
+    std::fs::rename(&part, &target)?;
+    Ok((target, bytes))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tells_file_types() {
+        assert_eq!(sniff(b"fLaC\0\0\0"), Some("flac"));
+        assert_eq!(sniff(b"ID3\x04\0\0"), Some("mp3"));
+        assert_eq!(sniff(&[0xFF, 0xFB, 0x90, 0x00]), Some("mp3"));
+        assert_eq!(sniff(&[0xFF, 0xF1, 0x50, 0x80]), Some("aac"));
+        assert_eq!(sniff(b"\0\0\0\x20ftypM4A "), Some("m4a"));
+        assert_eq!(sniff(b"RIFF\0\0\0\0WAVEfmt "), Some("wav"));
+        assert_eq!(sniff(b"OggS\0\x02\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\x01\x13OpusHead"), Some("opus"));
+        assert_eq!(sniff(b"<html>"), None);
+    }
+
+    #[test]
+    fn only_allowed_songs_have_a_source() {
+        let mut t = Track { path: "plex://server/1".into(), stream_url: Some("https://p/file.flac?X-Plex-Token=t".into()), ..Default::default() };
+        assert_eq!(source(&t).as_deref(), Some("https://p/file.flac?X-Plex-Token=t"));
+        t.path = "audius://api.audius.co/v1/x".into();
+        assert_eq!(source(&t), None, "online songs need their artist's permission");
+        t.download_url = Some("https://api.audius.co/v1/tracks/x/download".into());
+        assert_eq!(source(&t).as_deref(), Some("https://api.audius.co/v1/tracks/x/download"));
+        let radio = Track { path: "https://radio/stream".into(), stream_url: Some("https://radio/stream".into()), ..Default::default() };
+        assert_eq!(source(&radio), None);
+    }
+
+    #[test]
+    fn files_are_found_by_key() {
+        let dir = std::env::temp_dir().join(format!("unitn-dl-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let key = Path::new("subsonic://host/abc");
+        assert_eq!(file(&dir, key), None);
+        std::fs::write(dir.join(format!("{}.flac", stem(key))), b"fLaC").unwrap();
+        assert!(file(&dir, key).is_some());
+        assert_eq!(size(&dir), (1, 4));
+        assert_eq!(delete_all(&dir), 1);
+        assert_eq!(file(&dir, key), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

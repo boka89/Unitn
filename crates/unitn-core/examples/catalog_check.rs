@@ -35,7 +35,31 @@ fn run(kind: ServerKind, key: &str) -> anyhow::Result<(ServerConfig, String)> {
     println!("  search \"ambient\": {} cards (first: {:?})", found.len(), found.first().map(|a| &a.title));
     let song = tracks.first().or(songs.first()).ok_or_else(|| anyhow::anyhow!("no songs"))?;
     let info = check_source(&song.source(), 3.0)?;
-    Ok((cfg, format!("{} — {}: {info}", song.artist, song.title)))
+    // Downloads: only songs whose artist allows them. Look through the
+    // popular songs and a few searches for one, download it, play the file.
+    let mut pool = songs.clone();
+    pool.extend(tracks.iter().cloned());
+    for q in ["ambient", "free download", "creative commons", "piano"] {
+        if pool.iter().any(|t| t.download_url.is_some()) {
+            break;
+        }
+        pool.extend(servers::search_tracks(&cfg, q).unwrap_or_default());
+    }
+    let allowed = pool.iter().filter(|t| t.download_url.is_some()).count();
+    println!("  downloadable: {allowed} of {} songs looked at", pool.len());
+    let download = match pool.iter().find(|t| t.download_url.is_some()) {
+        Some(t) => {
+            let dir = std::env::temp_dir().join(format!("unitn-downloads-{}", kind.label()));
+            let cancel = std::sync::atomic::AtomicBool::new(false);
+            let url = unitn_core::downloads::source(t).unwrap_or_default();
+            let (file, bytes) = unitn_core::downloads::download(&url, &dir, &t.path, t.stream_ext.as_deref(), &cancel, |_| {})?;
+            let played = check_source(&unitn_core::audio::Source::File(file.clone()), 3.0)?;
+            println!("  downloaded \"{}\": {} ({bytes} bytes), plays: {played}", t.title, file.display());
+            format!("downloaded \"{}\", {bytes} bytes", t.title)
+        }
+        None => "no downloadable song found".to_string(),
+    };
+    Ok((cfg, format!("{} — {}: {info}; {download}", song.artist, song.title)))
 }
 
 fn main() {

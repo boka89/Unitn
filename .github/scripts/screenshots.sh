@@ -293,7 +293,7 @@ run_theme() { # theme-number name
   shot "$2-settings"       # Appearance; the sidebar lists the categories
   # Each category in the settings sidebar, one at a time.
   i=0
-  for name in appearance playback general folders servers online podcasts duplicates shortcuts about; do
+  for name in appearance playback general folders servers online podcasts downloads duplicates shortcuts about; do
     click 120 $((171 + 42 * i)) 2
     shot "$2-settings-$name"
     i=$((i + 1))
@@ -309,6 +309,12 @@ run_theme() { # theme-number name
     shot "$2-server"
     click 341 206 4        # first album on the server
     shot "$2-server-album"
+    if [ "$2" = dark ]; then
+      click 714 257 1      # album "…" menu: Download album
+      shot "$2-server-album-menu"
+      click 622 369 12     # Download album, then wait for it
+      shot "$2-server-album-downloaded"
+    fi
     click 524 257 4        # play it
     click 120 489 3        # back to the server: the album is marked
     shot "$2-server-playing"
