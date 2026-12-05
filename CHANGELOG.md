@@ -2,6 +2,26 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 0.9.0 — 2026-12-05
+
+**Online music**: free, full-length songs from two open catalogs, **Jamendo** and **Audius**,
+each with your own key, so you use them under your own account.
+
+- **Settings → Online music**: turn on **Jamendo** with your own free client ID (sign up at
+  devportal.jamendo.com, create an app, paste its Client ID) and **Audius** with or without
+  your own key (a key from audius.co → Settings → Manage your apps gives you higher limits).
+  Unitn checks a key before it saves it, and **Turn off** forgets it.
+- Both appear in the sidebar under **Online** (on a phone: in Sources). Each opens on the
+  **popular songs of the week** and the week's popular albums; the **search field** finds
+  albums (and, on Audius, playlists) and the matching songs.
+- Their albums open like any other: play, shuffle, queue, "play next", like, and add the songs
+  to your playlists. Songs stream in full and seek like your own music.
+- Jamendo's music is published under **Creative Commons** licences by independent artists;
+  Audius is an open platform where artists publish their own music. Songs that are only for
+  paying fans are left out.
+- Online music is never copied into your library: it doesn't show up in Albums, Songs,
+  search or the duplicate finder.
+
 ## 0.8.5 — 2026-12-01
 
 - **Podcast downloads**: the arrow next to an episode downloads it; it then plays from your

@@ -3,12 +3,12 @@
 **Unitn player** (say "unitone player") is a free, open-source music player for
 **Windows, macOS and Linux** (and, experimentally, **Android**), written in Rust. Think "VLC for music", with a
 modern UI: your local music library, your **Jellyfin, Plex and Navidrome** servers,
-thousands of internet radio stations and your **podcasts**, in one fast app with no ads,
-no account and no tracking.
+free music from **Jamendo** and **Audius**, thousands of internet radio stations and your
+**podcasts**, in one fast app with no ads, no account and no tracking.
 
 **Website and downloads: [unitn.bokors.net](https://unitn.bokors.net)**
 
-> Status: v0.7.1 — young but usable. Feedback and contributions welcome.
+> Status: v0.9.0 — young but usable. Feedback and contributions welcome.
 
 ![Unitn playing an album, dark theme](docs/screenshots/dark-playing.png)
 
@@ -43,6 +43,9 @@ no account and no tracking.
   server), or browse a server on its own page; they play like local music, seeking and gapless
   included. Search finds songs on your servers too, and server songs can go into playlists.
   See [Music servers](#music-servers)
+- **Online music**: free, full-length songs from **Jamendo** (Creative Commons music) and
+  **Audius**, each with your own key: popular songs and albums of the week, search, and albums
+  that play, queue and go into playlists like your own music. See [Online music](#online-music)
 - **Podcasts**: search Apple's public podcast directory or paste any RSS link, subscribe, and
   play episodes. Unitn remembers where you stopped in each episode and shows what's new.
   Download episodes to listen without the internet
@@ -135,6 +138,31 @@ Good to know:
 - HTTPS works with properly signed certificates; for self-signed certificates use the server's
   `http://` LAN address.
 
+## Online music
+
+Unitn plays free, full-length songs from two open music catalogs. Each needs **your own key**,
+so you use the service under your own account (and its free limits are yours alone). Open
+**Settings → Online music**:
+
+| | Jamendo | Audius |
+|---|---|---|
+| What it is | Independent music published under **Creative Commons** licences | An open platform where artists publish their own music |
+| Key | **Required** and free: sign up at [devportal.jamendo.com](https://devportal.jamendo.com/), create an app and paste its **Client ID** | **Optional**: Audius works without one; your own key (audius.co → Settings → Manage your apps) gives you higher limits |
+
+Click **Turn on**: Unitn checks the key, then the service appears in the sidebar under
+**ONLINE** (on a phone: in Sources). It opens on the popular songs and albums of the week; the
+search field at the top finds albums (and, on Audius, playlists) and the matching songs.
+Albums play, shuffle and queue like any other, and their songs can go into your playlists.
+
+Good to know:
+
+- Online music is **never copied into your library**: it doesn't show up in Albums, Songs,
+  search or the duplicate finder.
+- Keys are stored in `settings.json` (see below) and are only sent to the service they belong
+  to. **Turn off** in Settings forgets a key.
+- Jamendo's API is free for non-commercial use, which Unitn is. Songs on Audius that are only
+  for paying fans or token holders are left out.
+
 ## Lyrics and artist photos in your music folders
 
 Unitn picks up files you keep with your music; nothing has to be imported:
@@ -170,7 +198,8 @@ Releases are fully automated by [`.github/workflows/release.yml`](.github/workfl
 Every push is built and tested on all three systems by
 [`build.yml`](.github/workflows/build.yml): unit tests, a playback smoke test on macOS
 (files, radio, gapless), a radio stream check, a Windows startup test, real **Jellyfin and
-Plex servers in Docker** that Unitn signs in to and streams from, and the screenshots
+Plex servers in Docker** that Unitn signs in to and streams from, a live check of **Audius**
+(and of **Jamendo** when the repository has a `JAMENDO_CLIENT_ID` secret), and the screenshots
 above (published to the `ci-screenshots` branch).
 
 To test the packaging without publishing, run the **Release** workflow manually from the Actions tab.
@@ -204,7 +233,8 @@ crates/
     src/audio/       decoding (symphonia), output (cpal), HTTP/ICY radio streams
     src/library/     folder scanner (lofty tags) + SQLite database
     src/radio.rs     Radio Browser API client
-    src/servers.rs   Jellyfin and Plex clients
+    src/servers.rs   Jellyfin, Plex and Subsonic clients
+    src/catalogs.rs  online catalogs: Jamendo and Audius
     src/artwork.rs   album art and artist photos (MusicBrainz, Cover Art Archive, Wikimedia)
   unitn/        the desktop app (Slint UI)
     ui/              .slint files: theme, widgets, pages, main window, icons

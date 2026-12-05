@@ -753,6 +753,20 @@ export component AppWindow inherits Window {
                                 }
                             }
                         }
+                        // Library, sources and playlists scroll together, so the
+                        // logo above and Add folder / theme / Settings below always
+                        // stay in view, however many servers and playlists there are.
+                        Rectangle {
+                            vertical-stretch: 1;
+                            min-height: 0px;
+                        nav-flick := Flickable {
+                            width: parent.width;
+                            height: parent.height;
+                            content-height: nav-list.preferred-height;
+                            nav-list := VerticalLayout {
+                                width: nav-flick.width;
+                                alignment: start;
+                                spacing: root.phone ? 2px : 4px;
                         if !root.rail: Text {
                             text: "LIBRARY";
                             color: Theme.fg-muted;
@@ -913,17 +927,8 @@ export component AppWindow inherits Window {
                                 }
                             }
                         }
-                        Rectangle {
-                            vertical-stretch: 1;
-                            min-height: root.rail ? 0px : 40px;
-                        pl-flick := Flickable {
-                            width: parent.width;
-                            height: parent.height;
-                            content-height: pl-list.preferred-height;
-                            pl-list := VerticalLayout {
-                                width: pl-flick.width;
-                                alignment: start;
-                                spacing: 2px;
+                                VerticalLayout {
+                                    spacing: 2px;
                                 for pl[i] in root.playlists: NavItem {
                                     icon: @image-url("icons/playlist.svg");
                                     label: pl.name;
@@ -935,9 +940,11 @@ export component AppWindow inherits Window {
                                     }
                                     dropped(data) => { Dnd.dropped(data, i); }
                                 }
+                                }
                             }
                         }
                         }
+                        Rectangle { height: root.rail ? 4px : 8px; }
                         // Collapsed: Rescan, theme and Settings as icons (Add folder
                         // is in Settings).
                         if root.rail: VerticalLayout {
