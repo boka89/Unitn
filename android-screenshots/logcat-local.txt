@@ -1,0 +1,49 @@
+--------- beginning of main
+12-05 23:28:17.620  2332  2352 I unitn   : [  95.262] ui: event Position { position: 6.233333333333333, duration: Some(24.0) }
+12-05 23:28:17.990  2332  2352 I unitn   : [  95.632] player: next song (asked)
+12-05 23:28:17.991  2332  2354 I unitn   : [  95.633] audio: load File("/storage/emulated/0/Music/TT/ES/2.wav")
+12-05 23:28:17.999  2332  3180 I unitn   : [  95.641] audio: preloading 4.0 MB
+12-05 23:28:18.023  2332  2354 I unitn   : [  95.665] audio: source ready, duration Some(24.0)
+12-05 23:28:18.023  2332  2354 I unitn   : [  95.665] audio: first chunk 2304 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+12-05 23:28:18.057  2332  2352 I unitn   : [  95.699] ui: event State(Buffering)
+12-05 23:28:18.057  2332  2352 I unitn   : [  95.699] ui: event Position { position: 0.0, duration: Some(24.0) }
+12-05 23:28:18.057  2332  2352 I unitn   : [  95.699] ui: event State(Playing)
+12-05 23:28:19.150  2332  2352 I unitn   : [  96.792] ui: event Position { position: 1.0839909297052155, duration: Some(24.0) }
+12-05 23:28:20.192  2332  2352 I unitn   : [  97.834] ui: event Position { position: 2.081315192743764, duration: Some(24.0) }
+12-05 23:28:21.164  2332  2352 I unitn   : [  98.806] ui: event Position { position: 3.1386394557823127, duration: Some(24.0) }
+12-05 23:28:22.204  2332  2352 I unitn   : [  99.846] ui: event Position { position: 4.13936507936508, duration: Some(24.0) }
+12-05 23:28:23.204  2332  2352 I unitn   : [ 100.846] ui: event Position { position: 5.185578231292517, duration: Some(24.0) }
+12-05 23:28:24.248  2332  2352 I unitn   : [ 101.890] ui: event Position { position: 6.186303854875283, duration: Some(24.0) }
+12-05 23:28:25.248  2332  2352 I unitn   : [ 102.890] ui: event Position { position: 7.2266439909297056, duration: Some(24.0) }
+12-05 23:28:26.289  2332  2352 I unitn   : [ 103.931] ui: event Position { position: 8.223990929705215, duration: Some(24.0) }
+12-05 23:28:27.036  2332  2352 I unitn   : [ 104.678] ui: event Position { position: 9.006530612244898, duration: Some(24.0) }
+12-05 23:28:28.036  2332  2352 I unitn   : [ 105.678] ui: event Position { position: 10.007256235827665, duration: Some(24.0) }
+12-05 23:28:29.076  2332  2352 I unitn   : [ 106.718] ui: event Position { position: 11.034648526077097, duration: Some(24.0) }
+12-05 23:28:30.077  2332  2352 I unitn   : [ 107.719] ui: event Position { position: 12.05419501133787, duration: Some(24.0) }
+12-05 23:28:31.117  2332  2352 I unitn   : [ 108.759] ui: event Position { position: 13.054920634920634, duration: Some(24.0) }
+12-05 23:28:32.117  2332  2352 I unitn   : [ 109.759] ui: event Position { position: 14.094648526077098, duration: Some(24.0) }
+12-05 23:28:33.157  2332  2352 I unitn   : [ 110.799] ui: event Position { position: 15.091972789115646, duration: Some(24.0) }
+12-05 23:28:34.157  2332  2352 I unitn   : [ 111.799] ui: event Position { position: 16.089319727891155, duration: Some(24.0) }
+12-05 23:28:35.160  2332  2352 I unitn   : [ 112.802] ui: event Position { position: 17.148798185941043, duration: Some(24.0) }
+12-05 23:28:36.201  2332  2352 I unitn   : [ 113.842] ui: event Position { position: 18.129319727891158, duration: Some(24.0) }
+12-05 23:28:37.208  2332  2352 I unitn   : [ 114.850] ui: event Position { position: 19.149319727891157, duration: Some(24.0) }
+12-05 23:28:38.249  2332  2352 I unitn   : [ 115.891] ui: event Position { position: 20.196462585034013, duration: Some(24.0) }
+12-05 23:28:38.814  2332  3239 I unitn   : [ 116.456] radio: logo https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.rtve.es/play/radio/radio-3/&size=16: too small (16×16)
+12-05 23:28:39.252  2332  2352 I unitn   : [ 116.894] ui: event Position { position: 21.19718820861678, duration: Some(24.0) }
+12-05 23:28:40.110  2332  3237 I unitn   : [ 117.752] radio: logo https://www.fip.fr/dist/favicons/logo-120.png: cover: not found — is this the right address and server type?
+12-05 23:28:40.252  2332  2352 I unitn   : [ 117.894] ui: event Position { position: 22.231972789115645, duration: Some(24.0) }
+12-05 23:28:40.260  2332  3237 I unitn   : [ 117.902] radio: logo https://assets.radioapi.me/radios/01J65CR99GVHS3A7CT7D53C415.jpg: cover: not found — is this the right address and server type?
+12-05 23:28:40.393  2332  3238 I unitn   : [ 118.035] radio: logo https://upload.wikimedia.org/wikipedia/commons/0/08/VRT_Radio_1_logo.svg: The image format could not be determined
+12-05 23:28:40.579  2332  3237 I unitn   : [ 118.221] radio: logo https://d1ujqdpfgkvqfi.cloudfront.net/favicon-generator/htdocs/favicons/2024-10-25/f83dbfeda4fbcf3399eb5afd0949c4b1.ico.png: cover: wrong user name, password or token
+12-05 23:28:40.823  2332  3237 I unitn   : [ 118.465] radio: logo https://sounds.files.bbci.co.uk/3.9.4/networks/bbc_radio_two/blocks-white_default.svg: The image format could not be determined
+12-05 23:28:40.879  2332  3237 I unitn   : [ 118.521] radio: logo https://upload.wikimedia.org/wikipedia/commons/9/98/Studio_Brussel_logo_%282023-%29.svg: The image format could not be determined
+12-05 23:28:41.296  2332  2352 I unitn   : [ 118.938] ui: event Position { position: 23.229319727891156, duration: Some(24.0) }
+12-05 23:28:41.991  2332  3238 I unitn   : [ 119.633] radio: logo https://www.best-of-rock.fm/favicons/apple-touch-icon.png: The image format could not be determined
+12-05 23:28:42.021  2332  2354 I unitn   : [ 119.662] audio: ended
+12-05 23:28:42.056  2332  2352 I unitn   : [ 119.698] ui: event Ended
+12-05 23:28:42.574  2332  3235 I unitn   : [ 120.216] radio: logo https://d1ujqdpfgkvqfi.cloudfront.net/favicon-generator/htdocs/favicons/2025-04-26/7358e7e8c2649a65c1a9d821887e32e3.ico.png: cover: wrong user name, password or token
+12-05 23:28:44.923  2332  3239 I unitn   : [ 122.565] radio: logo https://www.ndr.de//apple-touch-icon-57x57.png: cover: wrong user name, password or token
+12-05 23:28:45.117  2332  3237 I unitn   : [ 122.759] radio: logo https://www.kexp.org/static/assets/img/logo-header.svg: The image format could not be determined
+12-05 23:28:45.614  2332  3238 I unitn   : [ 123.256] radio: logo http://www.bigrradio.com/image/favicon/apple-touch-icon.png: cover: not found — is this the right address and server type?
+12-05 23:29:46.953  2332  2352 I unitn   : [ 184.595] likes: added /storage/emulated/0/Music/TT/ES/2.wav
+12-05 23:29:49.975  2332  2352 I unitn   : [ 187.617] likes: removed /storage/emulated/0/Music/TT/ES/2.wav

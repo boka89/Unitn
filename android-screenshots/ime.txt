@@ -1,0 +1,3 @@
+    fallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@db46087 finished=false mParentInputMethodManager.isActive()=false mServedView=null}
+  mInputShown=false
+  mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@7f80edf finished=false mParentInputMethodManager.isActive()=true mServedView=null}

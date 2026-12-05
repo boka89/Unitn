@@ -1,0 +1,50 @@
+--------- beginning of main
+12-05 23:30:03.112  3727  3746 I unitn   : [   0.000] Unitn 1.0.0 on android x86_64
+12-05 23:30:03.113  3727  3746 I unitn   : [   0.001] startup: creating window
+12-05 23:30:03.116  3727  3746 I unitn   : [   0.005] startup: window shown
+12-05 23:30:03.116  3727  3746 I unitn   : [   0.005] startup: ready
+12-05 23:30:03.118  3727  3746 I unitn   : [   0.006] session: restoring 5 song(s), at 0 s
+12-05 23:30:03.124  3727  3746 I unitn   : [   0.013] startup: library shown in 3 ms
+12-05 23:30:03.127  3727  3746 I unitn   : [   0.015] startup: ready in 5 ms
+12-05 23:30:03.734  3727  3746 I unitn   : [   0.623] ui: autoplay https://oxygenmusic.hu:8443/oxygenmusic
+12-05 23:30:03.735  3727  3747 I unitn   : [   0.623] audio: load Url("https://oxygenmusic.hu:8443/oxygenmusic")
+12-05 23:30:03.749  3727  3747 I unitn   : [   0.637] audio: output device "default", F32, 2 ch, 44100 Hz
+12-05 23:30:03.815  3727  3746 I unitn   : [   0.703] ui: event State(Buffering)
+12-05 23:30:04.547  3727  3780 I unitn   : [   1.435] radio: logo https://zip.wf/chfm.jpg: cover: the server answered with error 530
+12-05 23:30:04.549  3727  3791 I unitn   : [   1.438] radio: logo https://img.nrj.fr/8loJFyDgG_Gm_fgnk1fhkYIewhI=/medias%2F2021%2F06%2Flogo-nrj_60db2627d4729.svg: cover: wrong user name, password or token
+12-05 23:30:04.554  3727  3779 I unitn   : [   1.443] radio: logo https://armisa.it/assets/favicon/android-chrome-512x512.png: cover: the server answered with error 530
+12-05 23:30:04.662  3727  3791 I unitn   : [   1.550] radio: logo https://upload.wikimedia.org/wikipedia/it/0/01/105.png: cover: not found — is this the right address and server type?
+12-05 23:30:04.706  3727  3767 I unitn   : [   1.594] audio: stream content type "audio/aac"
+12-05 23:30:04.706  3727  3767 I unitn   : [   1.594] audio: ADTS stream AdtsHeader { object_type: 2, rate_index: 7, channel_config: 2, header_len: 7, frame_len: 757, blocks: 1 }
+12-05 23:30:04.711  3727  3747 I unitn   : [   1.599] audio: source ready, duration None
+12-05 23:30:04.711  3727  3747 I unitn   : [   1.599] audio: first chunk 2048 samples, 2 ch, 22050 Hz -> device 2 ch, 44100 Hz
+12-05 23:30:04.724  3727  3791 I unitn   : [   1.612] radio: logo https://upload.wikimedia.org/wikipedia/fr/thumb/d/d5/FIP_logo_2005.svg/1024px-FIP_logo_2005.svg.png: cover: the server answered with error 400
+12-05 23:30:04.739  3727  3746 I unitn   : [   1.627] ui: event StreamTitle("Tom Jones - It's Not Unusual")
+12-05 23:30:04.739  3727  3746 I unitn   : [   1.627] ui: event Position { position: 0.0, duration: None }
+12-05 23:30:04.739  3727  3746 I unitn   : [   1.627] ui: event State(Playing)
+12-05 23:30:04.790  3727  3780 I unitn   : [   1.678] radio: logo https://dfm.ru/uploads/favicon.ico: The image format could not be determined
+12-05 23:30:04.837  3727  3780 I unitn   : [   1.725] radio: logo https://media.info/l/o/6/6812.1503485369.png: cover: not found — is this the right address and server type?
+12-05 23:30:04.864  3727  3779 I unitn   : [   1.752] radio: logo https://www.bcc.com.tw/images/lg1.jpg: cover: can't reach www.bcc.com.tw (Connection Failed)
+12-05 23:30:04.866  3727  3780 I unitn   : [   1.754] radio: logo https://de8as167a043l.cloudfront.net/styles/images/logosplus/120x120xBBCR6.png: cover: can't reach de8as167a043l.cloudfront.net (Dns Failed)
+12-05 23:30:04.983  3727  3780 I unitn   : [   1.871] radio: logo https://sounds.files.bbci.co.uk/3.7.0/networks/bbc_radio_four/colour_default.svg: The image format could not be determined
+12-05 23:30:05.029  3727  3791 I unitn   : [   1.917] radio: logo http://aggregatorservice.loverad.io/wp-content/uploads/2018/10/90s90s_hiphoprap_600x600.png: cover: not found — is this the right address and server type?
+12-05 23:30:05.127  3727  3787 I unitn   : [   2.016] radio: logo https://www.damarturkfm.com/favicon.ico: The image format could not be determined
+12-05 23:30:05.197  3727  3780 I unitn   : [   2.085] radio: logo https://i.karnavalcdn.com/media/site_media/icons/android-icon-192x192.png: cover: the server answered with error 503
+12-05 23:30:05.441  3727  3787 I unitn   : [   2.329] radio: logo https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLDeG4UfceNKx39_KEr8RQhM3QX5kSdpK6zQ&usqp=CAU: cover: not found — is this the right address and server type?
+12-05 23:30:05.482  3727  3780 I unitn   : [   2.371] radio: logo https://www.radiofrance.fr/dist/favicons/logo-120.png: cover: not found — is this the right address and server type?
+12-05 23:30:05.526  3727  3780 I unitn   : [   2.414] radio: logo https://img.nrj.fr/J6jlakQsQ2siRzCzCI_2IDCQj1E=/80x80/https%3A%2F%2Fplayers.nrjaudio.fm%2Flive-metadata%2Fplayer%2Fimg%2Fplayer-files%2Fnosta%2Flogos%2F640x640%2FP_Nostalgie_Premium_Logo_2023.png: cover: wrong user name, password or token
+12-05 23:30:05.573  3727  3787 I unitn   : [   2.462] radio: logo https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg: The image format could not be determined
+12-05 23:30:05.740  3727  3746 I unitn   : [   2.628] ui: event Position { position: 1.049297052154195, duration: None }
+12-05 23:30:05.921  3727  3791 I unitn   : [   2.809] radio: logo http://www.hj0758.cn/favicon.ico: cover: can't reach www.hj0758.cn (Network Error)
+12-05 23:30:05.933  3727  3779 I unitn   : [   2.822] radio: logo http://www.lbc.co.uk/assets_v4r/lbc/img/favicon-196x196.png: cover: not found — is this the right address and server type?
+12-05 23:30:06.780  3727  3746 I unitn   : [   3.668] ui: event Position { position: 2.0500226757369613, duration: None }
+12-05 23:30:07.780  3727  3746 I unitn   : [   4.668] ui: event Position { position: 3.0507482993197277, duration: None }
+12-05 23:30:08.780  3727  3746 I unitn   : [   5.668] ui: event Position { position: 4.08, duration: None }
+12-05 23:30:09.780  3727  3746 I unitn   : [   6.668] ui: event Position { position: 5.097687074829932, duration: None }
+12-05 23:30:10.820  3727  3746 I unitn   : [   7.708] ui: event Position { position: 6.098412698412698, duration: None }
+12-05 23:30:11.820  3727  3746 I unitn   : [   8.708] ui: event Position { position: 7.099138321995465, duration: None }
+12-05 23:30:13.742  3727  3746 I unitn   : [  10.630] ui: event Position { position: 8.137324263038549, duration: None }
+12-05 23:30:13.873  3727  3746 I unitn   : [  10.762] ui: event Position { position: 9.134648526077097, duration: None }
+12-05 23:30:14.931  3727  3746 I unitn   : [  11.820] ui: event Position { position: 10.192290249433107, duration: None }
+12-05 23:30:15.977  3727  3746 I unitn   : [  12.865] ui: event Position { position: 11.238503401360544, duration: None }
+12-05 23:30:16.718  3727  3746 I unitn   : [  13.606] ui: event Position { position: 12.011791383219954, duration: None }

@@ -1,0 +1,2 @@
+12-05 23:30:39.404  4913  4913 E et.bokors.unitn: Not starting debugger since process cannot load the jdwp agent.
+12-05 23:30:49.494  5177  5177 E et.bokors.unitn: Not starting debugger since process cannot load the jdwp agent.
