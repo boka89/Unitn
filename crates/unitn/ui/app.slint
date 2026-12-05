@@ -370,6 +370,20 @@ export component AppWindow inherits Window {
     in property <string> server-dialog-status;
     in property <bool> server-connecting: false;
     callback open-server(int);
+    // Online catalogs (Jamendo, Audius)
+    in property <[ServerItem]> catalogs;
+    in property <int> current-catalog: -1;
+    in property <bool> server-catalog: false;
+    in property <bool> jamendo-on;
+    in property <string> jamendo-key;
+    in property <bool> audius-on;
+    in property <string> audius-key;
+    in property <bool> catalog-busy;
+    in property <string> catalog-status;
+    callback open-catalog(int);
+    callback search-catalog(string);
+    callback connect-catalog(bool, string);
+    callback remove-catalog(bool);
     callback refresh-server();
     callback open-server-album(int);
     callback connect-server(int, string, string, string);
@@ -823,6 +837,24 @@ export component AppWindow inherits Window {
                             selected: (root.page == 9 || (root.page == 5 && root.album-from-server-page)) && root.current-server == i;
                             clicked => {
                                 root.open-server(i);
+                                root.page = 9;
+                            }
+                        }
+                        if root.catalogs.length > 0: Rectangle { height: root.rail ? 6px : 12px; }
+                        if root.catalogs.length > 0 && root.rail: Rectangle { height: 1px; background: Theme.border; }
+                        if root.catalogs.length > 0 && !root.rail: Text {
+                            text: "ONLINE";
+                            color: Theme.fg-muted;
+                            font-size: 11px;
+                            font-weight: 700;
+                            letter-spacing: 1.2px;
+                        }
+                        for catalog[i] in root.catalogs: NavItem {
+                            icon: @image-url("icons/globe.svg");
+                            label: catalog.name;
+                            selected: (root.page == 9 || (root.page == 5 && root.album-from-server-page)) && root.current-catalog == i;
+                            clicked => {
+                                root.open-catalog(i);
                                 root.page = 9;
                             }
                         }
@@ -1471,6 +1503,31 @@ export component AppWindow inherits Window {
                                         clicked => { root.server-dialog = true; }
                                     }
                                 }
+                                Rectangle { height: 16px; }
+                                Text {
+                                    height: 30px;
+                                    vertical-alignment: center;
+                                    text: "ONLINE";
+                                    color: Theme.fg-muted;
+                                    font-size: 11px;
+                                    font-weight: 700;
+                                    letter-spacing: 1.2px;
+                                }
+                                for catalog[i] in root.catalogs: NavItem {
+                                    icon: @image-url("icons/globe.svg");
+                                    label: catalog.name;
+                                    clicked => {
+                                        root.server-from-sources = true;
+                                        root.open-catalog(i);
+                                        root.page = 9;
+                                    }
+                                }
+                                if root.catalogs.length == 0: Text {
+                                    text: "Free music from Jamendo and Audius: turn them on in Settings → Online music.";
+                                    color: Theme.fg-muted;
+                                    font-size: 13px;
+                                    wrap: word-wrap;
+                                }
                             }
                         }
                         if root.page == 0: AlbumsPage {
@@ -1507,6 +1564,9 @@ export component AppWindow inherits Window {
                             status: root.server-status;
                             loading: root.server-loading;
                             playing-album: root.playing-album;
+                            catalog: root.server-catalog;
+                            name: root.server-name;
+                            search(q) => { root.search-catalog(q); }
                             open-album(i) => {
                                 root.open-server-album(i);
                                 root.page = 5;
@@ -1743,6 +1803,14 @@ export component AppWindow inherits Window {
                                 root.server-dialog = true;
                             }
                             remove-server(i) => { root.remove-server(i); }
+                            jamendo-on: root.jamendo-on;
+                            jamendo-key: root.jamendo-key;
+                            audius-on: root.audius-on;
+                            audius-key: root.audius-key;
+                            catalog-busy: root.catalog-busy;
+                            catalog-status: root.catalog-status;
+                            connect-catalog(j, key) => { root.connect-catalog(j, key); }
+                            remove-catalog(j) => { root.remove-catalog(j); }
                             open-server(i) => {
                                 root.server-from-sources = false;
                                 root.open-server(i);

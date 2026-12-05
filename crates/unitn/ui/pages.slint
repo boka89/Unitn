@@ -2151,11 +2151,37 @@ export component ServerPage inherits Rectangle {
     in property <string> status;
     in property <bool> loading;
     in property <string> playing-album;
+    /// An online catalog (Jamendo, Audius): shows a search field.
+    in property <bool> catalog;
+    in property <string> name;
     callback open-album(int);
     callback refresh();
     callback covers-visible(int, int);
+    callback search(string);
 
     VerticalLayout {
+        if root.catalog: HorizontalLayout {
+            padding-left: Theme.phone ? 16px : 24px;
+            padding-right: Theme.phone ? 12px : 24px;
+            padding-bottom: 8px;
+            spacing: 8px;
+            catalog-search := TextField {
+                horizontal-stretch: 1;
+                placeholder: "Search " + root.name + " — artists, albums, songs";
+                accepted => { root.search(self.text); }
+                changed text => {
+                    // Cleared: back to what's popular.
+                    if (self.text == "") { root.search(""); }
+                }
+            }
+            IconButton {
+                icon: @image-url("icons/search.svg");
+                size: 38px;
+                icon-size: 18px;
+                enabled: !root.loading;
+                clicked => { root.search(catalog-search.text); }
+            }
+        }
         HorizontalLayout {
             padding-left: Theme.phone ? 16px : 24px;
             padding-right: Theme.phone ? 12px : 24px;
@@ -2296,6 +2322,15 @@ export component SettingsPage inherits Rectangle {
     callback remove-folder(int);
     callback rescan();
     in property <[ServerItem]> servers;
+    // Online music (Jamendo, Audius) with the user's own keys.
+    in property <bool> jamendo-on;
+    in property <string> jamendo-key;
+    in property <bool> audius-on;
+    in property <string> audius-key;
+    in property <bool> catalog-busy;
+    in property <string> catalog-status;
+    callback connect-catalog(bool, string);
+    callback remove-catalog(bool);
     callback add-server();
     callback remove-server(int);
     /// Phone: a tap on a server opens its albums (the desktop has them in the sidebar).
@@ -2663,6 +2698,134 @@ export component SettingsPage inherits Rectangle {
                         icon: @image-url("icons/plus.svg");
                         clicked => { root.add-server(); }
                     }
+                }
+            }
+
+            SettingsCard {
+                title: "Online music";
+                Text {
+                    text: "Free, full-length songs from two open catalogs. Each needs your own free key, so you use them under your own account: nothing is shared with other Unitn users.";
+                    color: Theme.fg-muted;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+                // Jamendo
+                VerticalLayout {
+                    spacing: 6px;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        VerticalLayout {
+                            alignment: center;
+                            Image {
+                                source: @image-url("icons/globe.svg");
+                                width: 16px;
+                                height: 16px;
+                                colorize: Theme.fg-muted;
+                            }
+                        }
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.jamendo-on ? "Jamendo · on" : "Jamendo";
+                            color: Theme.fg;
+                            font-size: 13px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    Text {
+                        text: "Independent music under Creative Commons licences. Needs a client ID: sign up at devportal.jamendo.com, create an app, then paste its Client ID here.";
+                        color: Theme.fg-muted;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                    }
+                    jamendo-field := TextField {
+                        placeholder: "Jamendo client ID";
+                        text: root.jamendo-key;
+                        accepted => { root.connect-catalog(true, self.text); }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        PillButton {
+                            text: root.catalog-busy ? "Checking…" : root.jamendo-on ? "Save" : "Turn on";
+                            has-icon: false;
+                            primary: true;
+                            clicked => { root.connect-catalog(true, jamendo-field.text); }
+                        }
+                        PillButton {
+                            text: "Get a free key";
+                            has-icon: false;
+                            clicked => { root.open-link("https://devportal.jamendo.com/"); }
+                        }
+                        if root.jamendo-on: PillButton {
+                            text: "Turn off";
+                            has-icon: false;
+                            clicked => { root.remove-catalog(true); }
+                        }
+                    }
+                }
+                Rectangle { height: 1px; background: Theme.border; }
+                // Audius
+                VerticalLayout {
+                    spacing: 6px;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        VerticalLayout {
+                            alignment: center;
+                            Image {
+                                source: @image-url("icons/globe.svg");
+                                width: 16px;
+                                height: 16px;
+                                colorize: Theme.fg-muted;
+                            }
+                        }
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.audius-on ? "Audius · on" : "Audius";
+                            color: Theme.fg;
+                            font-size: 13px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    Text {
+                        text: "An open music platform. Works without a key; your own key (audius.co → Settings → Manage your apps) gives you higher limits.";
+                        color: Theme.fg-muted;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                    }
+                    audius-field := TextField {
+                        placeholder: "Audius key (optional)";
+                        text: root.audius-key;
+                        input-type: InputType.password;
+                        accepted => { root.connect-catalog(false, self.text); }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        PillButton {
+                            text: root.catalog-busy ? "Checking…" : root.audius-on ? "Save" : "Turn on";
+                            has-icon: false;
+                            primary: true;
+                            clicked => { root.connect-catalog(false, audius-field.text); }
+                        }
+                        PillButton {
+                            text: "Get a key";
+                            has-icon: false;
+                            clicked => { root.open-link("https://audius.co/settings"); }
+                        }
+                        if root.audius-on: PillButton {
+                            text: "Turn off";
+                            has-icon: false;
+                            clicked => { root.remove-catalog(false); }
+                        }
+                    }
+                }
+                if root.catalog-status != "": Text {
+                    text: root.catalog-status;
+                    color: Theme.fg;
+                    font-size: 12px;
+                    wrap: word-wrap;
                 }
             }
 

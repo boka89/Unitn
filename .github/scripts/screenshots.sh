@@ -100,6 +100,8 @@ run_theme() { # theme-number name
   local servers=""
   # Show a friendly server name instead of the CI machine's host name.
   [ -f /tmp/jellyfin.json ] && servers=", \"servers\": [$(jq -c '.name = "Home Jellyfin"' /tmp/jellyfin.json)]"
+  # Online catalogs that answered in the catalog check (Audius always).
+  [ -s /tmp/catalogs.json ] && servers="$servers, \"catalogs\": $(cat /tmp/catalogs.json)"
   echo "{\"theme\": $1, \"volume\": 0.8, \"glass\": false$servers}" > "$SETTINGS"
   if [ "$2" = dark ]; then
     # This run shows the startup animation.
@@ -284,6 +286,13 @@ run_theme() { # theme-number name
   shot "$2-settings"
   xdotool mousemove 700 400; for _ in 1 2 3 4 5 6 7; do xdotool click 5; sleep 0.1; done; sleep 1
   shot "$2-settings-general"  # further down: the General card
+  if [ "$2" = dark ]; then
+    # Further down, a few steps at a time: the Online music card is among them.
+    for n in 1 2 3 4 5 6; do
+      for _ in 1 2 3 4 5; do xdotool click 5; sleep 0.1; done; sleep 1
+      shot "$2-settings-more-$n"
+    done
+  fi
   click 216 37 2           # collapse the sidebar to icons
   xdotool mousemove 38 181; sleep 1   # resting on an icon: its name
   shot "$2-sidebar-collapsed"
@@ -296,6 +305,20 @@ run_theme() { # theme-number name
     click 524 257 4        # play it
     click 120 527 3        # back to the server: the album is marked
     shot "$2-server-playing"
+  fi
+  if [ -s /tmp/catalogs.json ]; then
+    shot "$2-sidebar-online"
+    # The last ONLINE entry in the sidebar (Audius).
+    n=$(jq length /tmp/catalogs.json)
+    click 120 $((561 + 42 * n)) 8
+    shot "$2-catalog"
+    click 341 252 6        # the first card: popular songs this week
+    shot "$2-catalog-songs"
+    click 524 257 6        # play them
+    click 120 $((561 + 42 * n)) 4
+    click 600 83 1         # the search field
+    xdotool type --delay 40 "ambient"; xdotool key Return; sleep 8
+    shot "$2-catalog-search"
   fi
   if [ "$2" = dark ]; then
     # Try to make the window tiny: it must stay at the minimum size, with

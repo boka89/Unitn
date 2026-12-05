@@ -80,6 +80,14 @@ jobs:
         if: runner.os == 'Linux'
         run: cargo run --release -p unitn-core --example radio_check -- --top 25 https://oxygenmusic.hu:8443/oxygenmusic
 
+      - name: Online catalogs (Jamendo, Audius)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        env:
+          JAMENDO_CLIENT_ID: ${{ secrets.JAMENDO_CLIENT_ID }}
+          UNITN_SAVE_CATALOGS: /tmp/catalogs.json
+        run: cargo run --release -q -p unitn-core --example catalog_check
+
       - name: Jellyfin and Plex server check
         if: runner.os == 'Linux'
         continue-on-error: true

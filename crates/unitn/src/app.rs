@@ -115,13 +115,20 @@ enum Bg {
     /// All songs of a server for the library, with their stream refs.
     ServerSongs { key: String, tracks: Vec<(Track, String)> },
     /// The songs of a server album arrived.
+    /// Albums and song lists found in an online catalog.
+    CatalogSearch { request: u64, result: Result<Vec<ServerAlbum>, String> },
+    /// An online catalog's key was checked (Settings).
+    CatalogConnected(Result<ServerConfig, String>),
     ServerTracks { request: u64, album: ServerAlbum, result: Result<Vec<Track>, String> },
 }
 
 /// What is shown for the open server.
 #[derive(Default)]
 struct ServerView {
+    /// The open server, or the open online catalog when `catalog` is set
+    /// (an index into `settings.catalogs` then).
     index: Option<usize>,
+    catalog: bool,
     /// All albums, per server (url|user), loaded once per session.
     cache: HashMap<String, Vec<ServerAlbum>>,
     /// The albums shown.
@@ -1375,13 +1382,19 @@ impl App {
                 match result {
                     Ok(list) => {
                         log(format!("servers: {} albums loaded", list.len()));
+                        // Online catalogs are browsed, never added to the library.
+                        let catalog = self.settings.catalogs.iter().any(|c| server_key(c) == key);
                         // Also what the library knows about this server.
-                        if let Err(e) = self.library.replace_server_albums(&key, &list, unix_now()) {
-                            log(format!("servers: could not save albums: {e:#}"));
+                        if !catalog {
+                            if let Err(e) = self.library.replace_server_albums(&key, &list, unix_now()) {
+                                log(format!("servers: could not save albums: {e:#}"));
+                            }
                         }
                         self.server.cache.insert(key, list);
                         self.show_server_albums();
-                        self.reload_library();
+                        if !catalog {
+                            self.reload_library();
+                        }
                     }
                     Err(e) => {
                         if let Some(ui) = self.ui() {
@@ -1394,6 +1407,24 @@ impl App {
             Bg::ServerCover { key, id, path } => self.on_server_cover(key, id, path),
             Bg::ServerSynced { key, result } => self.on_server_synced(key, result),
             Bg::ServerSongs { key, tracks } => self.on_server_songs(key, tracks),
+            Bg::CatalogSearch { request, result } => {
+                if request != self.server_request.load(Ordering::Relaxed) || !self.server.catalog {
+                    return;
+                }
+                match result {
+                    Ok(list) => {
+                        let status = if list.is_empty() { "Nothing found".to_string() } else { plural(list.len(), "result", "results") };
+                        self.show_album_cards(list, status);
+                    }
+                    Err(e) => {
+                        if let Some(ui) = self.ui() {
+                            ui.set_server_loading(false);
+                            ui.set_server_status(e.into());
+                        }
+                    }
+                }
+            }
+            Bg::CatalogConnected(result) => self.on_catalog_connected(result),
             Bg::ServerTracks { request, album, result } => {
                 if request != self.server_request.load(Ordering::Relaxed) || !self.album_from_server {
                     return;
@@ -2981,7 +3012,7 @@ impl App {
                 if is_episode(t) {
                     return Some((t.clone(), t.stream_url.clone()?));
                 }
-                let cfg = self.settings.servers.iter().find(|c| servers::owns_track(c, &t.path))?;
+                let cfg = self.all_sources().find(|c| servers::owns_track(c, &t.path))?;
                 let stream_ref = servers::stream_ref(cfg, t.stream_url.as_deref()?)?;
                 Some((t.clone(), stream_ref))
             })
@@ -3000,7 +3031,7 @@ impl App {
                 t.stream_url = self.library.remote_stream_ref(&t.path).ok().flatten();
                 continue;
             }
-            let Some(cfg) = self.settings.servers.iter().find(|c| servers::owns_track(c, &t.path)) else { continue };
+            let Some(cfg) = self.all_sources().find(|c| servers::owns_track(c, &t.path)) else { continue };
             if let Ok(Some(stream_ref)) = self.library.remote_stream_ref(&t.path) {
                 t.stream_url = Some(servers::stream_url(cfg, &stream_ref));
             }
@@ -3162,11 +3193,164 @@ impl App {
                 info: format!("{} • {}{}", s.kind.label(), s.url, if s.user.is_empty() { String::new() } else { format!(" • {}", s.user) }).into(),
             })
             .collect();
+        let catalogs: Vec<ServerItem> = self
+            .settings
+            .catalogs
+            .iter()
+            .map(|c| ServerItem {
+                name: c.name.as_str().into(),
+                info: match c.kind {
+                    ServerKind::Jamendo => "Creative Commons music".into(),
+                    _ => "Open music platform".into(),
+                },
+            })
+            .collect();
+        let jamendo = self.settings.catalogs.iter().find(|c| c.kind == ServerKind::Jamendo).map(|c| c.token.clone());
+        let audius = self.settings.catalogs.iter().find(|c| c.kind == ServerKind::Audius).map(|c| c.token.clone());
         if let Some(ui) = self.ui() {
             ui.set_servers(model(items));
-            ui.set_current_server(self.server.index.map(|i| i as i32).unwrap_or(-1));
+            ui.set_current_server(self.server.index.filter(|_| !self.server.catalog).map(|i| i as i32).unwrap_or(-1));
+            ui.set_catalogs(model(catalogs));
+            ui.set_current_catalog(self.server.index.filter(|_| self.server.catalog).map(|i| i as i32).unwrap_or(-1));
+            ui.set_jamendo_on(jamendo.is_some());
+            ui.set_jamendo_key(jamendo.unwrap_or_default().into());
+            ui.set_audius_on(audius.is_some());
+            ui.set_audius_key(audius.unwrap_or_default().into());
         }
         self.refresh_source_chips();
+    }
+
+    // ------------------------------------------------------------------
+    // Online catalogs (Jamendo, Audius): the user's own keys
+    // ------------------------------------------------------------------
+
+    /// The open server or catalog.
+    fn open_cfg(&self) -> Option<ServerConfig> {
+        let list = if self.server.catalog { &self.settings.catalogs } else { &self.settings.servers };
+        self.server.index.and_then(|i| list.get(i)).cloned()
+    }
+
+    /// Servers and online catalogs: where a saved song can come from.
+    fn all_sources(&self) -> impl Iterator<Item = &ServerConfig> {
+        self.settings.servers.iter().chain(self.settings.catalogs.iter())
+    }
+
+    /// Settings: turn on a catalog with the user's key (Jamendo: required,
+    /// Audius: may be empty). The key is checked first.
+    pub fn connect_catalog(&mut self, jamendo: bool, key: String) {
+        let kind = if jamendo { ServerKind::Jamendo } else { ServerKind::Audius };
+        if let Some(ui) = self.ui() {
+            ui.set_catalog_busy(true);
+            ui.set_catalog_status(format!("Checking {}…", kind.label()).into());
+        }
+        let tx = self.bg_tx.clone();
+        thread::spawn(move || {
+            let result = servers::connect(kind, "", "", &key).map_err(|e| {
+                log(format!("catalogs: {} failed: {e:#}", kind.label()));
+                format!("{e:#}")
+            });
+            let _ = tx.send(Bg::CatalogConnected(result));
+        });
+    }
+
+    fn on_catalog_connected(&mut self, result: Result<ServerConfig, String>) {
+        if let Some(ui) = self.ui() {
+            ui.set_catalog_busy(false);
+        }
+        match result {
+            Ok(cfg) => {
+                log(format!("catalogs: {} is on", cfg.name));
+                let key = server_key(&cfg);
+                match self.settings.catalogs.iter().position(|c| c.kind == cfg.kind) {
+                    Some(i) => self.settings.catalogs[i] = cfg.clone(),
+                    None => self.settings.catalogs.push(cfg.clone()),
+                }
+                self.server.cache.remove(&key);
+                self.save_settings();
+                self.refresh_servers();
+                if let Some(ui) = self.ui() {
+                    ui.set_catalog_status(format!("{} is ready — find it in the sidebar under Online.", cfg.name).into());
+                }
+                self.show_toast(&format!("{} is ready", cfg.name));
+            }
+            Err(e) => {
+                if let Some(ui) = self.ui() {
+                    ui.set_catalog_status(e.into());
+                }
+            }
+        }
+    }
+
+    /// Settings: turn a catalog off (and forget its key).
+    pub fn remove_catalog(&mut self, jamendo: bool) {
+        let kind = if jamendo { ServerKind::Jamendo } else { ServerKind::Audius };
+        let Some(index) = self.settings.catalogs.iter().position(|c| c.kind == kind) else { return };
+        let removed = self.settings.catalogs.remove(index);
+        self.server.cache.remove(&server_key(&removed));
+        if self.server.catalog {
+            match self.server.index {
+                Some(i) if i == index => {
+                    self.server.index = None;
+                    self.server.catalog = false;
+                    if let Some(ui) = self.ui() {
+                        if ui.get_page() == 9 || (ui.get_page() == 5 && self.album_from_server) {
+                            ui.set_page(0);
+                        }
+                    }
+                }
+                Some(i) if i > index => self.server.index = Some(i - 1),
+                _ => {}
+            }
+        }
+        self.save_settings();
+        self.refresh_servers();
+        if let Some(ui) = self.ui() {
+            ui.set_catalog_status(SharedString::new());
+        }
+        self.show_toast(&format!("{} is off", removed.name));
+    }
+
+    pub fn open_catalog(&mut self, index: usize) {
+        let Some(cfg) = self.settings.catalogs.get(index).cloned() else { return };
+        self.server.index = Some(index);
+        self.server.catalog = true;
+        if let Some(ui) = self.ui() {
+            ui.set_server_name(cfg.name.as_str().into());
+            ui.set_current_server(-1);
+            ui.set_current_catalog(index as i32);
+            ui.set_server_catalog(true);
+        }
+        if self.server.cache.contains_key(&server_key(&cfg)) {
+            self.show_server_albums();
+        } else {
+            self.load_server_albums(cfg);
+        }
+    }
+
+    /// The search field of an online catalog: albums and songs matching
+    /// `query` (empty: back to what's popular).
+    pub fn search_catalog(&mut self, query: String) {
+        let Some(cfg) = self.open_cfg().filter(|c| c.kind.is_catalog()) else { return };
+        if query.trim().is_empty() {
+            self.show_server_albums();
+            return;
+        }
+        let request = self.server_request.fetch_add(1, Ordering::Relaxed) + 1;
+        self.server.shown.clear();
+        self.server.model = None;
+        if let Some(ui) = self.ui() {
+            ui.set_server_albums(ModelRc::default());
+            ui.set_server_loading(true);
+            ui.set_server_status(format!("Searching {}…", cfg.name).into());
+        }
+        let tx = self.bg_tx.clone();
+        thread::spawn(move || {
+            let result = unitn_core::catalogs::search(&cfg, &query).map_err(|e| {
+                log(format!("catalogs: searching {} failed: {e:#}", cfg.name));
+                format!("{e:#}")
+            });
+            let _ = tx.send(Bg::CatalogSearch { request, result });
+        });
     }
 
     pub fn connect_server(&mut self, kind: i32, url: String, user: String, secret: String) {
@@ -3411,7 +3595,7 @@ impl App {
                 }
             }
         }
-        match self.server.index {
+        match self.server.index.filter(|_| !self.server.catalog) {
             Some(i) if i == index => {
                 self.server.index = None;
                 if let Some(ui) = self.ui() {
@@ -3432,9 +3616,12 @@ impl App {
     pub fn open_server(&mut self, index: usize) {
         let Some(cfg) = self.settings.servers.get(index).cloned() else { return };
         self.server.index = Some(index);
+        self.server.catalog = false;
         if let Some(ui) = self.ui() {
             ui.set_server_name(cfg.name.as_str().into());
             ui.set_current_server(index as i32);
+            ui.set_current_catalog(-1);
+            ui.set_server_catalog(false);
         }
         let key = server_key(&cfg);
         if !self.server.cache.contains_key(&key) && self.library.server_synced(&key).ok().flatten().is_some() {
@@ -3454,7 +3641,7 @@ impl App {
     }
 
     pub fn refresh_server(&mut self) {
-        let Some(cfg) = self.server.index.and_then(|i| self.settings.servers.get(i)).cloned() else { return };
+        let Some(cfg) = self.open_cfg() else { return };
         self.server.cache.remove(&server_key(&cfg));
         self.load_server_albums(cfg);
     }
@@ -3480,9 +3667,20 @@ impl App {
 
     /// Shows the albums of the open server; covers follow the scrolling.
     fn show_server_albums(&mut self) {
-        let Some(cfg) = self.server.index.and_then(|i| self.settings.servers.get(i)).cloned() else { return };
+        let Some(cfg) = self.open_cfg() else { return };
         let key = server_key(&cfg);
         let all = self.server.cache.get(&key).cloned().unwrap_or_default();
+        let status = match cfg.kind {
+            ServerKind::Jamendo => "Popular this week · free music under Creative Commons licences".to_string(),
+            ServerKind::Audius => "Trending this week on Audius".to_string(),
+            _ => plural(all.len(), "album", "albums"),
+        };
+        self.show_album_cards(all, status);
+    }
+
+    /// Shows album cards on the server page (a server's albums, or what
+    /// an online catalog found).
+    fn show_album_cards(&mut self, all: Vec<ServerAlbum>, status: String) {
         let items: Vec<AlbumItem> = all
             .iter()
             .map(|a| {
@@ -3498,7 +3696,6 @@ impl App {
         self.server.shown = all;
         let model = Rc::new(VecModel::from(items));
         self.server.model = Some(model.clone());
-        let status = plural(self.server.shown.len(), "album", "albums");
         if let Some(ui) = self.ui() {
             ui.set_server_albums(ModelRc::from(model));
             ui.set_server_loading(false);
@@ -3609,7 +3806,7 @@ impl App {
     /// Same for the albums page of one server.
     pub fn server_albums_visible(&mut self, first: usize, last: usize) {
         let Some(model) = self.server.model.clone() else { return };
-        let Some(key) = self.server.index.and_then(|i| self.settings.servers.get(i)).map(server_key) else { return };
+        let Some(key) = self.open_cfg().map(|c| server_key(&c)) else { return };
         let covers_dir = self.paths.covers.join("servers");
         let end = last.min(self.server.shown.len().saturating_sub(1));
         for i in first..=end {
@@ -3708,7 +3905,7 @@ impl App {
             self.sync_thumbs();
         }
         // The server's own page.
-        let open = self.server.index.and_then(|i| self.settings.servers.get(i)).map(server_key);
+        let open = self.open_cfg().map(|c| server_key(&c));
         if let (Some(model), Some(true)) = (self.server.model.clone(), open.map(|k| k == key)) {
             if let Some(i) = self.server.shown.iter().position(|a| a.id == id) {
                 let (image, has) = self.cover(&Some(path));
@@ -3785,7 +3982,7 @@ impl App {
 
     pub fn open_server_album(&mut self, index: usize) {
         let Some(album) = self.server.shown.get(index).cloned() else { return };
-        let Some(cfg) = self.server.index.and_then(|i| self.settings.servers.get(i)).cloned() else { return };
+        let Some(cfg) = self.open_cfg() else { return };
         self.load_server_album(cfg, album, false);
     }
 
@@ -3801,7 +3998,9 @@ impl App {
             ui.set_album_info("Loading songs…".into());
         }
         let request = self.server_request.load(Ordering::Relaxed);
-        let cover = self.server_cover_of(&album);
+        // A catalog's song list holds songs from many albums: its card's
+        // cover belongs to the first song only.
+        let cover = if album.id.starts_with('@') { None } else { self.server_cover_of(&album) };
         let tx = self.bg_tx.clone();
         thread::spawn(move || {
             let result = servers::album_tracks(&cfg, &album)
@@ -6336,6 +6535,10 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_track_menu_requested, |a, c, i| a.track_menu_requested(c, i));
     on!(on_track_menu_action, |a, action, pl| a.track_menu_action(action, pl));
     on!(on_open_server, |a, i| a.open_server(i.max(0) as usize));
+    on!(on_open_catalog, |a, i| a.open_catalog(i.max(0) as usize));
+    on!(on_search_catalog, |a, q| a.search_catalog(q.to_string()));
+    on!(on_connect_catalog, |a, jamendo, key| a.connect_catalog(jamendo, key.to_string()));
+    on!(on_remove_catalog, |a, jamendo| a.remove_catalog(jamendo));
     on!(on_refresh_server, |a| a.refresh_server());
     on!(on_open_server_album, |a, i| a.open_server_album(i.max(0) as usize));
     on!(on_albums_visible, |a, first, last| a.albums_visible(first.max(0) as usize, last.max(0) as usize));

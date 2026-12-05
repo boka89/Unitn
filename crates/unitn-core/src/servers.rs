@@ -19,6 +19,11 @@ pub enum ServerKind {
     Plex,
     /// OpenSubsonic / Subsonic API (Navidrome, Gonic, Airsonic, …).
     Subsonic,
+    /// Jamendo: independent music under Creative Commons licences (an
+    /// online catalog, not a server: see [`ServerKind::is_catalog`]).
+    Jamendo,
+    /// Audius: an open, free music platform (online catalog).
+    Audius,
 }
 
 impl ServerKind {
@@ -27,14 +32,24 @@ impl ServerKind {
             ServerKind::Jellyfin => "Jellyfin",
             ServerKind::Plex => "Plex",
             ServerKind::Subsonic => "Subsonic",
+            ServerKind::Jamendo => "Jamendo",
+            ServerKind::Audius => "Audius",
         }
     }
 
-    fn scheme(self) -> &'static str {
+    /// Online catalogs (Jamendo, Audius) are browsed and searched like a
+    /// server, but their music is never copied into the user's library.
+    pub fn is_catalog(self) -> bool {
+        matches!(self, ServerKind::Jamendo | ServerKind::Audius)
+    }
+
+    pub(crate) fn scheme(self) -> &'static str {
         match self {
             ServerKind::Jellyfin => "jellyfin",
             ServerKind::Plex => "plex",
             ServerKind::Subsonic => "subsonic",
+            ServerKind::Jamendo => "jamendo",
+            ServerKind::Audius => "audius",
         }
     }
 }
@@ -68,7 +83,7 @@ pub struct ServerAlbum {
     pub image_url: Option<String>,
 }
 
-fn agent() -> ureq::Agent {
+pub(crate) fn agent() -> ureq::Agent {
     ureq::AgentBuilder::new()
         .resolver(resolve)
         .user_agent(crate::USER_AGENT)
@@ -115,12 +130,13 @@ pub fn normalize_url(url: &str, kind: ServerKind) -> String {
             ServerKind::Jellyfin => ":8096",
             ServerKind::Plex => ":32400",
             ServerKind::Subsonic => ":4533",
+            ServerKind::Jamendo | ServerKind::Audius => "",
         }
     };
     format!("http://{url}{port}")
 }
 
-fn percent_encode(s: &str) -> String {
+pub(crate) fn percent_encode(s: &str) -> String {
     let mut out = String::new();
     for b in s.bytes() {
         match b {
@@ -132,7 +148,7 @@ fn percent_encode(s: &str) -> String {
 }
 
 /// Turns HTTP errors into messages a person can act on.
-fn explain(err: ureq::Error, what: &str) -> anyhow::Error {
+pub(crate) fn explain(err: ureq::Error, what: &str) -> anyhow::Error {
     match err {
         ureq::Error::Status(401, _) | ureq::Error::Status(403, _) => anyhow!("{what}: wrong user name, password or token"),
         ureq::Error::Status(404, _) => anyhow!("{what}: not found — is this the right address and server type?"),
@@ -153,7 +169,7 @@ fn explain(err: ureq::Error, what: &str) -> anyhow::Error {
     }
 }
 
-fn new_device_id() -> String {
+pub(crate) fn new_device_id() -> String {
     use std::collections::hash_map::DefaultHasher;
     use std::hash::{Hash, Hasher};
     let mut h = DefaultHasher::new();
@@ -171,6 +187,7 @@ pub fn connect(kind: ServerKind, url: &str, user: &str, secret: &str) -> Result<
         ServerKind::Jellyfin => jellyfin::connect(&url, user.trim(), secret, device_id),
         ServerKind::Plex => plex::connect(&url, user.trim(), secret, device_id),
         ServerKind::Subsonic => subsonic::connect(&url, user.trim(), secret, device_id),
+        ServerKind::Jamendo | ServerKind::Audius => crate::catalogs::connect(kind, secret),
     }
 }
 
@@ -184,12 +201,17 @@ pub fn search_tracks(cfg: &ServerConfig, query: &str) -> Result<Vec<Track>> {
         ServerKind::Jellyfin => jellyfin::search(cfg, query),
         ServerKind::Plex => plex::search(cfg, query),
         ServerKind::Subsonic => subsonic::search(cfg, query),
+        ServerKind::Jamendo | ServerKind::Audius => crate::catalogs::search_tracks(cfg, query),
     }
 }
 
 /// The address a server song streams from, with the current credentials.
 /// `stream_ref` is what [`stream_ref`] returned (a path without tokens).
 pub fn stream_url(cfg: &ServerConfig, stream_ref: &str) -> String {
+    if cfg.kind.is_catalog() {
+        // Public addresses without credentials: saved as they are.
+        return stream_ref.to_string();
+    }
     if cfg.kind == ServerKind::Plex && cfg.token.is_empty() {
         // A Plex server that lets the home network in without signing in.
         return format!("{}{stream_ref}", cfg.url);
@@ -199,6 +221,7 @@ pub fn stream_url(cfg: &ServerConfig, stream_ref: &str) -> String {
         ServerKind::Jellyfin => format!("deviceId={}&api_key={}", cfg.device_id, cfg.token),
         ServerKind::Plex => format!("X-Plex-Token={}", cfg.token),
         ServerKind::Subsonic => subsonic::auth_query(cfg),
+        ServerKind::Jamendo | ServerKind::Audius => String::new(),
     };
     format!("{}{stream_ref}{sep}{auth}", cfg.url)
 }
@@ -206,11 +229,15 @@ pub fn stream_url(cfg: &ServerConfig, stream_ref: &str) -> String {
 /// The part of a song's stream address that can be saved (in playlists):
 /// without the server address and without any credentials.
 pub fn stream_ref(cfg: &ServerConfig, stream_url: &str) -> Option<String> {
+    if cfg.kind.is_catalog() {
+        return Some(stream_url.to_string());
+    }
     let rest = stream_url.strip_prefix(cfg.url.as_str())?;
     let marker = match cfg.kind {
         ServerKind::Jellyfin => "deviceId=",
         ServerKind::Plex => "X-Plex-Token=",
         ServerKind::Subsonic => "u=",
+        ServerKind::Jamendo | ServerKind::Audius => return Some(rest.to_string()),
     };
     // No credentials in the address (Plex without sign-in): keep all of it.
     let cut = ['?', '&'].iter().filter_map(|c| rest.find(&format!("{c}{marker}"))).min().unwrap_or(rest.len());
@@ -343,10 +370,15 @@ pub fn plex_connect_account(url: &str, account_token: &str, device_id: String) -
 
 /// All albums on the server, sorted by artist and title.
 pub fn albums(cfg: &ServerConfig) -> Result<Vec<ServerAlbum>> {
+    if cfg.kind.is_catalog() {
+        // Popular first: the catalog's own order.
+        return crate::catalogs::popular(cfg);
+    }
     let mut list = match cfg.kind {
         ServerKind::Jellyfin => jellyfin::albums(cfg)?,
         ServerKind::Plex => plex::albums(cfg)?,
         ServerKind::Subsonic => subsonic::albums(cfg)?,
+        ServerKind::Jamendo | ServerKind::Audius => unreachable!(),
     };
     list.sort_by_cached_key(|a| (a.artist.to_lowercase(), a.title.to_lowercase()));
     Ok(list)
@@ -355,10 +387,14 @@ pub fn albums(cfg: &ServerConfig) -> Result<Vec<ServerAlbum>> {
 /// Every song on the server, for the library index. Fetched in pages.
 /// Servers that can't list all songs at once are asked album by album.
 pub fn all_tracks(cfg: &ServerConfig, albums: &[ServerAlbum]) -> Result<Vec<Track>> {
+    if cfg.kind.is_catalog() {
+        return Ok(Vec::new()); // never copied into the library
+    }
     let tracks = match cfg.kind {
         ServerKind::Jellyfin => jellyfin::all_tracks(cfg)?,
         ServerKind::Plex => plex::all_tracks(cfg)?,
         ServerKind::Subsonic => subsonic::all_tracks(cfg)?,
+        ServerKind::Jamendo | ServerKind::Audius => Vec::new(),
     };
     if !tracks.is_empty() || albums.is_empty() {
         return Ok(tracks);
@@ -375,10 +411,14 @@ const PAGE: usize = 2000;
 
 /// The songs of an album, in disc and track order, ready to play.
 pub fn album_tracks(cfg: &ServerConfig, album: &ServerAlbum) -> Result<Vec<Track>> {
+    if cfg.kind.is_catalog() {
+        return crate::catalogs::album_tracks(cfg, album);
+    }
     let mut tracks = match cfg.kind {
         ServerKind::Jellyfin => jellyfin::album_tracks(cfg, album)?,
         ServerKind::Plex => plex::album_tracks(cfg, album)?,
         ServerKind::Subsonic => subsonic::album_tracks(cfg, album)?,
+        ServerKind::Jamendo | ServerKind::Audius => Vec::new(),
     };
     tracks.sort_by_key(|t| (t.disc_no, t.track_no));
     Ok(tracks)
@@ -402,15 +442,15 @@ fn host_of(url: &str) -> &str {
     url.split("://").nth(1).unwrap_or(url)
 }
 
-fn track_key(cfg: &ServerConfig, id: &str) -> std::path::PathBuf {
+pub(crate) fn track_key(cfg: &ServerConfig, id: &str) -> std::path::PathBuf {
     std::path::PathBuf::from(format!("{}://{}/{}", cfg.kind.scheme(), host_of(&cfg.url), id))
 }
 
-fn str_of(v: &Value) -> String {
+pub(crate) fn str_of(v: &Value) -> String {
     v.as_str().unwrap_or_default().to_string()
 }
 
-fn u32_of(v: &Value) -> u32 {
+pub(crate) fn u32_of(v: &Value) -> u32 {
     v.as_u64().unwrap_or(0).min(u32::MAX as u64) as u32
 }
 
