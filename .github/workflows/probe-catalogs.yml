@@ -1,0 +1,26 @@
+name: Probe catalogs
+on:
+  push:
+    branches: [probe-catalogs]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Audius API samples
+        run: |
+          A=https://api.audius.co/v1
+          q() { echo "=== $1"; curl -s -m 20 -w '\n[HTTP %{http_code}]\n' "$A$1" | head -c ${2:-2500}; echo; }
+          q "/tracks/trending?time=week&limit=2&app_name=Unitn"
+          q "/tracks/trending?time=week&limit=2" 600
+          q "/playlists/trending?time=week&limit=2&app_name=Unitn"
+          q "/playlists/trending?time=week&limit=2&type=album&app_name=Unitn" 1500
+          q "/playlists/search?query=ambient&limit=2&app_name=Unitn" 1500
+          q "/tracks/search?query=lofi&limit=1&app_name=Unitn" 1500
+          PID=$(curl -s "$A/playlists/trending?time=week&limit=1&app_name=Unitn" | jq -r '.data[0].id')
+          q "/playlists/$PID/tracks?app_name=Unitn" 1500
+          TID=$(curl -s "$A/tracks/trending?time=week&limit=1&app_name=Unitn" | jq -r '.data[0].id')
+          echo "=== stream $TID"; curl -s -m 20 -o /tmp/s.mp3 -L -D - "$A/tracks/$TID/stream?app_name=Unitn" | grep -iE "^(HTTP|location|content-type|content-length|accept-ranges)"; ls -la /tmp/s.mp3; file /tmp/s.mp3
+          echo "=== stream no redirect"; curl -s -m 20 -o /dev/null -D - "$A/tracks/$TID/stream?app_name=Unitn" | grep -iE "^(HTTP|location|content-type)"
+      - name: Jamendo without key
+        run: |
+          curl -s -m 20 "https://api.jamendo.com/v3.0/albums/?client_id=invalid&format=json&limit=1" | head -c 600; echo
