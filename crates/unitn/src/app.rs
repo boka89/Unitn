@@ -240,6 +240,17 @@ enum Item {
     Station(Station),
 }
 
+/// Where the songs playing now were started from: Now Playing's back
+/// button returns there.
+#[derive(Clone)]
+enum PlayOrigin {
+    /// An album page, as it was shown (also server and online albums).
+    Album { album: Album, tracks: Vec<Track>, from_server: bool, in_library: bool, server_key: Option<String> },
+    Playlist(i64),
+    /// Any other page (Songs, Artists, Podcasts, a search, …).
+    Page(i32),
+}
+
 /// What's playing, kept between starts ("Continue where I left off").
 #[derive(serde::Serialize, serde::Deserialize)]
 struct Session {
@@ -642,6 +653,8 @@ pub struct App {
     downloaded_songs: HashSet<String>,
     /// The download asked for last: how many songs, how many done, failed.
     song_batch: (usize, usize, usize),
+    /// Where the songs playing now were started from.
+    play_origin: Option<PlayOrigin>,
     /// Where to continue an episode once it starts playing.
     resume_at: Option<(PathBuf, f64)>,
     episode_saved_at: f64,
@@ -822,6 +835,7 @@ impl App {
             song_downloads: HashMap::new(),
             downloaded_songs,
             song_batch: (0, 0, 0),
+            play_origin: None,
             resume_at: None,
             episode_saved_at: 0.0,
             fix: FixState::default(),
@@ -5276,6 +5290,7 @@ impl App {
         if tracks.is_empty() {
             return;
         }
+        self.remember_play_origin();
         let n = tracks.len();
         self.set_queue(tracks.into_iter().map(Item::Track).collect());
         let start = if shuffle {
@@ -5288,6 +5303,57 @@ impl App {
             start.min(n - 1)
         };
         self.play_index(start);
+    }
+
+    /// Notes the page the songs are started from (Now Playing's back button).
+    fn remember_play_origin(&mut self) {
+        let Some(page) = self.ui().map(|ui| ui.get_page()) else { return };
+        self.play_origin = match page {
+            // Started from Now Playing or the queue: still the same songs.
+            4 | 6 => return,
+            5 => self.open_album.clone().map(|album| PlayOrigin::Album {
+                album,
+                tracks: self.album_tracks.clone(),
+                from_server: self.album_from_server,
+                in_library: self.album_in_library,
+                server_key: self.open_server_key.clone(),
+            }),
+            8 => self.current_playlist_id().map(PlayOrigin::Playlist),
+            p => Some(PlayOrigin::Page(p)),
+        };
+    }
+
+    /// Now Playing's back button: to the album, playlist or page the music
+    /// playing now was started from (radio: the Radio page).
+    pub fn now_playing_back(&mut self) {
+        let Some(ui) = self.ui() else { return };
+        let fallback = match ui.get_before_player() {
+            6 => 0,
+            p => p,
+        };
+        if matches!(self.current_item(), Some(Item::Station(_))) {
+            ui.set_page(3);
+            return;
+        }
+        match self.play_origin.clone() {
+            Some(PlayOrigin::Album { album, tracks, from_server, in_library, server_key }) => {
+                // Shown again as it was, without loading it again.
+                self.set_album_from_server(from_server);
+                if from_server {
+                    self.album_in_library = in_library;
+                    self.open_server_key = server_key;
+                    ui.set_album_in_library(in_library);
+                }
+                self.show_album_tracks(album, tracks);
+                ui.set_page(5);
+            }
+            Some(PlayOrigin::Playlist(id)) if self.playlists.iter().any(|p| p.id == id) => {
+                self.open_playlist_id(id);
+                ui.set_page(8);
+            }
+            Some(PlayOrigin::Page(p)) if p != 6 => ui.set_page(p),
+            _ => ui.set_page(fallback),
+        }
     }
 
     pub fn play_album(&mut self, shuffle: bool) {
@@ -7073,6 +7139,7 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_podcast_delete_played_changed, |a, on| a.set_podcast_delete_played(on));
     on!(on_delete_podcast_downloads, |a| a.delete_podcast_downloads());
     on!(on_delete_song_downloads, |a| a.delete_song_downloads());
+    on!(on_now_playing_back, |a| a.now_playing_back());
     on!(on_podcast_toggle_favorite, |a, i| a.podcast_toggle_favorite(i.max(0) as usize));
     on!(on_podcast_toggle_show_favorite, |a| a.podcast_toggle_show_favorite());
     on!(on_fix_search, |a, artist, album| a.fix_search(artist.to_string(), album.to_string()));

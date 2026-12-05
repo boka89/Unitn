@@ -132,7 +132,9 @@ export component AppWindow inherits Window {
     /// they show the Music chips.
     property <bool> music-group: false;
     /// Phone: the page shown before Now Playing (a swipe down goes back to it).
-    property <int> before-player: 2;
+    in-out property <int> before-player: 2;
+    /// Now Playing's back: to where the music playing now was started.
+    callback now-playing-back();
     property <bool> before-player-music: false;
     /// Phone: the search box is shown instead of the page title.
     property <bool> search-open: false;
@@ -627,7 +629,7 @@ export component AppWindow inherits Window {
         if (root.page == 10 && root.podcast-view == 1) { root.podcast-back(); return true; }
         if (root.page == 0 && root.albums-filtered) { root.artist-back(); return true; }
         if (!root.phone) {
-            if (root.page == 6 && root.before-player != 6) { root.page = root.before-player; return true; }
+            if (root.page == 6) { root.music-group = root.before-player-music; root.now-playing-back(); return true; }
             if (root.page == 0) { return false; }
             root.page = 0;
             return true;
@@ -1122,7 +1124,7 @@ export component AppWindow inherits Window {
                                 icon: @image-url("icons/back.svg");
                                 size: 34px;
                                 icon-size: 18px;
-                                clicked => { root.page = root.before-player == 6 ? 0 : root.before-player; }
+                                clicked => { root.now-playing-back(); }
                             }
                         }
                         if root.page == 5 || (root.page == 0 && root.albums-filtered): VerticalLayout {
@@ -1808,7 +1810,7 @@ export component AppWindow inherits Window {
                                     root.lyrics-open-changed(true);
                                 } else {
                                     root.music-group = root.before-player-music;
-                                    root.page = root.before-player;
+                                    root.now-playing-back();
                                 }
                             }
                             NowPlayingPage {

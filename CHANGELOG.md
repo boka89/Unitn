@@ -12,6 +12,9 @@ Older versions: see the [changelog on the website](https://unitn.bokors.net/chan
   menu.
 - **Settings → Downloads**: how many songs are downloaded and how much space they take, and
   **Delete all downloads**.
+- **Now Playing's back button** returns to where the music playing now was started: its album
+  (also a server or online album), its playlist, the Songs page, or the Radio page for a station,
+  instead of the last page you looked at.
 
 ## 0.9.2 — 2026-12-05
 
