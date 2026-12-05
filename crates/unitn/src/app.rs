@@ -159,8 +159,13 @@ const MAX_COVER_JOBS: usize = 36;
 #[derive(Default)]
 struct CoverJobs {
     queue: Vec<(String, String, String)>,
-    running: bool,
+    /// Download threads at work (at most `COVER_WORKERS`).
+    running: usize,
 }
+
+/// Covers downloaded at the same time: one slow server (or an Audius node
+/// that is down) doesn't hold up the others.
+const COVER_WORKERS: usize = 4;
 
 fn server_key(cfg: &ServerConfig) -> String {
     format!("{}|{}", cfg.url, cfg.user)
@@ -3848,7 +3853,11 @@ impl App {
             // Covers scrolled past long ago wait for the next time they show.
             let extra = jobs.queue.len().saturating_sub(MAX_COVER_JOBS);
             let dropped: Vec<_> = jobs.queue.drain(..extra).collect();
-            (!std::mem::replace(&mut jobs.running, true), dropped)
+            let start = jobs.running < COVER_WORKERS && jobs.running < jobs.queue.len();
+            if start {
+                jobs.running += 1;
+            }
+            (start, dropped)
         };
         for (k, id, _) in dropped {
             self.covers_requested.remove(&server_cover_key(&k, &id));
@@ -3858,7 +3867,7 @@ impl App {
         }
     }
 
-    /// Downloads queued covers one at a time, the latest wish first (what
+    /// One of the cover download threads: takes the latest wish first (what
     /// was scrolled to last), until the queue is empty.
     fn start_cover_worker(&self) {
         let (jobs, tx) = (self.cover_jobs.clone(), self.bg_tx.clone());
@@ -3871,7 +3880,7 @@ impl App {
                     match j.queue.pop() {
                         Some(job) => job,
                         None => {
-                            j.running = false;
+                            j.running -= 1;
                             return;
                         }
                     }
