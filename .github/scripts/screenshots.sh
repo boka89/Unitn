@@ -188,17 +188,17 @@ run_theme() { # theme-number name
   shot "$2-viz-4"
   xdotool key Escape; sleep 1
   click 1240 40 1          # close button, in case Escape did not arrive
-  click 1187 92 2          # Equalizer button on Now Playing
+  click 1141 92 2          # Equalizer button on Now Playing
   shot "$2-nowplaying-eq"
   click 359 255 1          # presets menu
   shot "$2-eq-presets"
   click 427 406 1          # Rock
   shot "$2-nowplaying-eq-rock"
   click 297 255 1          # ON/off: back to bypassed
-  click 1187 92 1          # close it again
+  click 1141 92 1          # close it again
   xdotool key Escape; sleep 1
   click 588 765 2          # previous: the song with a synced .lrc again
-  click 1141 92 3          # Lyrics button (synced .lrc next to the song)
+  click 1095 92 3          # Lyrics button (synced .lrc next to the song)
   shot "$2-lyrics"
   xdotool mousemove 800 480; sleep 1   # mouse over the lyrics: full-screen button
   shot "$2-lyrics-hover"
@@ -209,10 +209,17 @@ run_theme() { # theme-number name
   shot "$2-viz-lyrics"
   xdotool key l; sleep 0.5
   xdotool key Escape; sleep 1
-  click 1141 92 2          # back to the visualizer (still small)
+  click 1095 92 2          # back to the visualizer (still small)
   shot "$2-nowplaying-compact"
   click 1233 92 1          # and the normal size again
-  click 120 326 6          # Radio (wait for stations)
+  click 1187 92 1          # Sleep timer menu
+  shot "$2-sleep-menu"
+  click 1100 210 1         # 30 minutes
+  shot "$2-sleep-on"
+  click 1187 92 1          # the menu again: Off
+  click 1100 390 1
+  click 700 50 1           # empty header: closes the menu if it stayed open
+  click 120 326 12         # Radio (wait for stations and their logos)
   shot "$2-radio"
   if [ "$2" = dark ]; then
     click 306 137 6        # Country: the list of countries
@@ -242,6 +249,8 @@ run_theme() { # theme-number name
     shot "$2-podcast-playing"
     click 45 776 3         # Now Playing: the cover on the player bar
     shot "$2-nowplaying-podcast"
+    click 274 34 2           # Now Playing's back button: the show again
+    shot "$2-nowplaying-back"
     sleep 14                 # progress is saved every 15 s
     click 120 368 2          # back to the show: progress bar and "… left"
     shot "$2-podcast-progress"
