@@ -55,7 +55,8 @@ free music from **Jamendo** and **Audius**, thousands of internet radio stations
   [LRCLIB](https://lrclib.net) (can be turned off). Lyrics found online can be saved next to the
   song (`.lrc`/`.txt`) or into its tags, with a button or automatically (Settings)
 - **Internet radio** with ~50,000 stations from the open [Radio Browser](https://www.radio-browser.info),
-  Popular / Favorites, genre chips, browse by country, language, tag, format and bitrate, and your own stream URLs
+  Popular / Favorites, genre chips, browse by country, language, tag, format and bitrate, and your own stream URLs.
+  Stations show their logo where they have one
 - **Playlists**: create, rename, reorder songs (drag the handle, or "Move to top / bottom" in
   the song menu), import/export M3U, and save the queue as a playlist; local songs and songs from
   your servers can be mixed
@@ -72,7 +73,9 @@ free music from **Jamendo** and **Audius**, thousands of internet radio stations
   once you've listened to 30 seconds of it (half of a song shorter than a minute)
 - **Gapless playback** and **crossfade** (2–12 s; optionally keep songs of the same album gapless), and
   whole-file preloading so music from network shares doesn't stutter
-- **Winamp-style 10-band equalizer** with preamp, presets and a live response curve
+- **Winamp-style 10-band equalizer** with preamp, 14 presets and a live response curve
+- **Sleep timer**: playback stops after 15 minutes to 2 hours (fading out over the last seconds)
+  or at the end of the song
 - **Visualizer** with five styles (spectrum with falling bars, mirror, wave, oscilloscope, radial),
   tuned for both themes; the ‹ › buttons (or ← →) switch styles and a button goes full screen. The
   buttons appear when you move the mouse and fade out when it rests

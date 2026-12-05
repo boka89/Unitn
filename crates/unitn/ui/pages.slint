@@ -7,7 +7,7 @@ import {
     ServerItem, PodcastItem, EpisodeItem,
     AlbumItem, TrackItem, ArtistItem, StationItem, QueueEntry, PlaylistItem, TextField,
     IconButton, PillButton, Chip, Artwork, DragSource, Spectrum, SeekBar, Visualizer, EqPanel, VizControls, IdleArea,
-    SearchBox, Marquee, IconToggle, AmbientBackdrop,
+    SearchBox, Marquee, IconToggle, AmbientBackdrop, SourceBadge,
 } from "widgets.slint";
 
 component EmptyState inherits VerticalLayout {
@@ -1412,7 +1412,24 @@ export component RadioPage inherits Rectangle {
                         spacing: 14px;
                         VerticalLayout {
                             alignment: center;
-                            Rectangle {
+                            if station.has-logo: Rectangle {
+                                width: 40px;
+                                height: 40px;
+                                border-radius: 8px;
+                                clip: true;
+                                background: #ffffff;
+                                border-width: row.current ? 2px : 0px;
+                                border-color: Theme.accent;
+                                Image {
+                                    x: 3px;
+                                    y: 3px;
+                                    width: parent.width - 6px;
+                                    height: parent.height - 6px;
+                                    source: station.logo;
+                                    image-fit: contain;
+                                }
+                            }
+                            if !station.has-logo: Rectangle {
                                 width: 40px;
                                 height: 40px;
                                 border-radius: 8px;
@@ -1843,8 +1860,15 @@ export component NowPlayingPage inherits Rectangle {
     in property <image> cover;
     in property <bool> has-cover;
     in property <bool> is-radio;
+    in property <bool> is-podcast;
     in property <bool> has-track;
     in property <bool> playing;
+    // Sleep timer: on, "at the end of this song", what's left.
+    in property <bool> sleep-on;
+    in property <bool> sleep-end-of-song;
+    in property <string> sleep-label;
+    /// 0 off, -1 at the end of this song, else minutes.
+    callback sleep-timer(int);
     in property <image> backdrop;
     in property <bool> has-backdrop;
     in property <[float]> bars;
@@ -1930,15 +1954,15 @@ export component NowPlayingPage inherits Rectangle {
                 size: Theme.phone ? (root.eq-open ? 72px : 104px) : (root.eq-open ? 140px : 200px);
                 source: root.cover;
                 has-image: root.has-cover;
-                placeholder: root.is-radio ? @image-url("icons/radio.svg") : @image-url("icons/song.svg");
+                placeholder: root.is-radio ? @image-url("icons/radio.svg") : root.is-podcast ? @image-url("icons/podcast.svg") : @image-url("icons/song.svg");
             }
             VerticalLayout {
                 alignment: center;
                 spacing: 6px;
                 horizontal-stretch: 1;
                 Text {
-                    text: !root.has-track ? "NOTHING PLAYING" : root.is-radio ? "LIVE RADIO" : "NOW PLAYING";
-                    color: root.is-radio ? Theme.accent : Theme.fg-muted;
+                    text: !root.has-track ? "NOTHING PLAYING" : root.is-radio ? "LIVE RADIO" : root.is-podcast ? "PODCAST" : "NOW PLAYING";
+                    color: root.is-radio || root.is-podcast ? Theme.accent : Theme.fg-muted;
                     font-size: 11px;
                     font-weight: 700;
                     letter-spacing: 1.5px;
@@ -1963,6 +1987,26 @@ export component NowPlayingPage inherits Rectangle {
                     text: root.subtitle;
                     text-color: Theme.fg-muted;
                     font-size: Theme.phone ? 14px : 15px;
+                }
+                if root.sleep-on: HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    VerticalLayout {
+                        alignment: center;
+                        Image {
+                            source: @image-url("icons/sleep.svg");
+                            width: 14px;
+                            height: 14px;
+                            colorize: Theme.accent;
+                        }
+                    }
+                    Text {
+                        text: root.sleep-label;
+                        color: Theme.accent;
+                        font-size: 13px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
                 }
             }
             if !Theme.phone: VerticalLayout {
@@ -1991,6 +2035,13 @@ export component NowPlayingPage inherits Rectangle {
                         tip-left: true;
                         on: root.eq-open;
                         clicked => { root.eq-open-changed(!root.eq-open); }
+                    }
+                    IconToggle {
+                        icon: @image-url("icons/sleep.svg");
+                        tip: root.sleep-on ? root.sleep-label : "Sleep timer";
+                        tip-left: true;
+                        on: root.sleep-on;
+                        clicked => { sleep-menu.show(); }
                     }
                     IconToggle {
                         icon: root.compact-card ? @image-url("icons/card-expand.svg") : @image-url("icons/card-compact.svg");
@@ -2023,6 +2074,12 @@ export component NowPlayingPage inherits Rectangle {
                 icon: @image-url("icons/equalizer.svg");
                 primary: root.eq-open;
                 clicked => { root.eq-open-changed(!root.eq-open); }
+            }
+            PillButton {
+                text: "Sleep";
+                icon: @image-url("icons/sleep.svg");
+                primary: root.sleep-on;
+                clicked => { sleep-menu.show(); }
             }
         }
         if root.eq-open && !Theme.phone: EqPanel {
@@ -2140,6 +2197,65 @@ export component NowPlayingPage inherits Rectangle {
                 animate opacity { duration: 250ms; }
                 step(d) => { root.step-viz(d); }
                 toggle-fullscreen => { root.open-fullscreen(); }
+            }
+        }
+    }
+
+    // The sleep timer's choices.
+    sleep-menu := PopupWindow {
+        x: Theme.phone ? 14px : root.width - 248px;
+        y: Theme.phone ? 150px : 64px;
+        width: 220px;
+        Rectangle {
+            border-radius: 10px;
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.border;
+            drop-shadow-blur: 16px;
+            drop-shadow-color: #00000050;
+            VerticalLayout {
+                padding: 5px;
+                Text {
+                    height: 28px;
+                    x: 10px;
+                    text: "SLEEP TIMER";
+                    color: Theme.fg-muted;
+                    font-size: 11px;
+                    font-weight: 700;
+                    letter-spacing: 1.2px;
+                    vertical-alignment: center;
+                }
+                for choice in [
+                    { minutes: 15, text: "15 minutes" },
+                    { minutes: 30, text: "30 minutes" },
+                    { minutes: 45, text: "45 minutes" },
+                    { minutes: 60, text: "1 hour" },
+                    { minutes: 90, text: "1 hour 30 minutes" },
+                    { minutes: 120, text: "2 hours" },
+                    { minutes: -1, text: "End of this song" },
+                    { minutes: 0, text: "Off" },
+                ]: Rectangle {
+                    // Radio has no end of the song; "Off" only when it's on.
+                    property <bool> shown: (choice.minutes != -1 || !root.is-radio) && (choice.minutes != 0 || root.sleep-on);
+                    height: self.shown ? (Theme.phone ? 40px : 30px) : 0px;
+                    visible: self.shown;
+                    border-radius: 6px;
+                    property <bool> picked: choice.minutes == -1 && root.sleep-end-of-song;
+                    background: self.picked ? Theme.accent-soft : sleep-touch.has-hover ? Theme.surface-hover : transparent;
+                    Text {
+                        x: 10px;
+                        text: choice.text;
+                        color: choice.minutes == 0 ? Theme.danger : Theme.fg;
+                        font-size: 13px;
+                        font-weight: parent.picked ? 700 : 400;
+                        vertical-alignment: center;
+                        height: parent.height;
+                    }
+                    sleep-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.sleep-timer(choice.minutes); }
+                    }
+                }
             }
         }
     }
@@ -2329,6 +2445,10 @@ export component SettingsPage inherits Rectangle {
     in property <string> audius-key;
     in property <bool> catalog-busy;
     in property <string> catalog-status;
+    /// The status is about Jamendo (else Audius); `catalog-error`: it says
+    /// what went wrong.
+    in property <bool> catalog-status-jamendo;
+    in property <bool> catalog-error;
     callback connect-catalog(bool, string);
     callback remove-catalog(bool);
     callback add-server();
@@ -2659,11 +2779,9 @@ export component SettingsPage inherits Rectangle {
                         spacing: 10px;
                         VerticalLayout {
                             alignment: center;
-                            Image {
-                                source: @image-url("icons/server.svg");
-                                width: 16px;
-                                height: 16px;
-                                colorize: Theme.fg-muted;
+                            SourceBadge {
+                                kind: server.kind;
+                                size: 20px;
                             }
                         }
                         VerticalLayout {
@@ -2720,11 +2838,9 @@ export component SettingsPage inherits Rectangle {
                         spacing: 8px;
                         VerticalLayout {
                             alignment: center;
-                            Image {
-                                source: @image-url("icons/globe.svg");
-                                width: 16px;
-                                height: 16px;
-                                colorize: Theme.fg-muted;
+                            SourceBadge {
+                                kind: 4;
+                                size: 20px;
                             }
                         }
                         Text {
@@ -2767,6 +2883,13 @@ export component SettingsPage inherits Rectangle {
                             clicked => { root.remove-catalog(true); }
                         }
                     }
+                    if root.catalog-status != "" && root.catalog-status-jamendo: Text {
+                        text: root.catalog-status;
+                        color: root.catalog-error ? Theme.danger : Theme.accent;
+                        font-size: 12px;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
                 }
                 Rectangle { height: 1px; background: Theme.border; }
                 // Audius
@@ -2776,11 +2899,9 @@ export component SettingsPage inherits Rectangle {
                         spacing: 8px;
                         VerticalLayout {
                             alignment: center;
-                            Image {
-                                source: @image-url("icons/globe.svg");
-                                width: 16px;
-                                height: 16px;
-                                colorize: Theme.fg-muted;
+                            SourceBadge {
+                                kind: 5;
+                                size: 20px;
                             }
                         }
                         Text {
@@ -2824,12 +2945,13 @@ export component SettingsPage inherits Rectangle {
                             clicked => { root.remove-catalog(false); }
                         }
                     }
-                }
-                if root.catalog-status != "": Text {
-                    text: root.catalog-status;
-                    color: Theme.fg;
-                    font-size: 12px;
-                    wrap: word-wrap;
+                    if root.catalog-status != "" && !root.catalog-status-jamendo: Text {
+                        text: root.catalog-status;
+                        color: root.catalog-error ? Theme.danger : Theme.accent;
+                        font-size: 12px;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
                 }
             }
 

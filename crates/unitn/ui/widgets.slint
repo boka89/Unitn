@@ -57,6 +57,9 @@ export struct StationItem {
     info: string,
     initial: string,
     favorite: bool,
+    /// The station's logo, once downloaded.
+    logo: image,
+    has-logo: bool,
 }
 
 export struct PodcastItem {
@@ -93,6 +96,47 @@ export struct FixCandidate {
 export struct ServerItem {
     name: string,
     info: string,
+    /// Which service, for its badge: 0 Jellyfin, 1 Plex, 2 Subsonic,
+    /// 3 Navidrome, 4 Jamendo, 5 Audius.
+    kind: int,
+}
+
+/// The colours and letter of each music service's badge.
+export global Brand {
+    pure public function letter(kind: int) -> string {
+        return kind == 0 ? "J" : kind == 1 ? "P" : kind == 2 ? "S" : kind == 3 ? "N" : kind == 4 ? "J" : "A";
+    }
+    pure public function fill(kind: int) -> brush {
+        return kind == 0 ? @linear-gradient(135deg, #9b4fd1 0%, #1aa0db 100%)
+            : kind == 1 ? @linear-gradient(135deg, #f2b51a 0%, #d98a06 100%)
+            : kind == 2 ? @linear-gradient(135deg, #f59a3c 0%, #e0632a 100%)
+            : kind == 3 ? @linear-gradient(135deg, #3d9cf5 0%, #1565c0 100%)
+            : kind == 4 ? @linear-gradient(135deg, #f0457a 0%, #c41452 100%)
+            : @linear-gradient(135deg, #b44cf5 0%, #6a1fd6 100%);
+    }
+    pure public function ink(kind: int) -> color {
+        return kind == 1 ? #241a05 : #ffffff;
+    }
+}
+
+/// A music service's badge: its letter on its colours.
+export component SourceBadge inherits Rectangle {
+    in property <int> kind;
+    in property <length> size: 18px;
+    width: root.size;
+    height: root.size;
+    border-radius: root.size * 0.3;
+    background: Brand.fill(root.kind);
+    Text {
+        width: parent.width;
+        height: parent.height;
+        text: Brand.letter(root.kind);
+        color: Brand.ink(root.kind);
+        font-size: root.size * 0.62;
+        font-weight: 800;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
 }
 
 export struct PlaylistItem {
@@ -273,6 +317,8 @@ export component NavItem inherits Rectangle {
     in property <image> icon;
     in property <string> label;
     in property <bool> selected;
+    /// A music service's badge instead of the icon (see `SourceBadge`).
+    in property <int> badge: -1;
     /// Songs, albums, artists and podcasts can be dropped on it.
     in property <bool> drop-target: false;
     callback clicked;
@@ -303,7 +349,7 @@ export component NavItem inherits Rectangle {
     }
 
     // Collapsed sidebar: the icon only, in the middle.
-    if Theme.rail: Image {
+    if Theme.rail && root.badge < 0: Image {
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
         source: root.icon;
@@ -311,17 +357,27 @@ export component NavItem inherits Rectangle {
         height: 24px;
         colorize: root.selected ? Theme.accent : Theme.fg-muted;
     }
+    if Theme.rail && root.badge >= 0: SourceBadge {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        kind: root.badge;
+        size: 24px;
+    }
     if !Theme.rail: HorizontalLayout {
         padding-left: 14px;
         padding-right: 12px;
         spacing: 12px;
         VerticalLayout {
             alignment: center;
-            Image {
+            if root.badge < 0: Image {
                 source: root.icon;
                 width: 18px;
                 height: 18px;
                 colorize: root.selected ? Theme.accent : Theme.fg-muted;
+            }
+            if root.badge >= 0: SourceBadge {
+                kind: root.badge;
+                size: 18px;
             }
         }
         Text {
@@ -1005,7 +1061,7 @@ export component EqPanel inherits Rectangle {
     callback curve-aspect(float);
 
     property <[string]> labels: ["31", "62", "125", "250", "500", "1K", "2K", "4K", "8K", "16K"];
-    property <[string]> presets: ["Flat", "Bass Boost", "Treble Boost", "Vocal", "Rock", "Pop", "Jazz", "Classical", "Electronic", "Loudness"];
+    property <[string]> presets: ["Flat", "Bass Boost", "Treble Boost", "Vocal", "Rock", "Pop", "Jazz", "Classical", "Electronic", "Loudness", "Acoustic", "Dance", "Hip-Hop", "Techno"];
 
     height: 236px;
     border-radius: 14px;

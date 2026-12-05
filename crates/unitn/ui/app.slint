@@ -261,6 +261,12 @@ export component AppWindow inherits Window {
     in property <string> current-key;
     in property <bool> has-track: false;
     in property <bool> is-radio: false;
+    in property <bool> is-podcast: false;
+    // Sleep timer (see NowPlayingPage).
+    in property <bool> sleep-on;
+    in property <bool> sleep-end-of-song;
+    in property <string> sleep-label;
+    callback sleep-timer(int);
     in property <string> np-title: "Not playing";
     in property <string> np-subtitle;
     in property <image> np-cover;
@@ -386,6 +392,8 @@ export component AppWindow inherits Window {
     in property <string> audius-key;
     in property <bool> catalog-busy;
     in property <string> catalog-status;
+    in property <bool> catalog-status-jamendo;
+    in property <bool> catalog-error;
     callback open-catalog(int);
     callback search-catalog(string);
     callback connect-catalog(bool, string);
@@ -613,6 +621,7 @@ export component AppWindow inherits Window {
         if (root.page == 10 && root.podcast-view == 1) { root.podcast-back(); return true; }
         if (root.page == 0 && root.albums-filtered) { root.artist-back(); return true; }
         if (!root.phone) {
+            if (root.page == 6 && root.before-player != 6) { root.page = root.before-player; return true; }
             if (root.page == 0) { return false; }
             root.page = 0;
             return true;
@@ -907,6 +916,7 @@ export component AppWindow inherits Window {
                         }
                         for server[i] in root.servers: NavItem {
                             icon: @image-url("icons/server.svg");
+                            badge: server.kind;
                             label: server.name;
                             selected: (root.page == 9 || (root.page == 5 && root.album-from-server-page)) && root.current-server == i;
                             clicked => {
@@ -925,6 +935,7 @@ export component AppWindow inherits Window {
                         }
                         for catalog[i] in root.catalogs: NavItem {
                             icon: @image-url("icons/globe.svg");
+                            badge: catalog.kind;
                             label: catalog.name;
                             selected: (root.page == 9 || (root.page == 5 && root.album-from-server-page)) && root.current-catalog == i;
                             clicked => {
@@ -1095,6 +1106,16 @@ export component AppWindow inherits Window {
                                 size: 34px;
                                 icon-size: 18px;
                                 clicked => { root.page = 2; }
+                            }
+                        }
+                        // Now Playing: back to the page it was opened from.
+                        if root.page == 6 && !root.phone: VerticalLayout {
+                            alignment: center;
+                            IconButton {
+                                icon: @image-url("icons/back.svg");
+                                size: 34px;
+                                icon-size: 18px;
+                                clicked => { root.page = root.before-player == 6 ? 0 : root.before-player; }
                             }
                         }
                         if root.page == 5 || (root.page == 0 && root.albums-filtered): VerticalLayout {
@@ -1548,6 +1569,7 @@ export component AppWindow inherits Window {
                                 }
                                 for server[i] in root.servers: NavItem {
                                     icon: @image-url("icons/server.svg");
+                                    badge: server.kind;
                                     label: server.name;
                                     clicked => {
                                         root.server-from-sources = true;
@@ -1582,6 +1604,7 @@ export component AppWindow inherits Window {
                                 }
                                 for catalog[i] in root.catalogs: NavItem {
                                     icon: @image-url("icons/globe.svg");
+                                    badge: catalog.kind;
                                     label: catalog.name;
                                     clicked => {
                                         root.server-from-sources = true;
@@ -1791,6 +1814,11 @@ export component AppWindow inherits Window {
                                 backdrop: root.np-backdrop;
                                 has-backdrop: root.np-has-backdrop;
                                 is-radio: root.is-radio;
+                                is-podcast: root.is-podcast;
+                                sleep-on: root.sleep-on;
+                                sleep-end-of-song: root.sleep-end-of-song;
+                                sleep-label: root.sleep-label;
+                                sleep-timer(m) => { root.sleep-timer(m); }
                                 has-track: root.has-track;
                                 playing: root.playing;
                                 bars: root.viz-bars;
@@ -1878,6 +1906,8 @@ export component AppWindow inherits Window {
                             audius-key: root.audius-key;
                             catalog-busy: root.catalog-busy;
                             catalog-status: root.catalog-status;
+                            catalog-status-jamendo: root.catalog-status-jamendo;
+                            catalog-error: root.catalog-error;
                             connect-catalog(j, key) => { root.connect-catalog(j, key); }
                             remove-catalog(j) => { root.remove-catalog(j); }
                             open-server(i) => {
@@ -2911,6 +2941,7 @@ export component AppWindow inherits Window {
                     init => { root.find-plex(); }
                     for name[i] in root.plex-found: NavItem {
                         icon: @image-url("icons/server.svg");
+                        badge: 1;
                         label: name;
                         clicked => { root.pick-plex(i); }
                     }

@@ -2,6 +2,21 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 0.9.2 — 2026-12-05
+
+- **Sleep timer**: the moon button on Now Playing (on a phone: **Sleep**) stops playback after
+  15, 30 or 45 minutes, 1 hour, 1½ hours or 2 hours, or **at the end of this song**. The music
+  fades out over the last seconds; Now Playing shows how long is left, and **Off** cancels it.
+- **Radio station logos**: stations show their logo (where they have one) in the station list,
+  on Now Playing and on the player bar.
+- **Service badges**: Jellyfin, Plex, Navidrome / Subsonic, Jamendo and Audius each have their
+  own coloured badge in the sidebar, under Sources and in Settings.
+- **Now Playing** has a back button that returns to the page you came from,
+  and says **Podcast** when an episode is playing.
+- **Equalizer**: four more presets: Acoustic, Dance, Hip-Hop and Techno.
+- **Online music**: whether a key works (or why not) now shows right under the service, in red
+  when something went wrong, for example when Jamendo's **Turn on** is clicked without a client ID.
+
 ## 0.9.1 — 2026-12-05
 
 - Settings has its own sidebar: the main menu makes way for the settings categories (Appearance, Playback, General, Music folders, Music servers, Online music, Podcasts, Duplicate songs, Keyboard shortcuts, About), and the chosen one is shown. Back returns to where you were. Phones keep the single scrolling list.

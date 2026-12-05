@@ -110,6 +110,8 @@ enum Bg {
     /// A server album cover was downloaded.
     /// A server album cover was downloaded (server key, album id).
     ServerCover { key: String, id: String, path: PathBuf },
+    /// A radio station's logo was downloaded (`url`: the station's favicon).
+    StationLogo { url: String },
     /// The album list of a server was fetched for the library.
     ServerSynced { key: String, result: Result<Vec<ServerAlbum>, String> },
     /// All songs of a server for the library, with their stream refs.
@@ -161,6 +163,22 @@ struct CoverJobs {
     queue: Vec<(String, String, String)>,
     /// Download threads at work (at most `COVER_WORKERS`).
     running: usize,
+}
+
+/// Radio station logos waiting to be downloaded (favicon address, file),
+/// newest wish first, and the download threads at work.
+#[derive(Default)]
+struct LogoJobs {
+    queue: Vec<(String, PathBuf)>,
+    running: usize,
+}
+
+/// The sleep timer: pause at a time, or when the song ends.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Sleep {
+    Off,
+    At(std::time::Instant),
+    EndOfSong,
 }
 
 /// Covers downloaded at the same time: one slow server (or an Audius node
@@ -356,6 +374,39 @@ fn initial(name: &str) -> SharedString {
         .into()
 }
 
+/// Downloads a station's logo and stores it as a PNG of at most 128 pixels.
+/// Tiny icons (favicons of 16 pixels) aren't worth showing.
+fn save_station_logo(url: &str, file: &Path) -> anyhow::Result<()> {
+    let data = servers::fetch_image(url)?;
+    let img = image::load_from_memory(&data)?;
+    if img.width() < 32 || img.height() < 32 {
+        anyhow::bail!("too small ({}×{})", img.width(), img.height());
+    }
+    let img = if img.width() > 128 || img.height() > 128 {
+        img.resize(128, 128, image::imageops::FilterType::Triangle)
+    } else {
+        img
+    };
+    if let Some(dir) = file.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    img.to_rgba8().save_with_format(file, image::ImageFormat::Png)?;
+    Ok(())
+}
+
+/// Which badge a server or catalog gets (see `Brand` in widgets.slint):
+/// 0 Jellyfin, 1 Plex, 2 Subsonic, 3 Navidrome, 4 Jamendo, 5 Audius.
+fn badge_kind(cfg: &ServerConfig) -> i32 {
+    match cfg.kind {
+        ServerKind::Jellyfin => 0,
+        ServerKind::Plex => 1,
+        ServerKind::Subsonic if cfg.name.to_lowercase().contains("navidrome") => 3,
+        ServerKind::Subsonic => 2,
+        ServerKind::Jamendo => 4,
+        ServerKind::Audius => 5,
+    }
+}
+
 /// A file size for people: "840 KB", "12.3 MB", "1.4 GB".
 fn format_bytes(bytes: u64) -> String {
     let mb = bytes as f64 / 1_048_576.0;
@@ -428,7 +479,7 @@ fn radial_path(bars: &[f32]) -> String {
 }
 
 /// Equalizer presets, in the order shown in Settings.
-const EQ_PRESETS: [[f32; 10]; 10] = [
+const EQ_PRESETS: [[f32; 10]; 14] = [
     [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],       // Flat
     [6.0, 5.0, 4.0, 2.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0],       // Bass boost
     [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.5, 4.0, 5.0, 6.0],       // Treble boost
@@ -439,6 +490,10 @@ const EQ_PRESETS: [[f32; 10]; 10] = [
     [4.0, 3.0, 2.0, 1.0, -1.0, -1.0, 0.0, 2.0, 3.0, 4.0],     // Classical
     [5.0, 4.0, 1.0, 0.0, -2.0, 1.0, 0.0, 1.0, 4.0, 5.0],      // Electronic
     [6.0, 4.0, 1.0, 0.0, -1.0, 0.0, -1.0, 0.0, 3.0, 4.0],     // Loudness
+    [4.5, 4.5, 3.5, 1.0, 1.5, 1.5, 3.0, 3.5, 3.0, 2.0],       // Acoustic
+    [3.5, 6.5, 5.0, 0.0, 2.0, 3.5, 5.0, 4.5, 3.5, 0.0],       // Dance
+    [5.0, 4.0, 1.5, 3.0, -1.0, -1.0, 1.5, -0.5, 2.0, 3.0],    // Hip-Hop
+    [5.0, 3.5, 0.0, -3.5, -3.0, 0.0, 5.0, 5.5, 5.5, 5.0],     // Techno
 ];
 
 /// Smooth SVG path through the band gains, for a viewbox of
@@ -529,6 +584,12 @@ pub struct App {
     cover_jobs: Arc<std::sync::Mutex<CoverJobs>>,
     /// Server album covers already asked for (server cover keys).
     covers_requested: HashSet<String>,
+    /// Station logos asked for (downloaded, failed or on their way).
+    logos_requested: HashSet<String>,
+    logo_jobs: Arc<std::sync::Mutex<LogoJobs>>,
+    /// The sleep timer, and what it last showed.
+    sleep: Sleep,
+    sleep_label: String,
     server: ServerView,
     server_request: Arc<AtomicU64>,
     /// Current "Sign in with Plex" attempt; bumping it cancels the old one.
@@ -708,6 +769,10 @@ impl App {
             server_syncing: HashSet::new(),
             cover_jobs: Arc::new(std::sync::Mutex::new(CoverJobs::default())),
             covers_requested: HashSet::new(),
+            logos_requested: HashSet::new(),
+            logo_jobs: Arc::new(std::sync::Mutex::new(LogoJobs::default())),
+            sleep: Sleep::Off,
+            sleep_label: String::new(),
             server: ServerView::default(),
             server_request: Arc::new(AtomicU64::new(0)),
             plex_login: Arc::new(AtomicU64::new(0)),
@@ -1026,6 +1091,7 @@ impl App {
 
     pub fn poll(&mut self) {
         self.tick_glass_trial();
+        self.tick_sleep_timer();
         // Android may end the app without warning (low memory, swiped away):
         // keep "Continue where I left off" and the play counts up to date.
         #[cfg(target_os = "android")]
@@ -1262,7 +1328,14 @@ impl App {
                 }
             }
             PlayerEvent::Ended => {
-                if matches!(self.current_item(), Some(Item::Station(_))) {
+                if self.sleep == Sleep::EndOfSong {
+                    log("sleep timer: the song ended, stopping");
+                    self.set_sleep(Sleep::Off);
+                    self.player.stop();
+                    self.state = PlayState::Stopped;
+                    self.refresh_play_state();
+                    self.show_toast("Sleep timer: stopped after the song");
+                } else if matches!(self.current_item(), Some(Item::Station(_))) {
                     self.state = PlayState::Stopped;
                     self.refresh_play_state();
                 } else {
@@ -1410,6 +1483,7 @@ impl App {
                 }
             }
             Bg::ServerCover { key, id, path } => self.on_server_cover(key, id, path),
+            Bg::StationLogo { url } => self.on_station_logo(url),
             Bg::ServerSynced { key, result } => self.on_server_synced(key, result),
             Bg::ServerSongs { key, tracks } => self.on_server_songs(key, tracks),
             Bg::CatalogSearch { request, result } => {
@@ -3196,6 +3270,7 @@ impl App {
             .map(|s| ServerItem {
                 name: s.name.as_str().into(),
                 info: format!("{} • {}{}", s.kind.label(), s.url, if s.user.is_empty() { String::new() } else { format!(" • {}", s.user) }).into(),
+                kind: badge_kind(s),
             })
             .collect();
         let catalogs: Vec<ServerItem> = self
@@ -3208,6 +3283,7 @@ impl App {
                     ServerKind::Jamendo => "Creative Commons music".into(),
                     _ => "Open music platform".into(),
                 },
+                kind: badge_kind(c),
             })
             .collect();
         let jamendo = self.settings.catalogs.iter().find(|c| c.kind == ServerKind::Jamendo).map(|c| c.token.clone());
@@ -3246,6 +3322,8 @@ impl App {
         let kind = if jamendo { ServerKind::Jamendo } else { ServerKind::Audius };
         if let Some(ui) = self.ui() {
             ui.set_catalog_busy(true);
+            ui.set_catalog_status_jamendo(jamendo);
+            ui.set_catalog_error(false);
             ui.set_catalog_status(format!("Checking {}…", kind.label()).into());
         }
         let tx = self.bg_tx.clone();
@@ -3280,6 +3358,7 @@ impl App {
             }
             Err(e) => {
                 if let Some(ui) = self.ui() {
+                    ui.set_catalog_error(true);
                     ui.set_catalog_status(e.into());
                 }
             }
@@ -4495,17 +4574,100 @@ impl App {
     // Radio
     // ------------------------------------------------------------------
 
-    fn station_items(&self) -> Vec<StationItem> {
-        self.stations
-            .iter()
-            .map(|s| StationItem {
-                key: station_key(s).into(),
-                name: s.name.as_str().into(),
-                info: s.info().into(),
-                initial: initial(&s.name),
-                favorite: self.favorites.contains(&s.uuid),
-            })
-            .collect()
+    fn station_items(&mut self) -> Vec<StationItem> {
+        let stations = self.stations.clone();
+        stations.iter().map(|s| self.station_item(s)).collect()
+    }
+
+    fn station_item(&mut self, s: &Station) -> StationItem {
+        let logo = self.station_logo(s);
+        let (logo, has_logo) = self.cover(&logo);
+        StationItem {
+            key: station_key(s).into(),
+            name: s.name.as_str().into(),
+            info: s.info().into(),
+            initial: initial(&s.name),
+            favorite: self.favorites.contains(&s.uuid),
+            logo,
+            has_logo,
+        }
+    }
+
+    /// Where a station's logo is kept once downloaded.
+    fn station_logo_file(&self, favicon: &str) -> PathBuf {
+        let hash = unitn_core::util::md5_hex(favicon.trim().as_bytes());
+        self.paths.covers.join("stations").join(format!("{hash}.png"))
+    }
+
+    /// The station's logo, if it has one and it's downloaded; otherwise
+    /// asks for it (it shows up when ready, see `on_station_logo`).
+    fn station_logo(&mut self, s: &Station) -> Option<PathBuf> {
+        let url = s.favicon.trim();
+        if !(url.starts_with("http://") || url.starts_with("https://")) {
+            return None;
+        }
+        let file = self.station_logo_file(url);
+        if file.exists() {
+            return Some(file);
+        }
+        if self.logos_requested.insert(url.to_string()) {
+            let start = {
+                let mut jobs = self.logo_jobs.lock().unwrap();
+                jobs.queue.push((url.to_string(), file));
+                let start = jobs.running < COVER_WORKERS && jobs.running < jobs.queue.len();
+                if start {
+                    jobs.running += 1;
+                }
+                start
+            };
+            if start {
+                self.start_logo_worker();
+            }
+        }
+        None
+    }
+
+    /// One of the logo download threads: logos come in all formats and
+    /// sizes, so each is stored as a PNG of at most 128 pixels.
+    fn start_logo_worker(&self) {
+        let (jobs, tx) = (self.logo_jobs.clone(), self.bg_tx.clone());
+        thread::spawn(move || loop {
+            let next = {
+                let mut j = jobs.lock().unwrap();
+                match j.queue.pop() {
+                    Some(job) => job,
+                    None => {
+                        j.running -= 1;
+                        return;
+                    }
+                }
+            };
+            let (url, file) = next;
+            match save_station_logo(&url, &file) {
+                Ok(()) => {
+                    let _ = tx.send(Bg::StationLogo { url });
+                }
+                Err(e) => log(format!("radio: logo {url}: {e:#}")),
+            }
+        });
+    }
+
+    fn on_station_logo(&mut self, url: String) {
+        let rows: Vec<usize> =
+            self.stations.iter().enumerate().filter(|(_, s)| s.favicon.trim() == url).map(|(i, _)| i).collect();
+        for i in rows {
+            let Some(s) = self.stations.get(i).cloned() else { continue };
+            let item = self.station_item(&s);
+            if let Some(ui) = self.ui() {
+                let model = ui.get_stations();
+                if i < model.row_count() {
+                    model.set_row_data(i, item);
+                }
+            }
+        }
+        if matches!(self.current_item(), Some(Item::Station(s)) if s.favicon.trim() == url) {
+            self.refresh_now_playing();
+        }
     }
 
     fn set_stations(&mut self, list: Vec<Station>, status: String) {
@@ -5008,6 +5170,8 @@ impl App {
     /// prepare it, so the switch happens without a gap.
     fn update_next(&mut self) {
         let next = match self.current {
+            // The sleep timer stops after this song: nothing to prepare.
+            _ if self.sleep == Sleep::EndOfSong => None,
             Some(cur) if matches!(self.queue.get(cur), Some(Item::Track(_))) => {
                 let n = self.queue.len();
                 if self.settings.repeat == 2 {
@@ -5285,6 +5449,7 @@ impl App {
                 ui.set_np_cover(cover);
                 ui.set_np_has_cover(has_cover);
                 ui.set_is_radio(false);
+                ui.set_is_podcast(is_episode(&t));
                 ui.set_has_track(true);
                 ui.set_current_key(track_key(&t).into());
                 // Podcast episodes aren't albums.
@@ -5305,15 +5470,19 @@ impl App {
                 } else {
                     (self.stream_title.clone(), s.name.clone())
                 };
+                let logo = self.station_logo(&s);
+                let (cover, has_cover) = self.cover(&logo);
+                let Some(ui) = self.ui() else { return };
                 ui.set_np_title(title.as_str().into());
                 ui.set_np_subtitle(subtitle.into());
-                ui.set_np_cover(Image::default());
-                ui.set_np_has_cover(false);
+                ui.set_np_cover(cover);
+                ui.set_np_has_cover(has_cover);
                 ui.set_is_radio(true);
+                ui.set_is_podcast(false);
                 ui.set_has_track(true);
                 ui.set_current_key(station_key(&s).into());
                 ui.set_playing_album(SharedString::new());
-                self.media.set_metadata(&title, &s.name, "", None, None);
+                self.media.set_metadata(&title, &s.name, "", logo.as_deref(), None);
                 self.show_backdrop(None);
             }
             None => {
@@ -5322,6 +5491,7 @@ impl App {
                 ui.set_np_cover(Image::default());
                 ui.set_np_has_cover(false);
                 ui.set_is_radio(false);
+                ui.set_is_podcast(false);
                 ui.set_has_track(false);
                 ui.set_current_key(SharedString::new());
                 ui.set_playing_album(SharedString::new());
@@ -5329,6 +5499,79 @@ impl App {
         }
         self.update_liked();
         self.load_lyrics();
+    }
+
+    // ------------------------------------------------------------------
+    // Sleep timer
+    // ------------------------------------------------------------------
+
+    /// The sleep timer menu: 0 off, -1 at the end of this song, else minutes.
+    pub fn sleep_timer(&mut self, choice: i32) {
+        let sleep = match choice {
+            0 => Sleep::Off,
+            -1 => Sleep::EndOfSong,
+            m => Sleep::At(std::time::Instant::now() + Duration::from_secs(m.max(1) as u64 * 60)),
+        };
+        log(format!("sleep timer: {sleep:?}"));
+        self.set_sleep(sleep);
+        self.show_toast(&match sleep {
+            Sleep::Off => "Sleep timer off".to_string(),
+            Sleep::EndOfSong => "Playback stops at the end of this song".to_string(),
+            Sleep::At(_) => format!("Playback stops in {}", plural(choice as usize, "minute", "minutes")),
+        });
+    }
+
+    fn set_sleep(&mut self, sleep: Sleep) {
+        let was_fading = matches!(self.sleep, Sleep::At(_));
+        self.sleep = sleep;
+        if was_fading {
+            self.player.set_volume(self.settings.volume);
+        }
+        // "End of this song": don't run into the next one (gapless, crossfade).
+        self.update_next();
+        self.sleep_label.clear();
+        self.tick_sleep_timer();
+        if let Some(ui) = self.ui() {
+            ui.set_sleep_on(sleep != Sleep::Off);
+            ui.set_sleep_end_of_song(sleep == Sleep::EndOfSong);
+        }
+    }
+
+    /// Fades out over the last seconds, pauses when the time is up, and keeps
+    /// the "stops in …" text current.
+    fn tick_sleep_timer(&mut self) {
+        let label = match self.sleep {
+            Sleep::Off => String::new(),
+            Sleep::EndOfSong => "Stops after this song".to_string(),
+            Sleep::At(at) => {
+                let left = at.saturating_duration_since(std::time::Instant::now()).as_secs_f32();
+                if left <= 0.0 {
+                    log("sleep timer: time is up, pausing");
+                    self.set_sleep(Sleep::Off);
+                    if matches!(self.state, PlayState::Playing | PlayState::Buffering) {
+                        self.toggle_play();
+                    }
+                    self.show_toast("Sleep timer: paused");
+                    return;
+                }
+                const FADE: f32 = 10.0;
+                if left < FADE {
+                    self.player.set_volume(self.settings.volume * left / FADE);
+                }
+                let minutes = (left / 60.0).ceil() as usize;
+                if left < 60.0 {
+                    "Stops in less than a minute".to_string()
+                } else {
+                    format!("Stops in {}", plural(minutes, "minute", "minutes"))
+                }
+            }
+        };
+        if label != self.sleep_label {
+            self.sleep_label = label.clone();
+            if let Some(ui) = self.ui() {
+                ui.set_sleep_label(label.into());
+            }
+        }
     }
 
     // ------------------------------------------------------------------
@@ -6579,6 +6822,7 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_podcast_unsubscribe, |a| a.podcast_unsubscribe());
     on!(on_podcast_play, |a, i| a.podcast_play(i.max(0) as usize));
     on!(on_podcast_download, |a, i| a.episode_download(i.max(0) as usize));
+    on!(on_sleep_timer, |a, choice| a.sleep_timer(choice));
     on!(on_podcast_delete_played_changed, |a, on| a.set_podcast_delete_played(on));
     on!(on_delete_podcast_downloads, |a| a.delete_podcast_downloads());
     on!(on_podcast_toggle_favorite, |a, i| a.podcast_toggle_favorite(i.max(0) as usize));
