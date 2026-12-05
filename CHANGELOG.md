@@ -7,7 +7,7 @@ Older versions: see the [changelog on the website](https://unitn.bokors.net/chan
 - **Downloads for listening offline**: **Download** in a song's **…** menu, or **Download album**
   in an album's **…** menu. Songs from your Jellyfin, Plex and Navidrome / Subsonic servers
   download as their original files; Jamendo and Audius songs only when the artist allows
-  downloads. Downloaded songs show an arrow next to their length and play without the internet
+  downloads. Downloaded songs show a tick next to their length and play without the internet
   (or with the server switched off). **Delete download** and **Stop downloading** are in the same
   menu.
 - **Settings → Downloads**: how many songs are downloaded and how much space they take, and

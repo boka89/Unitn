@@ -48,7 +48,7 @@ free music from **Jamendo** and **Audius**, thousands of internet radio stations
   that play, queue and go into playlists like your own music. See [Online music](#online-music)
 - **Downloads for listening offline**: download a song or a whole album from your music servers
   (the original files), or from Jamendo and Audius when the artist allows downloads. Downloaded
-  songs are marked with an arrow and play without the internet. See [Downloads](#downloads)
+  songs are marked with a tick and play without the internet. See [Downloads](#downloads)
 - **Podcasts**: search Apple's public podcast directory or paste any RSS link, subscribe, and
   play episodes. Unitn remembers where you stopped in each episode and shows what's new.
   Download episodes to listen without the internet
@@ -172,7 +172,7 @@ Good to know:
 ## Downloads
 
 Open a song's **…** menu and choose **Download**, or an album's **…** menu and choose
-**Download album**. Downloaded songs show an arrow next to their length and play from your
+**Download album**. Downloaded songs show a tick next to their length and play from your
 computer or phone, also without the internet or with the server switched off. The same menu
 offers **Delete download** (or **Stop downloading** while it runs).
 
