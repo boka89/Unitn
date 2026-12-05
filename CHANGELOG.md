@@ -2,6 +2,11 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 0.9.1 — 2026-12-05
+
+- Settings has its own sidebar: the main menu makes way for the settings categories (Appearance, Playback, General, Music folders, Music servers, Online music, Podcasts, Duplicate songs, Keyboard shortcuts, About), and the chosen one is shown. Back returns to where you were. Phones keep the single scrolling list.
+- Fixed: the "Get a free key" and "Get a key" buttons for Jamendo and Audius did nothing; they now open the services' key pages in your browser.
+
 ## 0.9.0 — 2026-12-05
 
 **Online music**: free, full-length songs from two open catalogs, **Jamendo** and **Audius**,

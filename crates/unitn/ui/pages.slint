@@ -2335,6 +2335,10 @@ export component SettingsPage inherits Rectangle {
     callback remove-server(int);
     /// Phone: a tap on a server opens its albums (the desktop has them in the sidebar).
     callback open-server(int);
+    /// Desktop: the sidebar picks one category (`section`) to show.
+    in property <bool> sectioned: false;
+    in property <int> section: 0;
+    changed section => { scroll.viewport-y = 0; }
 
     scroll := ScrollView {
         horizontal-scrollbar-policy: always-off;
@@ -2349,7 +2353,7 @@ export component SettingsPage inherits Rectangle {
             spacing: Theme.phone ? 12px : 18px;
             alignment: start;
 
-            SettingsCard {
+            if (!root.sectioned || root.section == 0): SettingsCard {
                 title: "Appearance";
                 SettingRow {
                     label: "Theme";
@@ -2409,7 +2413,7 @@ export component SettingsPage inherits Rectangle {
                 }
             }
 
-            SettingsCard {
+            if (!root.sectioned || root.section == 1): SettingsCard {
                 title: "Playback";
                 SettingRow {
                     label: "Crossfade";
@@ -2465,7 +2469,7 @@ export component SettingsPage inherits Rectangle {
                 }
             }
 
-            SettingsCard {
+            if (!root.sectioned || root.section == 2): SettingsCard {
                 title: "General";
                 if !Theme.mobile: SettingRow {
                     label: "Open Unitn when I log in";
@@ -2502,7 +2506,7 @@ export component SettingsPage inherits Rectangle {
                 }
             }
 
-            SettingsCard {
+            if (!root.sectioned || root.section == 6): SettingsCard {
                 title: "Podcast downloads";
                 Text {
                     text: root.podcast-downloads;
@@ -2531,7 +2535,7 @@ export component SettingsPage inherits Rectangle {
                 }
             }
 
-            if !Theme.mobile: SettingsCard {
+            if !Theme.mobile && (!root.sectioned || root.section == 7): SettingsCard {
                 title: "Duplicate songs";
                 SettingRow {
                     label: "Songs in your library twice or more";
@@ -2543,7 +2547,7 @@ export component SettingsPage inherits Rectangle {
                 }
             }
 
-            SettingsCard {
+            if (!root.sectioned || root.section == 3): SettingsCard {
                 title: "Music folders";
                 if root.folders.length == 0: Text {
                     text: Theme.mobile ? "Unitn looks for songs in this device's Music and Download folders." : "No folders yet. Add the folders that contain your music.";
@@ -2633,7 +2637,7 @@ export component SettingsPage inherits Rectangle {
                 }
             }
 
-            SettingsCard {
+            if (!root.sectioned || root.section == 4): SettingsCard {
                 title: "Music servers";
                 Text {
                     text: "Play the music on your own Jellyfin, Plex, Navidrome or other Subsonic server.";
@@ -2701,7 +2705,7 @@ export component SettingsPage inherits Rectangle {
                 }
             }
 
-            SettingsCard {
+            if (!root.sectioned || root.section == 5): SettingsCard {
                 title: "Online music";
                 Text {
                     text: "Free, full-length songs from two open catalogs. Each needs your own free key, so you use them under your own account: nothing is shared with other Unitn users.";
@@ -2829,7 +2833,7 @@ export component SettingsPage inherits Rectangle {
                 }
             }
 
-            if !Theme.mobile: SettingsCard {
+            if !Theme.mobile && (!root.sectioned || root.section == 8): SettingsCard {
                 title: "Keyboard shortcuts";
                 for row in [
                     { keys: "Space", action: "Play / pause" },
@@ -2858,7 +2862,7 @@ export component SettingsPage inherits Rectangle {
                 }
             }
 
-            SettingsCard {
+            if (!root.sectioned || root.section == 9): SettingsCard {
                 title: "About";
                 Text {
                     text: "Unitn player " + root.version + " • free and open source (GPL-3.0)";

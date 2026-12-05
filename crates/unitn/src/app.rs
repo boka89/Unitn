@@ -6454,8 +6454,14 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_np_compact_card_changed, |a, on| a.set_np_compact_card(on));
     on!(on_sidebar_collapsed_changed, |a, on| a.set_sidebar_collapsed(on));
     ui.on_open_link(|url| {
-        // Only the app's own pages.
-        if url.starts_with("https://github.com/boka89/") || url.starts_with("https://unitn.bokors.net") {
+        // Only the app's own pages and the online services' key pages.
+        const ALLOWED: [&str; 4] = [
+            "https://github.com/boka89/",
+            "https://unitn.bokors.net",
+            unitn_core::catalogs::JAMENDO_KEY_PAGE,
+            unitn_core::catalogs::AUDIUS_KEY_PAGE,
+        ];
+        if ALLOWED.iter().any(|p| url.starts_with(p)) {
             open_in_browser(url.as_str());
         }
     });

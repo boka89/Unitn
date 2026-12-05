@@ -122,6 +122,7 @@ export component AppWindow inherits Window {
         if (root.page != 4 && root.page != 11 && root.page != 8) { root.music-group = false; }
         if (root.page == 0 || root.page == 1 || root.page == 2 || (root.music-group && (root.page == 4 || root.page == 11))) { root.music-page = root.page; }
         if (root.page != 11 && root.page != 8) { root.np-group = false; }
+        if (root.page != 7) { root.before-settings = root.page; }
         if (root.page != 6) {
             root.before-player = root.page;
             root.before-player-music = root.music-group;
@@ -313,7 +314,12 @@ export component AppWindow inherits Window {
     /// Opens a web page (About: GitHub, website).
     callback open-link(string);
     /// Collapsed: by choice, or because the window is narrow.
-    property <bool> rail: !root.phone && (root.sidebar-collapsed || root.width < 980px);
+    /// Desktop Settings: the sidebar lists the settings categories instead.
+    property <bool> settings-nav: !root.phone && root.page == 7;
+    in-out property <int> settings-section: 0;
+    /// The page Settings' back button returns to.
+    property <int> before-settings: 0;
+    property <bool> rail: !root.phone && !root.settings-nav && (root.sidebar-collapsed || root.width < 980px);
     /// Collapsed width: on macOS it also holds the window buttons (close,
     /// minimise, zoom) at the top left.
     property <length> rail-width: root.titlebar-inset > 0 ? 88px : 76px;
@@ -708,7 +714,61 @@ export component AppWindow inherits Window {
                     clip: true;
                     background: Theme.sidebar.transparentize(Theme.see-through);
                     init => { Theme.rail = root.rail; }
+                    // Settings: back, then the categories (one shows at a time).
+                    if root.settings-nav: VerticalLayout {
+                        padding: 16px;
+                        padding-top: 20px + root.titlebar-inset;
+                        spacing: 4px;
+                        HorizontalLayout {
+                            padding-left: 6px;
+                            padding-bottom: 18px;
+                            BrandMark {}
+                        }
+                        NavItem {
+                            icon: @image-url("icons/back.svg");
+                            label: "Back";
+                            clicked => { root.page = root.before-settings == 7 ? 0 : root.before-settings; }
+                        }
+                        Rectangle { height: 10px; }
+                        Text {
+                            text: "SETTINGS";
+                            color: Theme.fg-muted;
+                            font-size: 11px;
+                            font-weight: 700;
+                            letter-spacing: 1.2px;
+                        }
+                        Rectangle { height: 2px; }
+                        settings-flick := Flickable {
+                            vertical-stretch: 1;
+                            content-height: settings-list.preferred-height;
+                            settings-list := VerticalLayout {
+                                width: settings-flick.width;
+                                alignment: start;
+                                spacing: 4px;
+                                for c[i] in [
+                                    { icon: @image-url("icons/monitor.svg"), label: "Appearance", shown: true },
+                                    { icon: @image-url("icons/play.svg"), label: "Playback", shown: true },
+                                    { icon: @image-url("icons/settings.svg"), label: "General", shown: true },
+                                    { icon: @image-url("icons/folder.svg"), label: "Music folders", shown: true },
+                                    { icon: @image-url("icons/server.svg"), label: "Music servers", shown: true },
+                                    { icon: @image-url("icons/globe.svg"), label: "Online music", shown: true },
+                                    { icon: @image-url("icons/podcast.svg"), label: "Podcasts", shown: true },
+                                    { icon: @image-url("icons/duplicates.svg"), label: "Duplicate songs", shown: !Theme.mobile },
+                                    { icon: @image-url("icons/more.svg"), label: "Keyboard shortcuts", shown: !Theme.mobile },
+                                    { icon: @image-url("icons/brand.svg"), label: "About", shown: true },
+                                ]: NavItem {
+                                    visible: c.shown;
+                                    height: c.shown ? 38px : 0px;
+                                    icon: c.icon;
+                                    label: c.label;
+                                    selected: root.settings-section == i;
+                                    clicked => { root.settings-section = i; }
+                                }
+                            }
+                        }
+                    }
                     VerticalLayout {
+                        visible: !root.settings-nav;
                         padding: root.rail ? 10px : 16px;
                         padding-top: 20px + root.titlebar-inset;
                         spacing: root.phone ? 2px : 4px;
@@ -1800,6 +1860,8 @@ export component AppWindow inherits Window {
                     if root.page == 7: SettingsPage {
                             width: parent.width;
                             height: parent.height;
+                            sectioned: root.settings-nav;
+                            section: root.settings-section;
                             folders: root.folders;
                             version: root.app-version;
                             log-path: root.log-path;

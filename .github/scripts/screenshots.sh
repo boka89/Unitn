@@ -256,12 +256,10 @@ run_theme() { # theme-number name
     click 600 296 8          # play it: from the downloaded file
     shot "$2-podcast-offline"
     grep -i "podcasts: download" "$HOME/.local/share/unitn/unitn.log" || true
-    click 198 697 2          # Settings: the Podcast downloads card
-    xdotool mousemove 700 400
-    for n in 1 2 3 4; do
-      for _ in $(seq 8); do xdotool click 5; done; sleep 1
-      shot "$2-settings-downloads-$n"
-    done
+    click 198 697 2          # Settings, then its Podcasts category
+    click 120 $((171 + 42 * 6)) 2
+    shot "$2-settings-downloads"
+    click 120 95 2           # Back
   fi
   click 120 201            # Songs
   shot "$2-songs"
@@ -283,16 +281,16 @@ run_theme() { # theme-number name
   xdotool key ctrl+a BackSpace; sleep 1
   xdotool key Escape; sleep 1
   click 200 697            # Settings (gear next to the theme switch)
-  shot "$2-settings"
-  xdotool mousemove 700 400; for _ in 1 2 3 4 5 6 7; do xdotool click 5; sleep 0.1; done; sleep 1
-  shot "$2-settings-general"  # further down: the General card
-  if [ "$2" = dark ]; then
-    # Further down, a few steps at a time: the Online music card is among them.
-    for n in 1 2 3 4 5 6; do
-      for _ in 1 2 3 4 5; do xdotool click 5; sleep 0.1; done; sleep 1
-      shot "$2-settings-more-$n"
-    done
-  fi
+  shot "$2-settings"       # Appearance; the sidebar lists the categories
+  # Each category in the settings sidebar, one at a time.
+  i=0
+  for name in appearance playback general folders servers online podcasts duplicates shortcuts about; do
+    click 120 $((171 + 42 * i)) 2
+    shot "$2-settings-$name"
+    i=$((i + 1))
+  done
+  click 120 95 2           # Back: the normal sidebar returns
+  shot "$2-settings-back"
   click 216 37 2           # collapse the sidebar to icons
   xdotool mousemove 38 181; sleep 1   # resting on an icon: its name
   shot "$2-sidebar-collapsed"
