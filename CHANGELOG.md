@@ -2,6 +2,17 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 1.0.0 — 2026-12-05
+
+- **Downloads for listening offline**: **Download** in a song's **…** menu, or **Download album**
+  in an album's **…** menu. Songs from your Jellyfin, Plex and Navidrome / Subsonic servers
+  download as their original files; Jamendo and Audius songs only when the artist allows
+  downloads. Downloaded songs show an arrow next to their length and play without the internet
+  (or with the server switched off). **Delete download** and **Stop downloading** are in the same
+  menu.
+- **Settings → Downloads**: how many songs are downloaded and how much space they take, and
+  **Delete all downloads**.
+
 ## 0.9.2 — 2026-12-05
 
 - **Sleep timer**: the moon button on Now Playing (on a phone: **Sleep**) stops playback after

@@ -8,7 +8,7 @@ free music from **Jamendo** and **Audius**, thousands of internet radio stations
 
 **Website and downloads: [unitn.bokors.net](https://unitn.bokors.net)**
 
-> Status: v0.9.1 — young but usable. Feedback and contributions welcome.
+> Status: v1.0.0. Feedback and contributions welcome.
 
 ![Unitn playing an album, dark theme](docs/screenshots/dark-playing.png)
 
@@ -46,6 +46,9 @@ free music from **Jamendo** and **Audius**, thousands of internet radio stations
 - **Online music**: free, full-length songs from **Jamendo** (Creative Commons music) and
   **Audius**, each with your own key: popular songs and albums of the week, search, and albums
   that play, queue and go into playlists like your own music. See [Online music](#online-music)
+- **Downloads for listening offline**: download a song or a whole album from your music servers
+  (the original files), or from Jamendo and Audius when the artist allows downloads. Downloaded
+  songs are marked with an arrow and play without the internet. See [Downloads](#downloads)
 - **Podcasts**: search Apple's public podcast directory or paste any RSS link, subscribe, and
   play episodes. Unitn remembers where you stopped in each episode and shows what's new.
   Download episodes to listen without the internet
@@ -166,6 +169,21 @@ Good to know:
 - Jamendo's API is free for non-commercial use, which Unitn is. Songs on Audius that are only
   for paying fans or token holders are left out.
 
+## Downloads
+
+Open a song's **…** menu and choose **Download**, or an album's **…** menu and choose
+**Download album**. Downloaded songs show an arrow next to their length and play from your
+computer or phone, also without the internet or with the server switched off. The same menu
+offers **Delete download** (or **Stop downloading** while it runs).
+
+- **Music servers** (Jellyfin, Plex, Navidrome / Subsonic): you download the original file
+  from your own server.
+- **Jamendo and Audius**: only songs whose artist allows downloads have the option. Jamendo
+  marks each song; on Audius, songs the artist made downloadable for everyone (not only for
+  fans who follow or pay). Many Audius songs are streaming-only.
+- **Settings → Downloads** shows how many songs are downloaded and how much space they take,
+  with **Delete all downloads**. Files are kept in Unitn's own `downloads/` folder (see below).
+
 ## Lyrics and artist photos in your music folders
 
 Unitn picks up files you keep with your music; nothing has to be imported:
@@ -238,6 +256,7 @@ crates/
     src/radio.rs     Radio Browser API client
     src/servers.rs   Jellyfin, Plex and Subsonic clients
     src/catalogs.rs  online catalogs: Jamendo and Audius
+    src/downloads.rs songs downloaded for listening offline
     src/artwork.rs   album art and artist photos (MusicBrainz, Cover Art Archive, Wikimedia)
   unitn/        the desktop app (Slint UI)
     ui/              .slint files: theme, widgets, pages, main window, icons
@@ -261,7 +280,7 @@ preview, install the Slint VS Code extension or `slint-viewer` and open
 Inside the data folder: `library.sqlite3` (the library), `covers/` (album art cache),
 `artists/` (downloaded artist photos, named after the artist, e.g. `Daft Punk.jpg`),
 `thumbs/` (small copies of covers and artist photos for the grids; safe to delete) and
-`podcasts/` (downloaded podcast episodes).
+`podcasts/` (downloaded podcast episodes) and `downloads/` (downloaded songs).
 Your own `artist.jpg` files stay in your music folders and are not copied.
 
 On first start, your system Music folder is added automatically.
