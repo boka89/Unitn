@@ -390,12 +390,19 @@ pub(crate) mod audius {
         Ok(songs)
     }
 
-    fn artwork(v: &Value) -> Option<String> {
-        ["480x480", "1000x1000", "150x150"]
-            .iter()
-            .find_map(|size| v[*size].as_str())
-            .filter(|u| !u.is_empty())
-            .map(str::to_string)
+    /// The artwork address, followed by the same picture on the mirror
+    /// nodes, one per line (see `servers::fetch_image`): Audius content
+    /// nodes are run by many operators, and some are slow or down.
+    pub(crate) fn artwork(v: &Value) -> Option<String> {
+        let url = ["480x480", "1000x1000", "150x150"].iter().find_map(|size| v[*size].as_str()).filter(|u| !u.is_empty())?;
+        let mut out = vec![url.to_string()];
+        // https://host/content/… → the same path on each mirror.
+        if let Some(path) = url.split("://").nth(1).and_then(|rest| rest.find('/').map(|i| &rest[i..])) {
+            for mirror in v["mirrors"].as_array().into_iter().flatten().filter_map(|m| m.as_str()).take(3) {
+                out.push(format!("{}{path}", mirror.trim_end_matches('/')));
+            }
+        }
+        Some(out.join("\n"))
     }
 
     /// Playlists and albums (Audius albums are playlists marked `is_album`).
@@ -525,6 +532,14 @@ mod tests {
         assert_eq!(a.len(), 1);
         assert_eq!((a[0].id.as_str(), a[0].artist.as_str(), a[0].year), ("BRAO1Zp", "Someone", 2026));
         assert_eq!(a[0].image_url.as_deref(), Some("https://n/480x480.jpg"));
+        let art: Value = serde_json::from_str(
+            r#"{"480x480":"https://node1.example/content/abc/480x480.jpg","mirrors":["https://m1.example","https://m2.example/"]}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            audius::artwork(&art).as_deref(),
+            Some("https://node1.example/content/abc/480x480.jpg\nhttps://m1.example/content/abc/480x480.jpg\nhttps://m2.example/content/abc/480x480.jpg")
+        );
 
         let data: Value = serde_json::from_str(
             r#"{"data":[{"track_id":1282750420,"genre":"Electronic - Techno","id":"mRqz49r","title":"Drunken Banana",

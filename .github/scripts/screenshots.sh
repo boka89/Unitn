@@ -310,14 +310,14 @@ run_theme() { # theme-number name
     shot "$2-sidebar-online"
     # The last ONLINE entry in the sidebar (Audius); the first is at y=564.
     n=$(jq length /tmp/catalogs.json)
-    click 120 $((522 + 42 * n)) 8
+    click 120 $((522 + 42 * n)) 25   # Audius: the week's songs and albums, then their covers
     shot "$2-catalog"
-    click 341 252 6        # the first card: popular songs this week
+    click 341 252 10       # the first card: popular songs this week
     shot "$2-catalog-songs"
     click 524 257 6        # play them
     click 120 $((522 + 42 * n)) 4
     click 600 83 1         # the search field
-    xdotool type --delay 40 "ambient"; xdotool key Return; sleep 8
+    xdotool type --delay 40 "ambient"; xdotool key Return; sleep 20
     shot "$2-catalog-search"
   fi
   if [ "$2" = dark ]; then

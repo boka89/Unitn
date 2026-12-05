@@ -424,18 +424,35 @@ pub fn album_tracks(cfg: &ServerConfig, album: &ServerAlbum) -> Result<Vec<Track
     Ok(tracks)
 }
 
-/// Downloads a cover image (at most 12 MB).
+/// Downloads a cover image (at most 12 MB). `url` may hold several
+/// addresses of the same picture, one per line (mirrors): they are tried in
+/// turn, each with a short timeout, until one answers.
 pub fn fetch_image(url: &str) -> Result<Vec<u8>> {
     use std::io::Read;
-    let mut data = Vec::new();
-    agent()
-        .get(url)
-        .call()
-        .map_err(|e| explain(e, "cover"))?
-        .into_reader()
-        .take(12 * 1024 * 1024)
-        .read_to_end(&mut data)?;
-    Ok(data)
+    let addresses: Vec<&str> = url.lines().map(str::trim).filter(|u| !u.is_empty()).collect();
+    let quick = addresses.len() > 1;
+    let mut last = anyhow!("no address");
+    for address in addresses {
+        let agent = if quick {
+            ureq::AgentBuilder::new()
+                .resolver(resolve)
+                .user_agent(crate::USER_AGENT)
+                .timeout_connect(Duration::from_secs(4))
+                .timeout(Duration::from_secs(15))
+                .build()
+        } else {
+            agent()
+        };
+        let mut data = Vec::new();
+        match agent.get(address).call() {
+            Ok(resp) => {
+                resp.into_reader().take(12 * 1024 * 1024).read_to_end(&mut data)?;
+                return Ok(data);
+            }
+            Err(e) => last = explain(e, "cover"),
+        }
+    }
+    Err(last)
 }
 
 fn host_of(url: &str) -> &str {
