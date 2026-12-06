@@ -303,6 +303,21 @@ run_theme() { # theme-number name
     shot "$2-settings-$name"
     i=$((i + 1))
   done
+  # Accent colours: Teal and Pink in Settings, Teal on the page before it,
+  # then back to Indigo (the default) for the rest.
+  click 120 171 1          # Appearance
+  click 583 187 1          # Teal
+  shot "$2-accent-teal-settings"
+  click 787 187 1          # Pink
+  shot "$2-accent-pink-settings"
+  click 583 187 1          # Teal again
+  click 120 95 2           # Back, in Teal
+  shot "$2-accent-teal"
+  click 200 697 2          # Settings again: Indigo
+  click 120 171 1
+  click 481 187 1
+    i=$((i + 1))
+  done
   click 120 95 2           # Back: the normal sidebar returns
   shot "$2-settings-back"
   click 216 37 2           # collapse the sidebar to icons
