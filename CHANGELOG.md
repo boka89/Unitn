@@ -2,8 +2,18 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
-## 1.0.3 — 2026-12-06
+## 1.1.0 — 2026-12-06
 
+- **Accent colours**: Settings → Appearance → **Accent colour** offers 13 colours (Indigo, the
+  default, Blue, Sky, Teal, Green, Lime, Amber, Orange, Red, Pink, Magenta, Purple, Graphite), each
+  tuned for the light and the dark theme. Buttons, highlights, the visualizer and the equalizer
+  all follow it.
+- **Four new visualizer effects**: **Blocks** (LED-style segments), **Rings** (circles around the
+  cover that swell with the bass, mids and highs), **Mountains** (a mirrored landscape) and
+  **Bloom** (a flower around the cover). Nine in all; ← → or the ‹ › buttons switch.
+- **The equalizer matches**: its sliders, curve, display and On light use the accent colour
+  instead of their own green-to-red, and its close button shows a proper ✕ on every system
+  (it was an empty square on some).
 - **Downloads** has three views: **Albums** (the default), **Artists** and **Songs**. An album or
   artist opens with its downloaded songs; Back returns to Downloads.
 

@@ -186,6 +186,11 @@ run_theme() { # theme-number name
   xdotool windowfocus "$WID" 2>/dev/null || true
   xdotool key Right; sleep 2  # arrow key: next style
   shot "$2-viz-4"
+  for i in 5 6 7 8; do       # Blocks, Rings, Mountains, Bloom
+    xdotool key Right; sleep 2
+    shot "$2-viz-$i"
+  done
+  xdotool key Right; sleep 1  # round to Spectrum again
   xdotool key Escape; sleep 1
   click 1240 40 1          # close button, in case Escape did not arrive
   click 1141 92 2          # Equalizer button on Now Playing

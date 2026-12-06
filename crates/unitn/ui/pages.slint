@@ -237,7 +237,7 @@ export component AlbumsPage inherits Rectangle {
                     height: root.art-size;
                     border-radius: Math.max(6px, root.art-size / 16);
                     clip: true;
-                    background: root.artist-has-image ? Theme.surface : @linear-gradient(135deg, Theme.accent 0%, #d061ff 100%);
+                    background: root.artist-has-image ? Theme.surface : @linear-gradient(135deg, Theme.accent 0%, Theme.accent-deep 100%);
                     if !root.artist-has-image: Image {
                         width: root.art-size * 0.4;
                         height: self.width;
@@ -1015,7 +1015,7 @@ component ArtistCard inherits Rectangle {
             // Plain while the picture loads, so it doesn't flash purple first.
             background: root.item.pending || root.item.has-image
                 ? Theme.surface
-                : @linear-gradient(135deg, Theme.accent 0%, #d061ff 100%);
+                : @linear-gradient(135deg, Theme.accent 0%, Theme.accent-deep 100%);
             if !root.item.has-image && !root.item.pending: Text {
                 width: parent.width;
                 height: parent.height;
@@ -2402,6 +2402,59 @@ component SettingRow inherits Rectangle {
     }
 }
 
+/// Settings → Appearance: the 13 accent colours as round swatches.
+component AccentPicker inherits Rectangle {
+    callback picked(int);
+    property <int> cols: Theme.phone ? 7 : 13;
+    property <length> step: 34px;
+    property <int> rows: Math.ceil(Theme.accent-names.length / root.cols);
+    height: (Theme.phone ? 26px : 0px) + root.rows * root.step + 22px;
+    Text {
+        x: 0px;
+        y: 0px;
+        width: Theme.phone ? parent.width : 180px;
+        height: Theme.phone ? 20px : 32px;
+        text: "Accent colour";
+        color: Theme.fg-muted;
+        font-size: 13px;
+        vertical-alignment: center;
+    }
+    for name[i] in Theme.accent-names: Rectangle {
+        x: (Theme.phone ? 0px : 188px) + Math.mod(i, root.cols) * root.step;
+        y: (Theme.phone ? 26px : 0px) + Math.floor(i / root.cols) * root.step;
+        width: 32px;
+        height: 32px;
+        border-radius: 16px;
+        border-width: i == Theme.accent-index ? 2px : 0px;
+        border-color: Theme.fg;
+        Rectangle {
+            width: 24px;
+            height: 24px;
+            border-radius: 12px;
+            background: Theme.dark ? Theme.accents-dark[i] : Theme.accents-light[i];
+            drop-shadow-blur: swatch.has-hover ? 6px : 0px;
+            drop-shadow-color: self.background;
+        }
+        if i == Theme.accent-index: Image {
+            width: 12px;
+            height: 12px;
+            source: @image-url("icons/check.svg");
+            colorize: Theme.dark && Theme.accents-bright[i] ? #111116 : #ffffff;
+        }
+        swatch := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.picked(i); }
+        }
+    }
+    Text {
+        x: Theme.phone ? 0px : 188px;
+        y: parent.height - 20px;
+        text: Theme.accent-names[Theme.accent-index] + (Theme.accent-index == 0 ? " (default)" : "");
+        color: Theme.fg;
+        font-size: 12px;
+    }
+}
+
 component SettingsCard inherits Rectangle {
     in property <string> title;
     border-radius: 14px;
@@ -2460,6 +2513,8 @@ export component SettingsPage inherits Rectangle {
     callback double-click-play-changed(bool);
     in property <bool> scroll-titles;
     callback scroll-titles-changed(bool);
+    /// Settings → Appearance: an accent colour was picked.
+    callback accent-changed(int);
     in property <bool> artist-info-online;
     callback artist-info-online-changed(bool);
     callback theme-selected(int);
@@ -2516,6 +2571,9 @@ export component SettingsPage inherits Rectangle {
                     Chip { text: "System"; selected: Theme.mode == 0; clicked => { root.theme-selected(0); } }
                     Chip { text: "Light"; selected: Theme.mode == 1; clicked => { root.theme-selected(1); } }
                     Chip { text: "Dark"; selected: Theme.mode == 2; clicked => { root.theme-selected(2); } }
+                }
+                AccentPicker {
+                    picked(i) => { root.accent-changed(i); }
                 }
                 if !Theme.phone: SettingRow {
                     label: "Song lists";
@@ -3116,7 +3174,7 @@ export component PlaylistPage inherits Rectangle {
                 width: Theme.phone ? 96px : 200px;
                 height: self.width;
                 border-radius: 12px;
-                background: @linear-gradient(135deg, Theme.accent 0%, #d061ff 100%);
+                background: @linear-gradient(135deg, Theme.accent 0%, Theme.accent-deep 100%);
                 Image {
                     source: @image-url("icons/playlist.svg");
                     width: parent.width * 0.36;
@@ -3317,7 +3375,7 @@ export component DownloadsPage inherits Rectangle {
                 width: Theme.phone ? 72px : 140px;
                 height: self.width;
                 border-radius: 12px;
-                background: @linear-gradient(135deg, #2bb673 0%, #1e8bc3 100%);
+                background: @linear-gradient(135deg, Theme.accent 0%, Theme.accent-deep 100%);
                 Image {
                     source: @image-url("icons/downloaded.svg");
                     width: parent.width * 0.36;

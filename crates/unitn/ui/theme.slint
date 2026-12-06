@@ -40,10 +40,37 @@ export global Theme {
     out property <color> border: dark ? #2b2b36 : #dadae3;
     out property <color> fg: dark ? #f3f3f6 : #16161b;
     out property <color> fg-muted: dark ? #9a9aa9 : #686876;
-    out property <color> accent: dark ? #8f72ff : #6a46f5;
-    out property <color> accent-hover: dark ? #a48cff : #5a36e6;
-    out property <color> accent-soft: dark ? #8f72ff26 : #6a46f51c;
-    out property <color> on-accent: #ffffff;
+    /// The accent colour picked in Settings (0 = Indigo, the default).
+    in-out property <int> accent-index: 0;
+    out property <[string]> accent-names: ["Indigo", "Blue", "Sky", "Teal", "Green", "Lime", "Amber", "Orange", "Red", "Pink", "Magenta", "Purple", "Graphite"];
+    /// Each accent: for the dark theme, for the light theme, a deeper shade
+    /// and a glow (the bright end of the visualizer and equalizer gradients).
+    out property <[color]> accents-dark: [#8f72ff, #6a9bff, #38bdf8, #2dd4bf, #4ade80, #a3e635, #fbbf24, #fb923c, #f87171, #f472b6, #e879f9, #b98aff, #b4b4be];
+    out property <[color]> accents-light: [#6a46f5, #2f6bff, #0284c7, #0d9488, #16a34a, #5f9a0c, #c96a04, #ea580c, #dc2626, #db2777, #c026d3, #8b2fe0, #4b4b55];
+    out property <[color]> accents-deep: [#5b3df5, #1f4fd8, #0369a1, #0f766e, #15803d, #4d7c0f, #b45309, #c2410c, #b91c1c, #be185d, #a21caf, #7e22ce, #3f3f46];
+    out property <[color]> accents-glow: [#ff5fc8, #6fe0ff, #b5f5ff, #b8f7d4, #e3fca5, #fff59a, #fff1a8, #ffe066, #ffc08a, #ffd3ea, #ffd6fb, #ffa9dc, #f0f0f5];
+    /// Bright accents (dark theme) carry dark text.
+    out property <[bool]> accents-bright: [false, false, true, true, true, true, true, true, false, false, false, false, true];
+    property <int> ai: Math.max(0, Math.min(12, accent-index));
+    out property <color> accent: dark ? accents-dark[ai] : accents-light[ai];
+    out property <color> accent-hover: dark ? accent.brighter(0.15) : accent.darker(0.12);
+    out property <color> accent-soft: dark ? accent.transparentize(0.85) : accent.transparentize(0.89);
+    out property <color> accent-deep: accents-deep[ai];
+    /// The accent as it shows on a dark background (the equalizer's display).
+    out property <color> accent-on-dark: accents-dark[ai];
+    out property <color> accent-glow: accents-glow[ai];
+    out property <color> on-accent: dark && accents-bright[ai] ? #111116 : #ffffff;
+    /// The visualizer and equalizer: bars and fills (bottom to top), lines
+    /// (left to right), and the soft fill under a curve.
+    out property <brush> viz-bars: dark
+        ? @linear-gradient(0deg, accent-deep 0%, accent 55%, accent-glow 100%)
+        : @linear-gradient(0deg, accent-deep 0%, accent 70%, accent.darker(0.15) 100%);
+    out property <brush> viz-line: dark
+        ? @linear-gradient(90deg, accent-deep 0%, accent 50%, accent-glow 100%)
+        : @linear-gradient(90deg, accent-deep 0%, accent 60%, accent.darker(0.2) 100%);
+    out property <brush> viz-fill: dark
+        ? @linear-gradient(180deg, accent.transparentize(0.6) 0%, accent-deep.transparentize(0.94) 100%)
+        : @linear-gradient(180deg, accent.transparentize(0.75) 0%, accent-deep.transparentize(0.97) 100%);
     out property <color> danger: #e5484d;
 
     out property <length> radius: 10px;

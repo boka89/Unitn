@@ -516,6 +516,98 @@ fn radial_path(bars: &[f32]) -> String {
     path
 }
 
+/// How many visualizer styles there are (see `Visualizer` in widgets.slint).
+const VIZ_STYLES: i32 = 9;
+
+/// "Blocks": LED-style bars made of segments, `width` × 1000 viewbox.
+fn blocks_path(bars: &[f32], width: f32) -> String {
+    use std::fmt::Write;
+    const SEGMENTS: usize = 18;
+    let n = bars.len().max(1);
+    let step = width / n as f32;
+    let (w, seg) = (step * 0.78, 1000.0 / SEGMENTS as f32);
+    let mut path = String::with_capacity(n * SEGMENTS * 24);
+    for (i, v) in bars.iter().enumerate() {
+        let lit = ((v.clamp(0.0, 1.0) * SEGMENTS as f32).round() as usize).max(1);
+        let x = i as f32 * step + (step - w) / 2.0;
+        for k in 0..lit {
+            let y = 1000.0 - (k + 1) as f32 * seg + seg * 0.14;
+            let _ = write!(path, "M {x:.1} {y:.1} h {w:.1} v {:.1} h {:.1} Z ", seg * 0.72, -w);
+        }
+    }
+    path
+}
+
+/// "Rings": four circles around the cover, one per range (bass … treble),
+/// that swell with it. 1000 × 1000 viewbox.
+fn rings_path(bars: &[f32]) -> String {
+    use std::fmt::Write;
+    let n = bars.len().max(4);
+    let mut path = String::new();
+    for ring in 0..4 {
+        let part = &bars[ring * n / 4..((ring + 1) * n / 4).min(bars.len())];
+        let level = if part.is_empty() { 0.0 } else { part.iter().sum::<f32>() / part.len() as f32 };
+        let r = 235.0 + ring as f32 * 55.0 + level.clamp(0.0, 1.0) * 70.0;
+        let _ = write!(path, "M {:.1} 500 a {r:.1} {r:.1} 0 1 0 {:.1} 0 a {r:.1} {r:.1} 0 1 0 {:.1} 0 ", 500.0 - r, 2.0 * r, -2.0 * r);
+    }
+    path
+}
+
+/// "Mountains": the spectrum as a smooth landscape mirrored around the
+/// middle: (filled area, outline), `width` × 1000 viewbox.
+fn mountains_paths(bars: &[f32], width: f32) -> (String, String) {
+    use std::fmt::Write;
+    let n = bars.len().max(2);
+    let curve = |sign: f32| -> Vec<(f32, f32)> {
+        (0..n)
+            .map(|i| (i as f32 / (n - 1) as f32 * width, 500.0 + sign * (6.0 + bars.get(i).copied().unwrap_or(0.0) * 460.0)))
+            .collect()
+    };
+    let smooth = |pts: &[(f32, f32)], start: bool| -> String {
+        let mut out = if start { format!("M {:.1} {:.1}", pts[0].0, pts[0].1) } else { format!(" L {:.1} {:.1}", pts[0].0, pts[0].1) };
+        for i in 0..pts.len() - 1 {
+            let (p0, p1, p2, p3) = (pts[i.saturating_sub(1)], pts[i], pts[i + 1], pts[(i + 2).min(pts.len() - 1)]);
+            let c1 = (p1.0 + (p2.0 - p0.0) / 6.0, p1.1 + (p2.1 - p0.1) / 6.0);
+            let c2 = (p2.0 - (p3.0 - p1.0) / 6.0, p2.1 - (p3.1 - p1.1) / 6.0);
+            let _ = write!(out, " C {:.1} {:.1} {:.1} {:.1} {:.1} {:.1}", c1.0, c1.1, c2.0, c2.1, p2.0, p2.1);
+        }
+        out
+    };
+    let top = curve(-1.0);
+    let mut bottom = curve(1.0);
+    bottom.reverse();
+    let up = smooth(&top, true);
+    let down = smooth(&bottom, true);
+    let area = format!("{up}{} Z", smooth(&bottom, false));
+    (area, format!("{up} {down}"))
+}
+
+/// "Bloom": a smooth flower-like shape around the cover whose petals follow
+/// the spectrum. 1000 × 1000 viewbox, closed.
+fn bloom_path(bars: &[f32]) -> String {
+    use std::fmt::Write;
+    let n = bars.len().max(1);
+    let points = n * 2;
+    let pts: Vec<(f32, f32)> = (0..points)
+        .map(|k| {
+            let v = bars[if k < n { k } else { points - 1 - k }.min(n - 1)].clamp(0.0, 1.0);
+            let angle = -std::f32::consts::FRAC_PI_2 + k as f32 / points as f32 * std::f32::consts::TAU;
+            let r = 225.0 + v * 250.0;
+            (500.0 + angle.cos() * r, 500.0 + angle.sin() * r)
+        })
+        .collect();
+    let mut path = format!("M {:.1} {:.1}", pts[0].0, pts[0].1);
+    for i in 0..points {
+        let p = |j: usize| pts[(j + points) % points];
+        let (p0, p1, p2, p3) = (p(i + points - 1), p(i), p(i + 1), p(i + 2));
+        let c1 = (p1.0 + (p2.0 - p0.0) / 6.0, p1.1 + (p2.1 - p0.1) / 6.0);
+        let c2 = (p2.0 - (p3.0 - p1.0) / 6.0, p2.1 - (p3.1 - p1.1) / 6.0);
+        let _ = write!(path, " C {:.1} {:.1} {:.1} {:.1} {:.1} {:.1}", c1.0, c1.1, c2.0, c2.1, p2.0, p2.1);
+    }
+    path.push_str(" Z");
+    path
+}
+
 /// Equalizer presets, in the order shown in Settings.
 const EQ_PRESETS: [[f32; 10]; 14] = [
     [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],       // Flat
@@ -947,7 +1039,7 @@ impl App {
             ui.set_shuffle(self.settings.shuffle);
             ui.set_repeat_mode(self.settings.repeat);
             ui.global::<Theme>().set_opacity(self.settings.opacity.clamp(0.5, 1.0));
-            ui.set_viz_style(self.settings.viz_style.clamp(0, 4));
+            ui.set_viz_style(self.settings.viz_style.clamp(0, VIZ_STYLES - 1));
             ui.set_download_art(self.settings.download_art);
             ui.set_crossfade(self.settings.crossfade);
             ui.set_gapless_albums(self.settings.gapless_albums);
@@ -965,6 +1057,7 @@ impl App {
             ui.global::<Theme>().set_compact(self.settings.compact_lists);
             ui.global::<Theme>().set_double_click_play(self.settings.double_click_play);
             ui.global::<Theme>().set_scroll_titles(self.settings.scroll_titles);
+            ui.global::<Theme>().set_accent_index(self.settings.accent.clamp(0, 12));
             ui.set_double_click_play(self.settings.double_click_play);
             ui.set_scroll_titles(self.settings.scroll_titles);
             ui.set_keep_awake(self.settings.keep_awake);
@@ -1244,6 +1337,14 @@ impl App {
                 ui.set_viz_path_b(line.into());
             }
             3 => ui.set_viz_path_a(scope_path(&self.spectrum.waveform(600), width).into()),
+            5 => ui.set_viz_path_a(blocks_path(bars, width).into()),
+            6 => ui.set_viz_path_a(rings_path(bars).into()),
+            7 => {
+                let (area, line) = mountains_paths(bars, width);
+                ui.set_viz_path_a(area.into());
+                ui.set_viz_path_b(line.into());
+            }
+            8 => ui.set_viz_path_a(bloom_path(bars).into()),
             _ => ui.set_viz_path_a(radial_path(bars).into()),
         }
         changed
@@ -6193,6 +6294,12 @@ impl App {
         }
     }
 
+    /// Settings → Appearance: the accent colour (the UI already shows it).
+    pub fn set_accent(&mut self, index: i32) {
+        self.settings.accent = index.clamp(0, 12);
+        self.save_settings();
+    }
+
     pub fn set_scroll_titles(&mut self, on: bool) {
         self.settings.scroll_titles = on;
         self.save_settings();
@@ -7284,6 +7391,7 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_play_artist, |a, shuffled| a.play_artist(shuffled));
     on!(on_double_click_play_changed, |a, on| a.set_double_click_play(on));
     on!(on_scroll_titles_changed, |a, on| a.set_scroll_titles(on));
+    on!(on_accent_changed, |a, i| a.set_accent(i));
     on!(on_keep_awake_changed, |a, on| a.set_keep_awake(on));
     on!(on_np_compact_card_changed, |a, on| a.set_np_compact_card(on));
     on!(on_sidebar_collapsed_changed, |a, on| a.set_sidebar_collapsed(on));

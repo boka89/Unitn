@@ -559,6 +559,7 @@ export component AppWindow inherits Window {
     callback double-click-play-changed(bool);
     in property <bool> scroll-titles: true;
     callback scroll-titles-changed(bool);
+    callback accent-changed(int);
     in property <bool> artist-info-online: true;
     callback artist-info-online-changed(bool);
     callback radio-genre(int);
@@ -671,7 +672,7 @@ export component AppWindow inherits Window {
 
     /// Next/previous visualizer style.
     public function step-viz(delta: int) {
-        root.viz-style = Math.mod(root.viz-style + delta + 5, 5);
+        root.viz-style = Math.mod(root.viz-style + delta + 9, 9);
         root.viz-style-changed(root.viz-style);
     }
 
@@ -2031,6 +2032,10 @@ export component AppWindow inherits Window {
                             double-click-play-changed(on) => { root.double-click-play-changed(on); }
                             scroll-titles: root.scroll-titles;
                             scroll-titles-changed(on) => { root.scroll-titles-changed(on); }
+                            accent-changed(i) => {
+                                Theme.accent-index = i;
+                                root.accent-changed(i);
+                            }
                             artist-info-online: root.artist-info-online;
                             artist-info-online-changed(on) => { root.artist-info-online-changed(on); }
                         density-changed(c) => {

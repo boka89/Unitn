@@ -8,7 +8,7 @@ free music from **Jamendo** and **Audius**, thousands of internet radio stations
 
 **Website and downloads: [unitn.bokors.net](https://unitn.bokors.net)**
 
-> Status: v1.0.3. Feedback and contributions welcome.
+> Status: v1.1.0. Feedback and contributions welcome.
 
 ![Unitn playing an album, dark theme](docs/screenshots/dark-playing.png)
 
@@ -76,11 +76,12 @@ free music from **Jamendo** and **Audius**, thousands of internet radio stations
   once you've listened to 30 seconds of it (half of a song shorter than a minute)
 - **Gapless playback** and **crossfade** (2–12 s; optionally keep songs of the same album gapless), and
   whole-file preloading so music from network shares doesn't stutter
-- **Winamp-style 10-band equalizer** with preamp, 14 presets and a live response curve
+- **Winamp-style 10-band equalizer** with preamp, 14 presets and a live response curve, in your
+  accent colour
 - **Sleep timer**: playback stops after 15 minutes to 2 hours (fading out over the last seconds)
   or at the end of the song
-- **Visualizer** with five styles (spectrum with falling bars, mirror, wave, oscilloscope, radial),
-  tuned for both themes; the ‹ › buttons (or ← →) switch styles and a button goes full screen. The
+- **Visualizer** with nine styles (spectrum with falling bars, mirror, wave, oscilloscope, radial,
+  blocks, rings, mountains and bloom) in your accent colour, tuned for both themes; the ‹ › buttons (or ← →) switch styles and a button goes full screen. The
   buttons appear when you move the mouse and fade out when it rests
 - **Drag & drop** files, folders and M3U playlists onto the window
 - **Volume** with a mute button (click the speaker, or press M) and mouse-wheel control over the
@@ -91,7 +92,8 @@ free music from **Jamendo** and **Audius**, thousands of internet radio stations
   bar or ⌘/Ctrl+Shift+M; the expand button or a double-click on the cover brings the full window back
 - **Keyboard shortcuts** (Space, ←/→ seek, ⌘/Ctrl+←/→ track, ↑/↓ volume, M mute, ⌘/Ctrl+F search,
   ⌘/Ctrl+Shift+M mini player …)
-- **Dark and light themes**, or follow the system setting; adjustable window transparency and,
+- **Dark and light themes**, or follow the system setting, and **13 accent colours** (Indigo by
+  default) for buttons, highlights, the visualizer and the equalizer; adjustable window transparency and,
   on macOS, a frosted-glass (blurred) window background
 - **Media keys and OS integration**: macOS Now Playing, Windows media overlay, Linux MPRIS;
   optionally opens when you log in and keeps the computer awake while music plays
