@@ -156,6 +156,7 @@ run_theme() { # theme-number name
   click 790 254 1          # back to Comfy
   click 524 257 4          # Play album
   shot "$2-playing"
+  click 732 765 1          # repeat all: the music keeps going for the visualizer shots
   click 120 117 2          # Albums: the playing album is marked
   shot "$2-albums-playing"
   xdotool windowfocus "$WID" 2>/dev/null || true
@@ -316,8 +317,6 @@ run_theme() { # theme-number name
   click 200 697 2          # Settings again: Indigo
   click 120 171 1
   click 481 187 1
-    i=$((i + 1))
-  done
   click 120 95 2           # Back: the normal sidebar returns
   shot "$2-settings-back"
   click 216 37 2           # collapse the sidebar to icons
