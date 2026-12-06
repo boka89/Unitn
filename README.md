@@ -21,6 +21,10 @@ free music from **Jamendo** and **Audius**, thousands of internet radio stations
 | ![Fix album info](docs/screenshots/dark-album-fix.png) | ![Visualizer](docs/screenshots/dark-viz-4.png) |
 | **Synced lyrics** | **Podcasts** |
 | ![Lyrics](docs/screenshots/dark-lyrics.png) | ![Podcasts](docs/screenshots/dark-podcast-show.png) |
+| **13 accent colours** (here Teal) | **Pick your colour** |
+| ![Teal accent](docs/screenshots/dark-accent-teal.png) | ![Accent colours in Settings](docs/screenshots/dark-accent-pink-settings.png) |
+| **Downloads for listening offline** | **Rings visualizer** |
+| ![Downloads](docs/screenshots/dark-downloads.png) | ![Rings visualizer](docs/screenshots/dark-viz-6.png) |
 
 ## Features
 
