@@ -4590,6 +4590,23 @@ impl App {
         let mut tracks = downloads::load_index(&self.paths.songs);
         let listed: HashSet<PathBuf> = tracks.iter().map(|t| t.path.clone()).collect();
         tracks.extend(self.songs.iter().filter(|t| self.is_downloaded(t) && !listed.contains(&t.path)).cloned());
+        // Newest first, but an album's songs stay together, in album order.
+        let mut groups: Vec<((String, String), Vec<Track>)> = Vec::new();
+        for t in tracks {
+            let who = if t.album_artist.is_empty() { &t.artist } else { &t.album_artist };
+            let key = (who.clone(), t.album.clone());
+            match groups.iter_mut().find(|(k, _)| !key.1.is_empty() && *k == key) {
+                Some((_, list)) => list.push(t),
+                None => groups.push((key, vec![t])),
+            }
+        }
+        let tracks: Vec<Track> = groups
+            .into_iter()
+            .flat_map(|(_, mut list)| {
+                list.sort_by_key(|t| (t.disc_no, t.track_no));
+                list
+            })
+            .collect();
         // Songs still downloading show too, with their mark.
         self.download_tracks = tracks;
         let (count, bytes) = downloads::size(&self.paths.songs);
