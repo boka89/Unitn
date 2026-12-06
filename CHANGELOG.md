@@ -2,6 +2,11 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 1.0.3 — 2026-12-06
+
+- **Downloads** has three views: **Albums** (the default), **Artists** and **Songs**. An album or
+  artist opens with its downloaded songs; Back returns to Downloads.
+
 ## 1.0.2 — 2026-12-06
 
 - **Downloads keep their covers**: a downloaded song's cover is saved with it (one picture per

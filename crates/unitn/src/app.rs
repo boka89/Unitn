@@ -249,7 +249,7 @@ enum Item {
 #[derive(Clone)]
 enum PlayOrigin {
     /// An album page, as it was shown (also server and online albums).
-    Album { album: Album, tracks: Vec<Track>, from_server: bool, in_library: bool, server_key: Option<String> },
+    Album { album: Album, tracks: Vec<Track>, from_server: bool, in_library: bool, server_key: Option<String>, from_downloads: bool },
     Playlist(i64),
     /// Any other page (Songs, Artists, Podcasts, a search, …).
     Page(i32),
@@ -659,8 +659,13 @@ pub struct App {
     song_batch: (usize, usize, usize),
     /// Where the songs playing now were started from.
     play_origin: Option<PlayOrigin>,
-    /// The Downloads page's songs.
+    /// The Downloads page's songs, albums and artists.
     download_tracks: Vec<Track>,
+    download_albums: Vec<(Album, Vec<Track>)>,
+    download_artists: Vec<(String, Vec<Track>)>,
+    download_info: String,
+    /// The album page shows downloaded songs (from the Downloads page).
+    album_from_downloads: bool,
     /// Covers of songs downloaded before covers were kept were looked up.
     covers_backfilled: bool,
     /// Where to continue an episode once it starts playing.
@@ -845,6 +850,10 @@ impl App {
             song_batch: (0, 0, 0),
             play_origin: None,
             download_tracks: Vec::new(),
+            download_albums: Vec::new(),
+            download_artists: Vec::new(),
+            download_info: String::new(),
+            album_from_downloads: false,
             covers_backfilled: false,
             resume_at: None,
             episode_saved_at: 0.0,
@@ -1841,15 +1850,7 @@ impl App {
         }
         let Some(ui) = self.ui() else { return };
         if self.page == PAGE_DOWNLOADS {
-            let rows = ui.get_download_tracks();
-            for (i, t) in self.download_tracks.iter().enumerate() {
-                let Some(path) = t.cover.as_ref().filter(|p| ready.contains(*p)) else { continue };
-                if let (Some(mut row), Some(Some(img))) = (rows.row_data(i), self.thumbs.get(path)) {
-                    row.art = img.clone();
-                    row.has_art = true;
-                    rows.set_row_data(i, row);
-                }
-            }
+            self.render_downloads();
         }
         let model = ui.get_albums();
         for (i, a) in self.albums.iter().enumerate() {
@@ -2824,6 +2825,10 @@ impl App {
 
     fn set_album_from_server(&mut self, remote: bool) {
         self.album_from_server = remote;
+        self.album_from_downloads = false;
+        if let Some(ui) = self.ui() {
+            ui.set_album_from_downloads(false);
+        }
         if !remote {
             self.album_in_library = false;
             self.open_server_key = None;
@@ -4640,10 +4645,43 @@ impl App {
                 list
             })
             .collect();
-        // Songs still downloading show too, with their mark.
         self.download_tracks = tracks;
+        // The Albums view: one card per album, songs in album order.
+        let mut albums: Vec<(Album, Vec<Track>)> = Vec::new();
+        for t in &self.download_tracks {
+            let who = if t.album_artist.is_empty() { &t.artist } else { &t.album_artist };
+            let title = if t.album.is_empty() { "Other songs" } else { t.album.as_str() };
+            match albums.iter_mut().find(|(a, _)| a.title == title && a.artist == *who) {
+                Some((a, list)) => {
+                    list.push(t.clone());
+                    if a.cover.is_none() {
+                        a.cover = t.cover.clone();
+                    }
+                }
+                None => albums.push((
+                    Album { title: title.to_string(), artist: who.clone(), year: t.year, cover: t.cover.clone(), ..Default::default() },
+                    vec![t.clone()],
+                )),
+            }
+        }
+        for (a, list) in &mut albums {
+            a.track_count = list.len() as u32;
+            a.duration_ms = list.iter().map(|t| t.duration_ms).sum();
+        }
+        // The Artists view: by name, each with all their downloaded songs.
+        let mut artists: Vec<(String, Vec<Track>)> = Vec::new();
+        for t in &self.download_tracks {
+            let who = if t.album_artist.is_empty() { &t.artist } else { &t.album_artist };
+            match artists.iter_mut().find(|(n, _)| n == who) {
+                Some((_, list)) => list.push(t.clone()),
+                None => artists.push((who.clone(), vec![t.clone()])),
+            }
+        }
+        artists.sort_by_key(|(n, _)| n.to_lowercase());
+        self.download_albums = albums;
+        self.download_artists = artists;
         let (count, bytes) = downloads::size(&self.paths.songs);
-        let info = if count == 0 {
+        self.download_info = if count == 0 {
             String::new()
         } else {
             let total: u64 = self.download_tracks.iter().map(|t| t.duration_ms).sum();
@@ -4651,6 +4689,35 @@ impl App {
         };
         // Covers come in through the picture loader (`on_thumbs`).
         self.sync_thumbs();
+        self.render_downloads();
+    }
+
+    /// Fills the Downloads page's three views (again when covers arrive).
+    fn render_downloads(&mut self) {
+        let albums: Vec<Album> = self.download_albums.iter().map(|(a, _)| a.clone()).collect();
+        let album_items: Vec<AlbumItem> = albums.iter().map(|a| self.album_item(a)).collect();
+        let artist_info: Vec<(String, Option<PathBuf>, usize, usize)> = self
+            .download_artists
+            .iter()
+            .map(|(name, list)| {
+                let albums: HashSet<&str> = list.iter().map(|t| t.album.as_str()).collect();
+                (name.clone(), list.iter().find_map(|t| t.cover.clone()), albums.len(), list.len())
+            })
+            .collect();
+        let artist_items: Vec<ArtistItem> = artist_info
+            .into_iter()
+            .map(|(name, cover, albums, songs)| {
+                let (image, has_image) = self.thumb(&cover);
+                ArtistItem {
+                    info: format!("{} • {}", plural(albums, "album", "albums"), plural(songs, "song", "songs")).into(),
+                    initial: initial(&name),
+                    name: name.into(),
+                    image,
+                    has_image,
+                    pending: false,
+                }
+            })
+            .collect();
         let items: Vec<TrackItem> = self
             .download_tracks
             .iter()
@@ -4664,9 +4731,43 @@ impl App {
             })
             .collect();
         if let Some(ui) = self.ui() {
-            ui.set_download_info(info.into());
+            ui.set_download_info(self.download_info.as_str().into());
             ui.set_download_tracks(model(items));
+            ui.set_download_albums(model(album_items));
+            ui.set_download_artists(model(artist_items));
         }
+    }
+
+    /// Downloads → an album (or an artist's songs) on the album page; its
+    /// Back returns to Downloads.
+    fn open_downloaded(&mut self, album: Album, tracks: Vec<Track>) {
+        self.set_album_from_server(true);
+        self.album_from_downloads = true;
+        if let Some(ui) = self.ui() {
+            ui.set_album_from_downloads(true);
+        }
+        self.show_album_tracks(album, tracks);
+        if let Some(ui) = self.ui() {
+            ui.set_page(5);
+        }
+    }
+
+    pub fn open_download_album(&mut self, index: usize) {
+        let Some((album, tracks)) = self.download_albums.get(index).cloned() else { return };
+        self.open_downloaded(album, tracks);
+    }
+
+    pub fn open_download_artist(&mut self, index: usize) {
+        let Some((name, tracks)) = self.download_artists.get(index).cloned() else { return };
+        let album = Album {
+            title: name,
+            artist: "Downloaded songs".to_string(),
+            cover: tracks.iter().find_map(|t| t.cover.clone()),
+            track_count: tracks.len() as u32,
+            duration_ms: tracks.iter().map(|t| t.duration_ms).sum(),
+            ..Default::default()
+        };
+        self.open_downloaded(album, tracks);
     }
 
     /// Once per run: finds the covers of downloaded songs that have none
@@ -5489,6 +5590,7 @@ impl App {
                 from_server: self.album_from_server,
                 in_library: self.album_in_library,
                 server_key: self.open_server_key.clone(),
+                from_downloads: self.album_from_downloads,
             }),
             8 => self.current_playlist_id().map(PlayOrigin::Playlist),
             p => Some(PlayOrigin::Page(p)),
@@ -5508,13 +5610,17 @@ impl App {
             return;
         }
         match self.play_origin.clone() {
-            Some(PlayOrigin::Album { album, tracks, from_server, in_library, server_key }) => {
+            Some(PlayOrigin::Album { album, tracks, from_server, in_library, server_key, from_downloads }) => {
                 // Shown again as it was, without loading it again.
                 self.set_album_from_server(from_server);
                 if from_server {
                     self.album_in_library = in_library;
                     self.open_server_key = server_key;
                     ui.set_album_in_library(in_library);
+                }
+                if from_downloads {
+                    self.album_from_downloads = true;
+                    ui.set_album_from_downloads(true);
                 }
                 self.show_album_tracks(album, tracks);
                 ui.set_page(5);
@@ -7314,6 +7420,8 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_now_playing_back, |a| a.now_playing_back());
     on!(on_play_downloads, |a, shuffle| a.play_downloads(shuffle));
     on!(on_play_download_track, |a, i| a.play_download_track(i.max(0) as usize));
+    on!(on_open_download_album, |a, i| a.open_download_album(i.max(0) as usize));
+    on!(on_open_download_artist, |a, i| a.open_download_artist(i.max(0) as usize));
     on!(on_podcast_toggle_favorite, |a, i| a.podcast_toggle_favorite(i.max(0) as usize));
     on!(on_podcast_toggle_show_favorite, |a| a.podcast_toggle_show_favorite());
     on!(on_fix_search, |a, artist, album| a.fix_search(artist.to_string(), album.to_string()));

@@ -370,7 +370,9 @@ export component AppWindow inherits Window {
     /// The server album was opened from the library's Albums, not from a
     /// server's own albums page (Back returns to Albums).
     in property <bool> album-in-library: false;
-    property <bool> album-from-server-page: root.album-from-server && !root.album-in-library;
+    property <bool> album-from-server-page: root.album-from-server && !root.album-in-library && !root.album-from-downloads;
+    /// Where the album page's Back goes.
+    property <int> album-back-page: root.album-from-downloads ? 15 : root.album-from-server-page ? 9 : 0;
     /// Source chips of the Music views: All, Phone, then each server.
     in property <[string]> source-names;
     in property <int> source-selected: 0;
@@ -495,6 +497,14 @@ export component AppWindow inherits Window {
     in property <string> download-info;
     callback play-downloads(bool);
     callback play-download-track(int);
+    in property <[AlbumItem]> download-albums;
+    in property <[ArtistItem]> download-artists;
+    /// The Downloads page's view: 0 albums (default), 1 artists, 2 songs.
+    in-out property <int> download-view: 0;
+    callback open-download-album(int);
+    callback open-download-artist(int);
+    /// The album page shows downloaded songs (Back returns to Downloads).
+    in property <bool> album-from-downloads;
     callback podcast-toggle-favorite(int);
     callback podcast-toggle-show-favorite();
     in property <bool> podcast-favorite;
@@ -630,7 +640,7 @@ export component AppWindow inherits Window {
         if (root.page == 2 && root.song-selection-count > 0) { root.clear-song-selection(); return true; }
         if (root.search-open) { root.search-open = false; keys.focus(); return true; }
         if (root.page == 14) { root.page = 2; return true; }
-        if (root.page == 5) { root.page = root.album-from-server-page ? 9 : 0; return true; }
+        if (root.page == 5) { root.page = root.album-back-page; return true; }
         if (root.page == 10 && root.podcast-view == 1) { root.podcast-back(); return true; }
         if (root.page == 0 && root.albums-filtered) { root.artist-back(); return true; }
         if (!root.phone) {
@@ -861,7 +871,7 @@ export component AppWindow inherits Window {
                         NavItem {
                             icon: @image-url("icons/album.svg");
                             label: "Albums";
-                            selected: (root.page == 0 && !root.albums-filtered) || (root.page == 5 && !root.album-from-server-page);
+                            selected: (root.page == 0 && !root.albums-filtered) || (root.page == 5 && !root.album-from-server-page && !root.album-from-downloads);
                             clicked => {
                                 if (root.albums-filtered) { root.show-all-albums(); }
                                 root.page = 0;
@@ -922,7 +932,7 @@ export component AppWindow inherits Window {
                         NavItem {
                             icon: @image-url("icons/downloaded.svg");
                             label: "Downloads";
-                            selected: root.page == 15;
+                            selected: root.page == 15 || (root.page == 5 && root.album-from-downloads);
                             clicked => { root.page = 15; }
                         }
                         if root.servers.length > 0: Rectangle { height: root.rail ? 6px : 12px; }
@@ -1146,7 +1156,7 @@ export component AppWindow inherits Window {
                                 icon-size: 18px;
                                 clicked => {
                                     if (root.page == 5) {
-                                        root.page = root.album-from-server-page ? 9 : 0;
+                                        root.page = root.album-back-page;
                                     } else {
                                         root.artist-back();
                                     }
@@ -1906,6 +1916,12 @@ export component AppWindow inherits Window {
                             height: parent.height;
                             info: root.download-info;
                             tracks: root.download-tracks;
+                            albums: root.download-albums;
+                            artists: root.download-artists;
+                            playing-album: root.playing-album;
+                            view <=> root.download-view;
+                            open-album(i) => { root.open-download-album(i); }
+                            open-artist(i) => { root.open-download-artist(i); }
                             current-key: root.current-key;
                             play(shuffled) => { root.play-downloads(shuffled); }
                             play-track(i) => { root.play-download-track(i); }

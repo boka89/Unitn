@@ -3277,25 +3277,44 @@ export component PlaylistPage inherits Rectangle {
     }
 }
 
-/// The downloaded songs, which play without the internet.
+/// The downloaded songs, which play without the internet: as albums
+/// (the default), artists or songs.
 export component DownloadsPage inherits Rectangle {
     in property <string> info;
     in property <[TrackItem]> tracks;
+    in property <[AlbumItem]> albums;
+    in property <[ArtistItem]> artists;
     in property <string> current-key;
+    in property <string> playing-album;
+    /// 0 albums, 1 artists, 2 songs.
+    in-out property <int> view: 0;
     callback play(bool);
     callback play-track(int);
+    callback open-album(int);
+    callback open-artist(int);
     callback delete-all();
     callback track-menu(int, length, length);
     callback density-changed(bool);
 
+    // The grid of album or artist cards (as on the Albums page).
+    property <length> avail: root.width - 40px - Theme.scroll-gutter;
+    property <int> cols: Theme.phone
+        ? Math.max(2, Math.floor((root.width - 16px) / 170px))
+        : Math.max(1, Math.floor(root.avail / 184px));
+    property <length> cell-w: Theme.phone ? (root.width - 16px) / root.cols : Math.max(184px, root.avail / root.cols);
+    property <length> art: Math.floor((root.cell-w - 24px) / 1px) * 1px;
+    property <length> cell-h: root.art + 80px;
+    property <length> left: Theme.phone ? 8px : 20px;
+
     VerticalLayout {
-        padding: Theme.phone ? 12px : 24px;
         padding-top: 8px;
-        spacing: Theme.phone ? 12px : 20px;
+        spacing: Theme.phone ? 10px : 16px;
         HorizontalLayout {
+            padding-left: Theme.phone ? 12px : 24px;
+            padding-right: Theme.phone ? 12px : 24px;
             spacing: Theme.phone ? 14px : 24px;
             Rectangle {
-                width: Theme.phone ? 96px : 200px;
+                width: Theme.phone ? 72px : 140px;
                 height: self.width;
                 border-radius: 12px;
                 background: @linear-gradient(135deg, #2bb673 0%, #1e8bc3 100%);
@@ -3332,7 +3351,7 @@ export component DownloadsPage inherits Rectangle {
                     font-size: 13px;
                     wrap: word-wrap;
                 }
-                if !Theme.phone && root.tracks.length > 0: Rectangle { height: 8px; }
+                if !Theme.phone && root.tracks.length > 0: Rectangle { height: 6px; }
                 if !Theme.phone && root.tracks.length > 0: HorizontalLayout {
                     alignment: start;
                     spacing: 10px;
@@ -3352,12 +3371,11 @@ export component DownloadsPage inherits Rectangle {
                         icon: @image-url("icons/trash.svg");
                         clicked => { root.delete-all(); }
                     }
-                    Rectangle { horizontal-stretch: 1; }
-                    DensitySwitch { changed(c) => { root.density-changed(c); } }
                 }
             }
         }
         if Theme.phone && root.tracks.length > 0: HorizontalLayout {
+            padding-left: 12px;
             alignment: start;
             spacing: 10px;
             PillButton {
@@ -3377,23 +3395,78 @@ export component DownloadsPage inherits Rectangle {
                 clicked => { root.delete-all(); }
             }
         }
+        // Albums · Artists · Songs
+        if root.tracks.length > 0: HorizontalLayout {
+            padding-left: Theme.phone ? 12px : 24px;
+            padding-right: Theme.phone ? 12px : 24px;
+            alignment: start;
+            spacing: 6px;
+            Chip {
+                text: "Albums";
+                selected: root.view == 0;
+                clicked => { root.view = 0; }
+            }
+            Chip {
+                text: "Artists";
+                selected: root.view == 1;
+                clicked => { root.view = 1; }
+            }
+            Chip {
+                text: "Songs";
+                selected: root.view == 2;
+                clicked => { root.view = 2; }
+            }
+            if root.view == 2 && !Theme.phone: Rectangle { width: 16px; }
+            if root.view == 2 && !Theme.phone: DensitySwitch { changed(c) => { root.density-changed(c); } }
+        }
         if root.tracks.length == 0: EmptyState {
             vertical-stretch: 1;
             icon: @image-url("icons/download.svg");
             title: "No downloads yet";
             message: "Choose Download in a song's … menu, or Download album in an album's … menu. Songs from your music servers download as their original files; Jamendo and Audius songs when the artist allows it.";
         }
-        if root.tracks.length > 0: ListView {
-            horizontal-scrollbar-policy: always-off;
+        if root.tracks.length > 0 && root.view == 0: album-grid := ScrollView {
             vertical-stretch: 1;
-            for track[i] in root.tracks: TrackRow {
-                item: track;
-                striped: Math.mod(i, 2) == 1;
-                current: track.key == root.current-key;
-                drag-what: "song:5:" + i;
-                show-art: true;
-                activated => { root.play-track(i); }
-                menu(x, y) => { root.track-menu(i, x, y); }
+            horizontal-scrollbar-policy: always-off;
+            content-width: self.visible-width;
+            content-height: Math.ceil(root.albums.length / root.cols) * root.cell-h + 16px;
+            for album[i] in root.albums: AlbumCard {
+                x: root.left + Math.mod(i, root.cols) * root.cell-w;
+                y: Math.floor(i / root.cols) * root.cell-h;
+                art: root.art;
+                item: album;
+                playing: album.key != "" && album.key == root.playing-album;
+                clicked => { root.open-album(i); }
+            }
+        }
+        if root.tracks.length > 0 && root.view == 1: ScrollView {
+            vertical-stretch: 1;
+            horizontal-scrollbar-policy: always-off;
+            content-width: self.visible-width;
+            content-height: Math.ceil(root.artists.length / root.cols) * (root.art + 72px) + 16px;
+            for artist[i] in root.artists: ArtistCard {
+                x: root.left + Math.mod(i, root.cols) * root.cell-w;
+                y: Math.floor(i / root.cols) * (root.art + 72px);
+                art: root.art;
+                item: artist;
+                clicked => { root.open-artist(i); }
+            }
+        }
+        if root.tracks.length > 0 && root.view == 2: HorizontalLayout {
+            vertical-stretch: 1;
+            padding-left: Theme.phone ? 12px : 24px;
+            padding-right: Theme.phone ? 12px : 24px;
+            ListView {
+                horizontal-scrollbar-policy: always-off;
+                for track[i] in root.tracks: TrackRow {
+                    item: track;
+                    striped: Math.mod(i, 2) == 1;
+                    current: track.key == root.current-key;
+                    drag-what: "song:5:" + i;
+                    show-art: true;
+                    activated => { root.play-track(i); }
+                    menu(x, y) => { root.track-menu(i, x, y); }
+                }
             }
         }
     }

@@ -317,8 +317,15 @@ run_theme() { # theme-number name
     fi
     click 524 257 4        # play it
     if [ "$2" = dark ]; then
-      click 120 454 3      # Downloads: the album's songs, playable offline
+      click 120 454 3      # Downloads: albums (the default view)
       shot "$2-downloads"
+      click 392 248 2      # Artists
+      shot "$2-downloads-artists"
+      click 462 248 2      # Songs
+      shot "$2-downloads-songs"
+      click 316 248 2      # Albums, then open the first album
+      click 380 370 2
+      shot "$2-downloads-album"
     fi
     click 120 531 3        # back to the server: the album is marked
     shot "$2-server-playing"
