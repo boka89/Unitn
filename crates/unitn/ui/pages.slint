@@ -3251,6 +3251,127 @@ export component PlaylistPage inherits Rectangle {
     }
 }
 
+/// The downloaded songs, which play without the internet.
+export component DownloadsPage inherits Rectangle {
+    in property <string> info;
+    in property <[TrackItem]> tracks;
+    in property <string> current-key;
+    callback play(bool);
+    callback play-track(int);
+    callback delete-all();
+    callback track-menu(int, length, length);
+    callback density-changed(bool);
+
+    VerticalLayout {
+        padding: Theme.phone ? 12px : 24px;
+        padding-top: 8px;
+        spacing: Theme.phone ? 12px : 20px;
+        HorizontalLayout {
+            spacing: Theme.phone ? 14px : 24px;
+            Rectangle {
+                width: Theme.phone ? 96px : 200px;
+                height: self.width;
+                border-radius: 12px;
+                background: @linear-gradient(135deg, #2bb673 0%, #1e8bc3 100%);
+                Image {
+                    source: @image-url("icons/downloaded.svg");
+                    width: parent.width * 0.36;
+                    height: self.width;
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    colorize: #ffffff;
+                }
+            }
+            VerticalLayout {
+                alignment: end;
+                spacing: 6px;
+                Text {
+                    text: "OFFLINE";
+                    color: Theme.fg-muted;
+                    font-size: 11px;
+                    font-weight: 700;
+                    letter-spacing: 1.5px;
+                }
+                Text {
+                    text: "Downloads";
+                    color: Theme.fg;
+                    font-size: Theme.phone ? 20px : 30px;
+                    font-weight: 800;
+                }
+                Text {
+                    min-width: 0px;
+                    text: root.tracks.length == 0 ? "Songs you download play here without the internet."
+                        : root.info + "  ·  plays without the internet";
+                    color: Theme.fg-muted;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+                if !Theme.phone && root.tracks.length > 0: Rectangle { height: 8px; }
+                if !Theme.phone && root.tracks.length > 0: HorizontalLayout {
+                    alignment: start;
+                    spacing: 10px;
+                    PillButton {
+                        text: "Play";
+                        icon: @image-url("icons/play.svg");
+                        primary: true;
+                        clicked => { root.play(false); }
+                    }
+                    PillButton {
+                        text: "Shuffle";
+                        icon: @image-url("icons/shuffle.svg");
+                        clicked => { root.play(true); }
+                    }
+                    PillButton {
+                        text: "Delete all";
+                        icon: @image-url("icons/trash.svg");
+                        clicked => { root.delete-all(); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    DensitySwitch { changed(c) => { root.density-changed(c); } }
+                }
+            }
+        }
+        if Theme.phone && root.tracks.length > 0: HorizontalLayout {
+            alignment: start;
+            spacing: 10px;
+            PillButton {
+                text: "Play";
+                icon: @image-url("icons/play.svg");
+                primary: true;
+                clicked => { root.play(false); }
+            }
+            PillButton {
+                text: "Shuffle";
+                icon: @image-url("icons/shuffle.svg");
+                clicked => { root.play(true); }
+            }
+            PillButton {
+                text: "Delete all";
+                icon: @image-url("icons/trash.svg");
+                clicked => { root.delete-all(); }
+            }
+        }
+        if root.tracks.length == 0: EmptyState {
+            vertical-stretch: 1;
+            icon: @image-url("icons/download.svg");
+            title: "No downloads yet";
+            message: "Choose Download in a song's … menu, or Download album in an album's … menu. Songs from your music servers download as their original files; Jamendo and Audius songs when the artist allows it.";
+        }
+        if root.tracks.length > 0: ListView {
+            horizontal-scrollbar-policy: always-off;
+            vertical-stretch: 1;
+            for track[i] in root.tracks: TrackRow {
+                item: track;
+                striped: Math.mod(i, 2) == 1;
+                current: track.key == root.current-key;
+                drag-what: "song:5:" + i;
+                activated => { root.play-track(i); }
+                menu(x, y) => { root.track-menu(i, x, y); }
+            }
+        }
+    }
+}
+
 /// One podcast in the list (artwork, title, author, info, optional button).
 component PodcastRow inherits Rectangle {
     in property <PodcastItem> item;

@@ -2,6 +2,13 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 1.0.1 — 2026-12-06
+
+- **Downloads page**: a new **Downloads** entry in the sidebar (on phones under Sources) lists
+  every downloaded song, newest first — also Jamendo and Audius songs, which aren't in your
+  library. **Play**, **Shuffle** and **Delete all**; each song's **…** menu can delete its download.
+  Everything on it plays without the internet.
+
 ## 1.0.0 — 2026-12-05
 
 - **Downloads for listening offline**: **Download** in a song's **…** menu, or **Download album**

@@ -490,6 +490,11 @@ export component AppWindow inherits Window {
     /// The song menu's download line: 0 none, 1 download, 2 delete the
     /// download, 3 stop downloading.
     in property <int> menu-download;
+    /// The Downloads page (page 15).
+    in property <[TrackItem]> download-tracks;
+    in property <string> download-info;
+    callback play-downloads(bool);
+    callback play-download-track(int);
     callback podcast-toggle-favorite(int);
     callback podcast-toggle-show-favorite();
     in property <bool> podcast-favorite;
@@ -914,6 +919,12 @@ export component AppWindow inherits Window {
                             clicked => { root.page = 4; }
                             dropped(data) => { Dnd.dropped(data, -1); }
                         }
+                        NavItem {
+                            icon: @image-url("icons/downloaded.svg");
+                            label: "Downloads";
+                            selected: root.page == 15;
+                            clicked => { root.page = 15; }
+                        }
                         if root.servers.length > 0: Rectangle { height: root.rail ? 6px : 12px; }
                         if root.servers.length > 0 && root.rail: Rectangle { height: 1px; background: Theme.border; }
                         if root.servers.length > 0 && !root.rail: Text {
@@ -1160,6 +1171,7 @@ export component AppWindow inherits Window {
                                 : root.page == 4 ? "Queue"
                                 : root.page == 6 ? "Now Playing"
                                 : root.page == 7 ? "Settings"
+                                : root.page == 15 ? "Downloads"
                                 : root.page == 8 ? "Playlist"
                                 : root.page == 9 ? root.server-name
                                 : root.page == 10 ? (root.podcast-view == 1 ? "Podcast" : "Podcasts")
@@ -1505,6 +1517,20 @@ export component AppWindow inherits Window {
                                 padding-top: 4px;
                                 padding-bottom: 24px;
                                 spacing: 2px;
+                                Text {
+                                    height: 30px;
+                                    vertical-alignment: center;
+                                    text: "OFFLINE";
+                                    color: Theme.fg-muted;
+                                    font-size: 11px;
+                                    font-weight: 700;
+                                    letter-spacing: 1.2px;
+                                }
+                                NavItem {
+                                    icon: @image-url("icons/downloaded.svg");
+                                    label: "Downloads";
+                                    clicked => { root.page = 15; }
+                                }
                                 Text {
                                     height: 30px;
                                     vertical-alignment: center;
@@ -1873,6 +1899,21 @@ export component AppWindow inherits Window {
                                 lyrics-can-save: root.lyrics-can-save;
                                 save-lyrics(kind) => { root.save-lyrics(kind); }
                                 lyrics-open-changed(o) => { root.lyrics-open-changed(o); }
+                            }
+                        }
+                        if root.page == 15: DownloadsPage {
+                            width: parent.width;
+                            height: parent.height;
+                            info: root.download-info;
+                            tracks: root.download-tracks;
+                            current-key: root.current-key;
+                            play(shuffled) => { root.play-downloads(shuffled); }
+                            play-track(i) => { root.play-download-track(i); }
+                            delete-all => { root.delete-song-downloads(); }
+                            track-menu(i, x, y) => { root.show-track-menu(5, i, x, y); }
+                            density-changed(c) => {
+                                Theme.compact = c;
+                                root.density-changed(c);
                             }
                         }
                         if root.page == 8: PlaylistPage {

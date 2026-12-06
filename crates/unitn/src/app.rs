@@ -99,7 +99,7 @@ enum Bg {
     /// An episode download finished: its size, or why it failed.
     EpisodeDownloaded { key: PathBuf, result: Result<u64, String> },
     /// A song download finished: its size, or why it failed.
-    SongDownloaded { key: PathBuf, result: Result<u64, String> },
+    SongDownloaded { track: Track, result: Result<u64, String> },
     /// "Sign in with Plex": waiting for the user to approve in the browser.
     PlexWaiting { login: u64, code: Option<String>, opened: bool },
     /// The Plex sign-in was approved in the browser; connecting to the server.
@@ -221,6 +221,8 @@ const PAGE_SETTINGS: i32 = 7;
 /// Statistics page.
 // (11 and 12 are the phone's Playlists and Sources pages.)
 const PAGE_STATS: i32 = 13;
+/// The downloaded songs.
+const PAGE_DOWNLOADS: i32 = 15;
 /// Rows in each top list.
 const STATS_TOP: usize = 10;
 /// Days in the listening chart.
@@ -655,6 +657,8 @@ pub struct App {
     song_batch: (usize, usize, usize),
     /// Where the songs playing now were started from.
     play_origin: Option<PlayOrigin>,
+    /// The Downloads page's songs.
+    download_tracks: Vec<Track>,
     /// Where to continue an episode once it starts playing.
     resume_at: Option<(PathBuf, f64)>,
     episode_saved_at: f64,
@@ -836,6 +840,7 @@ impl App {
             downloaded_songs,
             song_batch: (0, 0, 0),
             play_origin: None,
+            download_tracks: Vec::new(),
             resume_at: None,
             episode_saved_at: 0.0,
             fix: FixState::default(),
@@ -1500,7 +1505,7 @@ impl App {
             Bg::PodcastRefreshed { feed, result } => self.on_podcast_refreshed(feed, result),
             Bg::EpisodeDownload { key, progress } => self.on_episode_download(key, progress),
             Bg::EpisodeDownloaded { key, result } => self.on_episode_downloaded(key, result),
-            Bg::SongDownloaded { key, result } => self.on_song_downloaded(key, result),
+            Bg::SongDownloaded { track, result } => self.on_song_downloaded(track, result),
             Bg::ServerAlbums { request, key, result } => {
                 if request != self.server_request.load(Ordering::Relaxed) {
                     return;
@@ -2471,6 +2476,9 @@ impl App {
         self.page = page;
         if page == PAGE_STATS {
             self.refresh_stats();
+        }
+        if page == PAGE_DOWNLOADS {
+            self.show_downloads();
         }
         if page == PAGE_SETTINGS {
             self.show_downloads_size();
@@ -4442,6 +4450,10 @@ impl App {
                     self.downloaded_songs.remove(&stem);
                 }
             }
+            let keys: Vec<&Path> = tracks.iter().map(|t| t.path.as_path()).collect();
+            if let Err(e) = downloads::forget(&self.paths.songs, &keys) {
+                log(format!("downloads: index: {e:#}"));
+            }
             self.show_toast(&match deleted {
                 0 => "Nothing to delete".to_string(),
                 1 => "Download deleted".to_string(),
@@ -4449,6 +4461,7 @@ impl App {
             });
             self.refresh_song_rows();
             self.show_song_downloads_size();
+            self.refresh_downloads_page();
             return;
         }
         self.download_songs(wanted);
@@ -4478,12 +4491,13 @@ impl App {
                         .map(|(_, bytes)| bytes)
                         .map_err(|e| format!("{e:#}"))
                 };
-                let _ = tx.send(Bg::SongDownloaded { key: t.path, result });
+                let _ = tx.send(Bg::SongDownloaded { track: t, result });
             }
         });
     }
 
-    fn on_song_downloaded(&mut self, key: PathBuf, result: Result<u64, String>) {
+    fn on_song_downloaded(&mut self, track: Track, result: Result<u64, String>) {
+        let key = track.path.clone();
         let Some(cancel) = self.song_downloads.remove(&key) else { return };
         self.song_batch.1 += 1;
         match result {
@@ -4491,6 +4505,9 @@ impl App {
                 log(format!("downloads: saved {} ({bytes} bytes)", key.display()));
                 if let Some(stem) = song_stem(&key) {
                     self.downloaded_songs.insert(stem);
+                }
+                if let Err(e) = downloads::remember(&self.paths.songs, &track) {
+                    log(format!("downloads: index: {e:#}"));
                 }
             }
             Err(_) if cancel.load(Ordering::Relaxed) => {}
@@ -4516,6 +4533,7 @@ impl App {
         }
         self.refresh_song_rows();
         self.show_song_downloads_size();
+        self.refresh_downloads_page();
     }
 
     /// Redraws the download marks of the open album, playlist and Songs page.
@@ -4563,6 +4581,45 @@ impl App {
         });
         self.show_song_downloads_size();
         self.refresh_song_rows();
+        self.refresh_downloads_page();
+    }
+
+    /// The Downloads page: every downloaded song, newest first. Songs
+    /// downloaded before the list was kept are found in the library.
+    fn show_downloads(&mut self) {
+        let mut tracks = downloads::load_index(&self.paths.songs);
+        let listed: HashSet<PathBuf> = tracks.iter().map(|t| t.path.clone()).collect();
+        tracks.extend(self.songs.iter().filter(|t| self.is_downloaded(t) && !listed.contains(&t.path)).cloned());
+        // Songs still downloading show too, with their mark.
+        self.download_tracks = tracks;
+        let (count, bytes) = downloads::size(&self.paths.songs);
+        let info = if count == 0 {
+            String::new()
+        } else {
+            let total: u64 = self.download_tracks.iter().map(|t| t.duration_ms).sum();
+            format!("{} • {} • {}", plural(count, "song", "songs"), long_duration(total), format_bytes(bytes))
+        };
+        let items: Vec<TrackItem> =
+            self.download_tracks.iter().enumerate().map(|(i, t)| self.track_item(t, (i + 1).to_string())).collect();
+        if let Some(ui) = self.ui() {
+            ui.set_download_info(info.into());
+            ui.set_download_tracks(model(items));
+        }
+        self.sync_thumbs();
+    }
+
+    fn refresh_downloads_page(&mut self) {
+        if self.page == PAGE_DOWNLOADS {
+            self.show_downloads();
+        }
+    }
+
+    pub fn play_downloads(&mut self, shuffle: bool) {
+        self.play_tracks(self.download_tracks.clone(), 0, shuffle);
+    }
+
+    pub fn play_download_track(&mut self, index: usize) {
+        self.play_tracks(self.download_tracks.clone(), index, false);
     }
 
     /// Songs the open menu refers to.
@@ -4581,6 +4638,7 @@ impl App {
             2 => pick(&self.playlist_tracks),
             3 => self.album_tracks.clone(),
             4 => self.song_selection.clone(),
+            5 => pick(&self.download_tracks),
             _ => Vec::new(),
         }
     }
@@ -7140,6 +7198,8 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_delete_podcast_downloads, |a| a.delete_podcast_downloads());
     on!(on_delete_song_downloads, |a| a.delete_song_downloads());
     on!(on_now_playing_back, |a| a.now_playing_back());
+    on!(on_play_downloads, |a, shuffle| a.play_downloads(shuffle));
+    on!(on_play_download_track, |a, i| a.play_download_track(i.max(0) as usize));
     on!(on_podcast_toggle_favorite, |a, i| a.podcast_toggle_favorite(i.max(0) as usize));
     on!(on_podcast_toggle_show_favorite, |a| a.podcast_toggle_show_favorite());
     on!(on_fix_search, |a, artist, album| a.fix_search(artist.to_string(), album.to_string()));

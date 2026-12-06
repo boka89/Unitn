@@ -254,7 +254,7 @@ run_theme() { # theme-number name
     sleep 14                 # progress is saved every 15 s
     click 120 368 2          # back to the show: progress bar and "… left"
     shot "$2-podcast-progress"
-    click 120 489 1          # somewhere else (the server), then play the episode again
+    click 120 531 1          # somewhere else (the server), then play the episode again
     click 120 368 2
     click 600 250 10         # same episode: continues where it was
     shot "$2-podcast-resume"
@@ -305,7 +305,7 @@ run_theme() { # theme-number name
   shot "$2-sidebar-collapsed"
   click 38 84 2            # and open it again
   if [ -f /tmp/jellyfin.json ]; then
-    click 120 489 6        # the Jellyfin server in the sidebar
+    click 120 531 6        # the Jellyfin server in the sidebar
     shot "$2-server"
     click 341 206 4        # first album on the server
     shot "$2-server-album"
@@ -316,19 +316,23 @@ run_theme() { # theme-number name
       shot "$2-server-album-downloaded"
     fi
     click 524 257 4        # play it
-    click 120 489 3        # back to the server: the album is marked
+    if [ "$2" = dark ]; then
+      click 120 454 3      # Downloads: the album's songs, playable offline
+      shot "$2-downloads"
+    fi
+    click 120 531 3        # back to the server: the album is marked
     shot "$2-server-playing"
   fi
   if [ -s /tmp/catalogs.json ]; then
     shot "$2-sidebar-online"
     # The last ONLINE entry in the sidebar (Audius); the first is at y=564.
     n=$(jq length /tmp/catalogs.json)
-    click 120 $((522 + 42 * n)) 25   # Audius: the week's songs and albums, then their covers
+    click 120 $((564 + 42 * n)) 25   # Audius: the week's songs and albums, then their covers
     shot "$2-catalog"
     click 341 252 10       # the first card: popular songs this week
     shot "$2-catalog-songs"
     click 524 257 6        # play them
-    click 120 $((522 + 42 * n)) 4
+    click 120 $((564 + 42 * n)) 4
     click 600 83 1         # the search field
     xdotool type --delay 40 "ambient"; xdotool key Return; sleep 20
     shot "$2-catalog-search"

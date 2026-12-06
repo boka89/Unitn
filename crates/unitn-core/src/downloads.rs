@@ -65,7 +65,9 @@ pub fn delete(dir: &Path, key: &Path) -> bool {
 /// Deletes every downloaded song; returns how many.
 pub fn delete_all(dir: &Path) -> usize {
     let Ok(entries) = std::fs::read_dir(dir) else { return 0 };
-    entries.flatten().filter(|e| is_song_file(&e.path()) && std::fs::remove_file(e.path()).is_ok()).count()
+    let n = entries.flatten().filter(|e| is_song_file(&e.path()) && std::fs::remove_file(e.path()).is_ok()).count();
+    let _ = std::fs::remove_file(dir.join(INDEX));
+    n
 }
 
 /// The file type of audio data, from its first bytes.
@@ -173,6 +175,50 @@ pub fn download(
     Ok((target, bytes))
 }
 
+const INDEX: &str = "index.json";
+
+/// The downloaded songs' details (newest first), so they can be listed and
+/// played offline — also online songs, which aren't in the library.
+pub fn load_index(dir: &Path) -> Vec<Track> {
+    std::fs::read(dir.join(INDEX))
+        .ok()
+        .and_then(|b| serde_json::from_slice::<Vec<Track>>(&b).ok())
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|t| file(dir, &t.path).is_some())
+        .collect()
+}
+
+fn save_index(dir: &Path, tracks: &[Track]) -> Result<()> {
+    std::fs::create_dir_all(dir)?;
+    let tmp = dir.join(format!("{INDEX}.tmp"));
+    std::fs::write(&tmp, serde_json::to_vec(tracks)?)?;
+    std::fs::rename(tmp, dir.join(INDEX))?;
+    Ok(())
+}
+
+/// Adds a just-downloaded song to the index (first). Addresses that carry a
+/// server's access token are not kept: the file plays without them.
+pub fn remember(dir: &Path, t: &Track) -> Result<()> {
+    let mut t = t.clone();
+    let key = t.path.to_string_lossy().into_owned();
+    if ["jellyfin://", "plex://", "subsonic://"].iter().any(|s| key.starts_with(s)) {
+        t.stream_url = None;
+        t.download_url = None;
+    }
+    let mut all = load_index(dir);
+    all.retain(|x| x.path != t.path);
+    all.insert(0, t);
+    save_index(dir, &all)
+}
+
+/// Removes songs from the index (after their files were deleted).
+pub fn forget(dir: &Path, keys: &[&Path]) -> Result<()> {
+    let mut all = load_index(dir);
+    all.retain(|x| !keys.contains(&x.path.as_path()));
+    save_index(dir, &all)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -210,6 +256,16 @@ mod tests {
         std::fs::write(dir.join(format!("{}.flac", stem(key))), b"fLaC").unwrap();
         assert!(file(&dir, key).is_some());
         assert_eq!(size(&dir), (1, 4));
+        let t = Track { path: key.into(), title: "Song".into(), stream_url: Some("https://h/x?token=secret".into()), ..Default::default() };
+        let other = Track { path: "subsonic://host/gone".into(), ..Default::default() };
+        remember(&dir, &other).unwrap();
+        remember(&dir, &t).unwrap();
+        let listed = load_index(&dir);
+        assert_eq!(listed.len(), 1, "songs without a file are left out");
+        assert_eq!(listed[0].title, "Song");
+        assert_eq!(listed[0].stream_url, None, "no server tokens in the index");
+        forget(&dir, &[key]).unwrap();
+        assert!(load_index(&dir).is_empty());
         assert_eq!(delete_all(&dir), 1);
         assert_eq!(file(&dir, key), None);
         let _ = std::fs::remove_dir_all(&dir);
