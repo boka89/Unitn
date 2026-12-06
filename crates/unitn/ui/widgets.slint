@@ -30,6 +30,9 @@ export struct TrackItem {
     selected: bool,
     /// Listening offline: 0 no, 1 downloading, 2 downloaded.
     offline: int,
+    /// The song's cover (only where a list shows covers: Downloads).
+    art: image,
+    has-art: bool,
 }
 
 export struct ArtistItem {

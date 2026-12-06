@@ -98,6 +98,8 @@ enum Bg {
     EpisodeDownload { key: PathBuf, progress: f32 },
     /// An episode download finished: its size, or why it failed.
     EpisodeDownloaded { key: PathBuf, result: Result<u64, String> },
+    /// Missing covers of downloaded songs were found and saved.
+    DownloadCovers,
     /// A song download finished: its size, or why it failed.
     SongDownloaded { track: Track, result: Result<u64, String> },
     /// "Sign in with Plex": waiting for the user to approve in the browser.
@@ -659,6 +661,8 @@ pub struct App {
     play_origin: Option<PlayOrigin>,
     /// The Downloads page's songs.
     download_tracks: Vec<Track>,
+    /// Covers of songs downloaded before covers were kept were looked up.
+    covers_backfilled: bool,
     /// Where to continue an episode once it starts playing.
     resume_at: Option<(PathBuf, f64)>,
     episode_saved_at: f64,
@@ -841,6 +845,7 @@ impl App {
             song_batch: (0, 0, 0),
             play_origin: None,
             download_tracks: Vec::new(),
+            covers_backfilled: false,
             resume_at: None,
             episode_saved_at: 0.0,
             fix: FixState::default(),
@@ -1506,6 +1511,7 @@ impl App {
             Bg::EpisodeDownload { key, progress } => self.on_episode_download(key, progress),
             Bg::EpisodeDownloaded { key, result } => self.on_episode_downloaded(key, result),
             Bg::SongDownloaded { track, result } => self.on_song_downloaded(track, result),
+            Bg::DownloadCovers => self.refresh_downloads_page(),
             Bg::ServerAlbums { request, key, result } => {
                 if request != self.server_request.load(Ordering::Relaxed) {
                     return;
@@ -1706,6 +1712,13 @@ impl App {
         if let (1, Some((a, b))) = (self.page, self.artist_range) {
             wanted.extend(self.artists.iter().take(b + 1).skip(a).filter_map(|ar| self.artist_picture(ar)));
         }
+        if self.page == PAGE_DOWNLOADS {
+            for p in self.download_tracks.iter().filter_map(|t| t.cover.clone()) {
+                if !wanted.contains(&p) {
+                    wanted.push(p);
+                }
+            }
+        }
         wanted
     }
 
@@ -1827,6 +1840,17 @@ impl App {
             return;
         }
         let Some(ui) = self.ui() else { return };
+        if self.page == PAGE_DOWNLOADS {
+            let rows = ui.get_download_tracks();
+            for (i, t) in self.download_tracks.iter().enumerate() {
+                let Some(path) = t.cover.as_ref().filter(|p| ready.contains(*p)) else { continue };
+                if let (Some(mut row), Some(Some(img))) = (rows.row_data(i), self.thumbs.get(path)) {
+                    row.art = img.clone();
+                    row.has_art = true;
+                    rows.set_row_data(i, row);
+                }
+            }
+        }
         let model = ui.get_albums();
         for (i, a) in self.albums.iter().enumerate() {
             let Some(path) = a.cover.as_ref().filter(|p| ready.contains(*p)) else { continue };
@@ -1910,6 +1934,8 @@ impl App {
             album: t.album.as_str().into(),
             duration: if t.duration_ms > 0 { format_time(t.duration_secs()).into() } else { SharedString::new() },
             selected: false,
+            art: Image::default(),
+            has_art: false,
         }
     }
 
@@ -2479,6 +2505,7 @@ impl App {
         }
         if page == PAGE_DOWNLOADS {
             self.show_downloads();
+            self.backfill_download_covers();
         }
         if page == PAGE_SETTINGS {
             self.show_downloads_size();
@@ -4482,7 +4509,7 @@ impl App {
         self.refresh_song_rows();
         let (tx, dir) = (self.bg_tx.clone(), self.paths.songs.clone());
         thread::spawn(move || {
-            for (t, url) in songs {
+            for (mut t, url) in songs {
                 let result = if cancel.load(Ordering::Relaxed) {
                     Err("cancelled".to_string())
                 } else {
@@ -4491,6 +4518,12 @@ impl App {
                         .map(|(_, bytes)| bytes)
                         .map_err(|e| format!("{e:#}"))
                 };
+                // Its cover too, so it shows offline.
+                if result.is_ok() {
+                    if let Some(cover) = downloads::save_cover(&dir, &t) {
+                        t.cover = Some(cover);
+                    }
+                }
                 let _ = tx.send(Bg::SongDownloaded { track: t, result });
             }
         });
@@ -4616,13 +4649,77 @@ impl App {
             let total: u64 = self.download_tracks.iter().map(|t| t.duration_ms).sum();
             format!("{} • {} • {}", plural(count, "song", "songs"), long_duration(total), format_bytes(bytes))
         };
-        let items: Vec<TrackItem> =
-            self.download_tracks.iter().enumerate().map(|(i, t)| self.track_item(t, (i + 1).to_string())).collect();
+        // Covers come in through the picture loader (`on_thumbs`).
+        self.sync_thumbs();
+        let items: Vec<TrackItem> = self
+            .download_tracks
+            .iter()
+            .enumerate()
+            .map(|(i, t)| {
+                let (art, has_art) = match t.cover.as_ref().and_then(|p| self.thumbs.get(p)) {
+                    Some(Some(img)) => (img.clone(), true),
+                    _ => (Image::default(), false),
+                };
+                TrackItem { art, has_art, ..self.track_item(t, (i + 1).to_string()) }
+            })
+            .collect();
         if let Some(ui) = self.ui() {
             ui.set_download_info(info.into());
             ui.set_download_tracks(model(items));
         }
-        self.sync_thumbs();
+    }
+
+    /// Once per run: finds the covers of downloaded songs that have none
+    /// (downloaded before covers were kept): from the library, or asked
+    /// again from Jamendo / Audius.
+    fn backfill_download_covers(&mut self) {
+        if self.covers_backfilled {
+            return;
+        }
+        self.covers_backfilled = true;
+        let missing: Vec<(Track, Option<ServerConfig>)> = downloads::load_index(&self.paths.songs)
+            .into_iter()
+            .filter(|t| !t.cover.as_ref().is_some_and(|p| p.is_file()))
+            .map(|mut t| {
+                if let Some(cover) = self.songs.iter().find(|s| s.path == t.path).and_then(|s| s.cover.clone()) {
+                    t.cover = Some(cover);
+                }
+                let key = t.path.to_string_lossy().into_owned();
+                let cfg = self
+                    .settings
+                    .catalogs
+                    .iter()
+                    .find(|c| {
+                        (key.starts_with("jamendo://") && matches!(c.kind, ServerKind::Jamendo))
+                            || (key.starts_with("audius://") && matches!(c.kind, ServerKind::Audius))
+                    })
+                    .cloned();
+                (t, cfg)
+            })
+            .collect();
+        if missing.is_empty() {
+            return;
+        }
+        let (tx, dir) = (self.bg_tx.clone(), self.paths.songs.clone());
+        thread::spawn(move || {
+            let mut found = 0;
+            for (mut t, cfg) in missing {
+                if t.cover.is_none() && t.art_url.is_none() {
+                    if let Some(cfg) = &cfg {
+                        t.art_url = unitn_core::catalogs::cover_url(cfg, &t.path).ok().flatten();
+                    }
+                }
+                if let Some(cover) = downloads::save_cover(&dir, &t) {
+                    if downloads::set_cover(&dir, &t.path, &cover).is_ok() {
+                        found += 1;
+                    }
+                }
+            }
+            log(format!("downloads: found {found} missing covers"));
+            if found > 0 {
+                let _ = tx.send(Bg::DownloadCovers);
+            }
+        });
     }
 
     fn refresh_downloads_page(&mut self) {

@@ -8,7 +8,7 @@ free music from **Jamendo** and **Audius**, thousands of internet radio stations
 
 **Website and downloads: [unitn.bokors.net](https://unitn.bokors.net)**
 
-> Status: v1.0.1. Feedback and contributions welcome.
+> Status: v1.0.2. Feedback and contributions welcome.
 
 ![Unitn playing an album, dark theme](docs/screenshots/dark-playing.png)
 
@@ -182,7 +182,7 @@ offers **Delete download** (or **Stop downloading** while it runs).
   marks each song; on Audius, songs the artist made downloadable for everyone (not only for
   fans who follow or pay). Many Audius songs are streaming-only.
 - **Downloads** in the sidebar (on phones under **Sources**) lists every downloaded song, also
-  Jamendo and Audius songs, with **Play**, **Shuffle** and **Delete all**.
+  Jamendo and Audius songs, with their covers, and **Play**, **Shuffle** and **Delete all**.
 - **Settings → Downloads** shows how many songs are downloaded and how much space they take,
   with **Delete all downloads**. Files are kept in Unitn's own `downloads/` folder (see below).
 

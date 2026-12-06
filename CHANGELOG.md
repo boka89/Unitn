@@ -2,6 +2,15 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 1.0.2 — 2026-12-06
+
+- **Downloads keep their covers**: a downloaded song's cover is saved with it (one picture per
+  album), so it shows on the Downloads page, in the player and in Now Playing, also offline.
+  Jamendo and Audius songs get their online cover; server songs their album's cover.
+- The **Downloads page** shows each song's cover next to it.
+- Songs downloaded with 1.0.0 or 1.0.1 get their covers the next time you open Downloads
+  (online songs need the internet once for that).
+
 ## 1.0.1 — 2026-12-06
 
 - **Downloads page**: a new **Downloads** entry in the sidebar (on phones under Sources) lists

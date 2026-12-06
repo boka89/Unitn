@@ -50,7 +50,14 @@ pub(crate) struct Song {
 }
 
 fn tracks(songs: Vec<Song>) -> Vec<Track> {
-    songs.into_iter().map(|s| s.track).collect()
+    songs
+        .into_iter()
+        .map(|s| {
+            let mut t = s.track;
+            t.art_url = s.art;
+            t
+        })
+        .collect()
 }
 
 /// Checks the key and returns the configuration to save. Jamendo needs a
@@ -157,6 +164,21 @@ pub fn album_tracks(cfg: &ServerConfig, album: &ServerAlbum) -> Result<Vec<Track
         t.disc_no = 0;
     }
     Ok(tracks)
+}
+
+/// A song's cover address, looked up again by its key (for songs
+/// downloaded before covers were kept with downloads).
+pub fn cover_url(cfg: &ServerConfig, key: &std::path::Path) -> Result<Option<String>> {
+    let id = key.to_string_lossy().rsplit('/').next().unwrap_or_default().to_string();
+    anyhow::ensure!(!id.is_empty(), "no song id");
+    Ok(match cfg.kind {
+        ServerKind::Jamendo => {
+            let json = jamendo::get(cfg, "tracks/", &[("id", id.as_str()), ("imagesize", "300")])?;
+            let it = &json["results"][0];
+            it["image"].as_str().or(it["album_image"].as_str()).filter(|u| !u.is_empty()).map(str::to_string)
+        }
+        _ => audius::artwork(&audius::get(cfg, &format!("/tracks/{id}"), &[])?["data"]["artwork"]),
+    })
 }
 
 /// The "album" card of a song list, with the first song's artwork.

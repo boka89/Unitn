@@ -55,7 +55,11 @@ fn run(kind: ServerKind, key: &str) -> anyhow::Result<(ServerConfig, String)> {
             let (file, bytes) = unitn_core::downloads::download(&url, &dir, &t.path, t.stream_ext.as_deref(), &cancel, |_| {})?;
             let played = check_source(&unitn_core::audio::Source::File(file.clone()), 3.0)?;
             println!("  downloaded \"{}\": {} ({bytes} bytes), plays: {played}", t.title, file.display());
-            format!("downloaded \"{}\", {bytes} bytes", t.title)
+            let cover = unitn_core::downloads::save_cover(&dir, t);
+            println!("  cover: {:?} (from {:?})", cover, t.art_url.as_deref().and_then(|u| u.lines().next()));
+            let again = unitn_core::catalogs::cover_url(&cfg, &t.path).ok().flatten().is_some();
+            format!("downloaded \"{}\", {bytes} bytes, cover {}, cover lookup {}", t.title,
+                if cover.is_some() { "saved" } else { "MISSING" }, if again { "ok" } else { "MISSING" })
         }
         None => "no downloadable song found".to_string(),
     };

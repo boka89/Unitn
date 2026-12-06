@@ -67,6 +67,7 @@ pub fn delete_all(dir: &Path) -> usize {
     let Ok(entries) = std::fs::read_dir(dir) else { return 0 };
     let n = entries.flatten().filter(|e| is_song_file(&e.path()) && std::fs::remove_file(e.path()).is_ok()).count();
     let _ = std::fs::remove_file(dir.join(INDEX));
+    let _ = std::fs::remove_dir_all(dir.join(COVERS));
     n
 }
 
@@ -176,6 +177,53 @@ pub fn download(
 }
 
 const INDEX: &str = "index.json";
+const COVERS: &str = "covers";
+
+/// Keeps a copy of a downloaded song's cover next to the downloads, so it
+/// shows offline and after the picture cache is cleared: the cover file it
+/// already has (server and library songs), or the online cover. Songs of an
+/// album share one file. None if there is no cover.
+pub fn save_cover(dir: &Path, t: &Track) -> Option<PathBuf> {
+    let covers = dir.join(COVERS);
+    let local = t.cover.as_ref().filter(|p| p.is_file());
+    let source = match (local, &t.art_url) {
+        (Some(p), _) => p.to_string_lossy().into_owned(),
+        (None, Some(url)) => url.clone(),
+        (None, None) => return None,
+    };
+    let stem = md5_hex(source.as_bytes());
+    if let Some(existing) = ["jpg", "png", "webp"].iter().map(|x| covers.join(format!("{stem}.{x}"))).find(|p| p.is_file()) {
+        return Some(existing);
+    }
+    let data = match local {
+        Some(p) => std::fs::read(p).ok()?,
+        None => crate::servers::fetch_image(t.art_url.as_deref()?).ok()?,
+    };
+    let ext = if data.starts_with(&[0x89, b'P', b'N', b'G']) {
+        "png"
+    } else if data.get(8..12) == Some(b"WEBP") {
+        "webp"
+    } else if data.starts_with(&[0xFF, 0xD8]) {
+        "jpg"
+    } else {
+        return None;
+    };
+    std::fs::create_dir_all(&covers).ok()?;
+    let target = covers.join(format!("{stem}.{ext}"));
+    std::fs::write(&target, &data).ok()?;
+    Some(target)
+}
+
+/// Deletes saved covers no downloaded song uses any more.
+fn prune_covers(dir: &Path, kept: &[Track]) {
+    let used: std::collections::HashSet<&Path> = kept.iter().filter_map(|t| t.cover.as_deref()).collect();
+    let Ok(entries) = std::fs::read_dir(dir.join(COVERS)) else { return };
+    for e in entries.flatten() {
+        if !used.contains(e.path().as_path()) {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
+}
 
 /// The downloaded songs' details (newest first), so they can be listed and
 /// played offline — also online songs, which aren't in the library.
@@ -212,10 +260,20 @@ pub fn remember(dir: &Path, t: &Track) -> Result<()> {
     save_index(dir, &all)
 }
 
+/// Gives an indexed song its saved cover (keeps the list's order).
+pub fn set_cover(dir: &Path, key: &Path, cover: &Path) -> Result<()> {
+    let mut all = load_index(dir);
+    for t in all.iter_mut().filter(|t| t.path == key) {
+        t.cover = Some(cover.to_path_buf());
+    }
+    save_index(dir, &all)
+}
+
 /// Removes songs from the index (after their files were deleted).
 pub fn forget(dir: &Path, keys: &[&Path]) -> Result<()> {
     let mut all = load_index(dir);
     all.retain(|x| !keys.contains(&x.path.as_path()));
+    prune_covers(dir, &all);
     save_index(dir, &all)
 }
 
@@ -264,7 +322,17 @@ mod tests {
         assert_eq!(listed.len(), 1, "songs without a file are left out");
         assert_eq!(listed[0].title, "Song");
         assert_eq!(listed[0].stream_url, None, "no server tokens in the index");
+        // Covers: copied from the song's own cover file, shared, pruned.
+        let art = dir.join("art.png");
+        std::fs::write(&art, [0x89, b'P', b'N', b'G', 0, 0]).unwrap();
+        let with_cover = Track { cover: Some(art.clone()), ..t.clone() };
+        let saved = save_cover(&dir, &with_cover).expect("cover saved");
+        assert!(saved.starts_with(dir.join(COVERS)) && saved.extension().unwrap() == "png");
+        assert_eq!(save_cover(&dir, &with_cover), Some(saved.clone()), "one file per cover");
+        remember(&dir, &Track { cover: Some(saved.clone()), ..t.clone() }).unwrap();
+        assert_eq!(load_index(&dir)[0].cover.as_ref(), Some(&saved));
         forget(&dir, &[key]).unwrap();
+        assert!(!saved.exists(), "unused covers are deleted");
         assert!(load_index(&dir).is_empty());
         assert_eq!(delete_all(&dir), 1);
         assert_eq!(file(&dir, key), None);

@@ -27,6 +27,9 @@ pub struct Track {
     /// only when its artist allows downloads. Server songs download their
     /// stream (the original file) instead.
     pub download_url: Option<String>,
+    /// Online music: the cover's address (several, one per line, are tried
+    /// in turn), so a downloaded song keeps its cover.
+    pub art_url: Option<String>,
 }
 
 impl Track {

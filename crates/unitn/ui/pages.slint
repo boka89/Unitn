@@ -445,6 +445,8 @@ export component TrackRow inherits Rectangle {
     in property <TrackItem> item;
     in property <bool> current;
     in property <bool> show-album: true;
+    /// A small cover after the number (Downloads).
+    in property <bool> show-art: false;
     /// Every second row gets a subtle stripe (Apple Music style).
     in property <bool> striped: false;
     in property <bool> show-menu: true;
@@ -753,6 +755,30 @@ export component TrackRow inherits Rectangle {
                 x: parent.width - self.width;
                 y: (parent.height - self.height) / 2;
                 colorize: Theme.accent;
+            }
+        }
+        if root.show-art: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: root.cozy ? 24px : 36px;
+                height: self.width;
+                border-radius: 4px;
+                clip: true;
+                background: Theme.border;
+                if root.item.has-art: Image {
+                    width: parent.width;
+                    height: parent.height;
+                    source: root.item.art;
+                    image-fit: cover;
+                }
+                if !root.item.has-art: Image {
+                    source: @image-url("icons/song.svg");
+                    width: parent.width * 0.5;
+                    height: self.width;
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    colorize: Theme.fg-muted;
+                }
             }
         }
         VerticalLayout {
@@ -3365,6 +3391,7 @@ export component DownloadsPage inherits Rectangle {
                 striped: Math.mod(i, 2) == 1;
                 current: track.key == root.current-key;
                 drag-what: "song:5:" + i;
+                show-art: true;
                 activated => { root.play-track(i); }
                 menu(x, y) => { root.track-menu(i, x, y); }
             }
