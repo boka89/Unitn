@@ -2468,7 +2468,7 @@ export component SettingsPage inherits Rectangle {
     /// Desktop: the sidebar picks one category (`section`) to show.
     in property <bool> sectioned: false;
     in property <int> section: 0;
-    changed section => { scroll.viewport-y = 0; }
+    changed section => { scroll.content-y = 0; }
 
     scroll := ScrollView {
         horizontal-scrollbar-policy: always-off;
