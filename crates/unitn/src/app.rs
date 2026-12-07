@@ -1062,6 +1062,8 @@ impl App {
             ui.set_scroll_titles(self.settings.scroll_titles);
             ui.set_keep_awake(self.settings.keep_awake);
             ui.set_np_compact_card(self.settings.np_compact_card);
+            ui.set_album_view(self.settings.album_view.clamp(0, 2));
+            ui.set_artist_view(self.settings.artist_view.clamp(0, 2));
             ui.set_fullscreen_lyrics(self.settings.fullscreen_lyrics);
             ui.set_sidebar_collapsed(self.settings.sidebar_collapsed);
             ui.set_dup_hide(self.settings.hide_duplicates);
@@ -6427,6 +6429,26 @@ impl App {
         }
     }
 
+    /// Phone: how Albums (`artists` false) or Artists show their items:
+    /// 0 large covers, 1 medium covers, 2 a list.
+    pub fn set_library_view(&mut self, artists: bool, mode: i32) {
+        let mode = mode.clamp(0, 2);
+        if artists {
+            self.settings.artist_view = mode;
+        } else {
+            self.settings.album_view = mode;
+        }
+        self.save_settings();
+        log(format!("view: {} {}", if artists { "artists" } else { "albums" }, ["large", "medium", "list"][mode as usize]));
+        if let Some(ui) = self.ui() {
+            if artists {
+                ui.set_artist_view(mode);
+            } else {
+                ui.set_album_view(mode);
+            }
+        }
+    }
+
     pub fn set_np_compact_card(&mut self, on: bool) {
         self.settings.np_compact_card = on;
         self.save_settings();
@@ -7394,6 +7416,8 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_accent_changed, |a, i| a.set_accent(i));
     on!(on_keep_awake_changed, |a, on| a.set_keep_awake(on));
     on!(on_np_compact_card_changed, |a, on| a.set_np_compact_card(on));
+    on!(on_album_view_changed, |a, mode| a.set_library_view(false, mode));
+    on!(on_artist_view_changed, |a, mode| a.set_library_view(true, mode));
     on!(on_sidebar_collapsed_changed, |a, on| a.set_sidebar_collapsed(on));
     ui.on_open_link(|url| {
         // Only the app's own pages and the online services' key pages.

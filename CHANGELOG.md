@@ -2,6 +2,26 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 1.1.1 — Android test build (not released)
+
+On a phone:
+
+- **Albums and Artists have three views**: large covers (two a row, as before), medium covers
+  (three a row) and a list with a small cover next to the title and artist. The button next to
+  the sort order switches; each page remembers its choice.
+- **Song / Album / Artist / Q / Playlist are back at the top**, and the **⋮** at the end of the
+  same row chooses which music they show: All, Phone or one of your servers. The separate
+  All / Phone / server row is gone.
+- **Search** has its own raised button in the middle of the tabs (a microphone held like a
+  magnifying glass). On Radio and Podcasts it searches stations and podcasts, everywhere else
+  your music.
+- **Swiping the player down** (or Back) returns to the screen it was opened from.
+- **The visualizer** has small arrows in its top corners that change the style (its name shows
+  for 5 seconds after a tap), and tall, narrow arrows at its sides for the next / previous song
+  swipe; the one you swipe towards lights up.
+- **Full screen** also changes the song with a swipe left or right.
+- The visualizer's style name was wrong for Blocks, Rings, Mountains and Bloom.
+
 ## 1.1.0 — 2026-12-06
 
 - **Accent colours**: Settings → Appearance → **Accent colour** offers 13 colours (Indigo, the

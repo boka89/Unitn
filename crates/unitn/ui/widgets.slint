@@ -1367,7 +1367,7 @@ export component VizControls inherits Rectangle {
         }
         Text {
             min-width: 96px;
-            text: root.names[Math.mod(root.style, 5)];
+            text: root.names[Math.mod(root.style, root.names.length)];
             color: Theme.fg;
             font-size: 12px;
             font-weight: 700;
