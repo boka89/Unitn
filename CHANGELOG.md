@@ -9,12 +9,13 @@ On a phone:
 - **Albums and Artists have three views**: large covers (two a row, as before), medium covers
   (three a row) and a list with a small cover next to the title and artist. The button next to
   the sort order switches; each page remembers its choice.
-- **Song / Album / Artist / Q / Playlist are back at the top**, and the **⋮** at the end of the
-  same row chooses which music they show: All, Phone or one of your servers. The separate
-  All / Phone / server row is gone.
-- **Search** has its own raised button in the middle of the tabs (a microphone held like a
-  magnifying glass). On Radio and Podcasts it searches stations and podcasts, everywhere else
-  your music.
+- **A new menu at the bottom**: two slim rows of icons, Artist, Album, Radio, Podcasts and Q
+  (the queue), Playlists, Statistics, Settings, four on each side of a raised **Search** button
+  (a microphone held like a magnifying glass). Search opens the songs with the search box; on
+  Radio and Podcasts it searches stations and podcasts. The Song / Album / Artist / Q /
+  Playlist chips and the All / Phone / server row are gone; the page title says where you are.
+- **⋮** at the top of Songs, Albums and Artists chooses which music they show: All, Phone or
+  one of your servers.
 - **Swiping the player down** (or Back) returns to the screen it was opened from.
 - **The visualizer** has small arrows in its top corners that change the style (its name shows
   for 5 seconds after a tap), and tall, narrow arrows at its sides for the next / previous song
