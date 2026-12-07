@@ -1605,8 +1605,9 @@ export component AppWindow inherits Window {
                                             icon: root.source-selected == i + 2 ? @image-url("icons/check.svg") : @image-url("");
                                             clicked => { root.select-source(i + 2); }
                                         }
+                                        // No servers yet: where to add one (lined up with the names).
                                         if root.source-names.length == 0: Text {
-                                            x: 10px;
+                                            x: 36px;
                                             height: 30px;
                                             text: "Add a server in Settings";
                                             color: Theme.fg-muted;
