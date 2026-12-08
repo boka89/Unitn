@@ -134,11 +134,13 @@ tap 987 133 2; shot phone-source-menu; tap 540 1500 1
 tap $SEARCH_X $SEARCH_Y 3; shot phone-search; tap 1010 134 2  # the Search button: Songs with the search box
 shot phone-songs
 tap 1006 282 2; shot phone-song-menu; tap 300 1500 1          # "…" menu, closed by a tap outside
-# Songs: long press picks a song (the "Add to Playlist…" bar appears above
+# Songs: long press opens the song's menu at the finger; its "Select"
+# (third row) picks the song (the "Add to Playlist…" bar appears above
 # the list and moves the rows down), Back lets it go again. Then swipes:
 # right = play next, left = end of the queue, each with a short bubble.
-adb shell input swipe 500 423 500 423 900; sleep 1; shot phone-songs-picked
-check "long press picks a song" logged "songs: 1 picked"
+adb shell input swipe 500 423 500 423 900; sleep 1.5; shot phone-songs-hold-menu
+tap 336 728 1; shot phone-songs-picked
+check "long press menu, Select picks a song" logged "songs: 1 picked"
 tap 733 260 2; shot phone-songs-add-to-playlist; tap 300 1900 1
 adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell input swipe 150 282 850 282 250; sleep 0.3; shot phone-songs-swiped-right
