@@ -2,6 +2,17 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 1.1.3 — Android test build (not released)
+
+- **Equalizer** (phone): with 10 bands on a narrow phone the sliders get a little narrower, so
+  no sliver of a slider shows at the edge (or on the curve page). Faint level lines run behind
+  the sliders at 0, ±3, ±6, ±9 and ±12 dB (0 dB a little brighter). Reset is an icon, so the
+  title row fits.
+- **Podcast playlists also on Windows, macOS and Linux**: the playlist button next to each
+  episode saves it to a podcast playlist; the sidebar shows them with their own icon. Dragging
+  episodes onto a music playlist (or songs onto a podcast playlist) is refused; dropped on **+**
+  they make a new podcast playlist.
+
 ## 1.1.2 — Android test build (not released)
 
 On a phone:

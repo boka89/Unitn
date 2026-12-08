@@ -967,8 +967,10 @@ component RetroSlider inherits Rectangle {
     in property <string> label;
     in property <bool> lit: true;
     callback changed(float);
+    /// Narrower on a phone with all 10 bands.
+    in property <length> slider-width: 34px;
 
-    width: 34px;
+    width: root.slider-width;
     property <length> groove-top: 18px;
     property <length> groove-h: self.height - 40px;
     property <float> frac: (12 - Math.max(-12, Math.min(12, root.value))) / 24;
@@ -1477,7 +1479,7 @@ export component PhoneEqPanel inherits Rectangle {
         spacing: 8px;
         HorizontalLayout {
             height: 24px;
-            spacing: 6px;
+            spacing: 5px;
             RetroButton {
                 text: "ON";
                 has-led: true;
@@ -1493,8 +1495,10 @@ export component PhoneEqPanel inherits Rectangle {
                 clicked => { root.bands-changed(root.bands == 8 ? 10 : 8); }
             }
             Rectangle { horizontal-stretch: 1; }
+            // Reset as an icon, so the row fits a narrow phone.
             RetroButton {
-                text: "RESET";
+                icon: @image-url("icons/refresh.svg");
+                has-icon: true;
                 clicked => { root.reset(); }
             }
             RetroButton {
@@ -1522,17 +1526,34 @@ export component PhoneEqPanel inherits Rectangle {
                     width: pager.width * 2;
                     height: pager.height;
                     animate x { duration: pager-swipe.swiping ? 0ms : 220ms; easing: ease-out; }
-                    // Page 1: the bands, spread over the whole width.
-                    HorizontalLayout {
+                    // Page 1: the bands, spread over the whole width, kept
+                    // inside it (10 bands on a narrow phone get narrower).
+                    Rectangle {
                         x: 0px;
                         width: pager.width;
                         height: parent.height;
-                        alignment: space-between;
+                        clip: true;
+                        // Level lines across the bands: 0 dB, then ±3, 6,
+                        // 9 and 12 dB, fainter (the sliders' groove is 18px
+                        // from the top and 40px shorter than the page).
+                        for k in 9: Rectangle {
+                            x: 0px;
+                            y: 18px + (pager.height - 40px) * k / 8;
+                            width: parent.width;
+                            height: 1px;
+                            background: k == 4 ? (Theme.dark ? #ffffff38 : #00000038) : (Theme.dark ? #ffffff14 : #00000014);
+                        }
+                        HorizontalLayout {
+                            width: parent.width;
+                            height: parent.height;
+                            alignment: space-between;
                         for k in root.bands: RetroSlider {
+                            slider-width: Math.min(34px, pager.width / root.bands);
                             value: root.gains[k + root.first];
                             label: root.labels[k + root.first];
                             lit: root.enabled;
                             changed(v) => { root.band-changed(k + root.first, v); }
+                        }
                         }
                     }
                     // Page 2: the response curve "LCD".
