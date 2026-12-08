@@ -2,7 +2,11 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
-## 1.1.3 — Android test build (not released)
+## 1.2.0 — 2026-12-08
+
+Collects the Android test builds 1.1.1 to 1.1.3 below.
+
+### 1.1.3 — Android test build
 
 - **Equalizer** (phone): with 10 bands on a narrow phone the sliders get a little narrower, so
   no sliver of a slider shows at the edge (or on the curve page). Faint level lines run behind
@@ -13,7 +17,7 @@ Older versions: see the [changelog on the website](https://unitn.bokors.net/chan
   episodes onto a music playlist (or songs onto a podcast playlist) is refused; dropped on **+**
   they make a new podcast playlist.
 
-## 1.1.2 — Android test build (not released)
+### 1.1.2 — Android test build
 
 On a phone:
 
@@ -34,7 +38,7 @@ On a phone:
   previous song's in; the cover slides inside its frame at the same time (it stays when the
   album doesn't change). A swipe to the right always goes to the previous song.
 
-## 1.1.1 — Android test build (not released)
+### 1.1.1 — Android test build
 
 On a phone:
 
