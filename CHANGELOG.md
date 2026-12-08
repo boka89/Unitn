@@ -2,6 +2,65 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 1.2.0 — 2026-12-08
+
+Collects the Android test builds 1.1.1 to 1.1.3 below.
+
+### 1.1.3 — Android test build
+
+- **Equalizer** (phone): with 10 bands on a narrow phone the sliders get a little narrower, so
+  no sliver of a slider shows at the edge (or on the curve page). Faint level lines run behind
+  the sliders at 0, ±3, ±6, ±9 and ±12 dB (0 dB a little brighter). Reset is an icon, so the
+  title row fits.
+- **Podcast playlists also on Windows, macOS and Linux**: the playlist button next to each
+  episode saves it to a podcast playlist; the sidebar shows them with their own icon. Dragging
+  episodes onto a music playlist (or songs onto a podcast playlist) is refused; dropped on **+**
+  they make a new podcast playlist.
+
+### 1.1.2 — Android test build
+
+On a phone:
+
+- **Equalizer**: opening it hides the song's details, so it fits the screen. It shows **8
+  bands** by default (62 Hz … 8 kHz; 31 Hz and 16 kHz follow their neighbours), or all 10 with
+  the **8 BANDS / 10 BANDS** button. The sliders fill the panel; **swipe sideways** for the
+  response curve. The master (preamp) is a horizontal slider under the bands.
+- **A podcast's page** has a compact header, as tall as the show's cover (now the same size as
+  in the list of shows). **▾** drops down the whole summary.
+- **Podcast playlists**: the playlist button next to every episode (or a long press on it)
+  saves it to a podcast playlist, such as a new **Listen Later**. Podcast playlists have their
+  own icon and take episodes only; music playlists take no episodes. Episodes played from one
+  continue where they were left. Playlists that held only episodes become podcast playlists.
+- **Long press** a song, an album or an artist (Songs, Albums, Artists, an album's songs,
+  playlists) for its menu: Play next, Add to queue, add to a playlist… On Songs, **Select**
+  in that menu starts picking several songs (a long press then picks, as before).
+- **Swiping left or right on Now Playing** slides the title and artist out and the next or
+  previous song's in; the cover slides inside its frame at the same time (it stays when the
+  album doesn't change). A swipe to the right always goes to the previous song.
+
+### 1.1.1 — Android test build
+
+On a phone:
+
+- **Albums and Artists have three views**: large covers (two a row, as before), medium covers
+  (three a row) and a list with a small cover next to the title and artist. The button next to
+  the sort order switches; each page remembers its choice.
+- **A new menu at the bottom**: two slim rows of icons, Artist, Album, Radio, Podcasts and Q
+  (the queue), Playlists, Statistics, Settings, four on each side of a raised **Search** button
+  (a magnifying glass in the accent colour). Search opens the songs with the search box; on
+  Radio and Podcasts it searches stations and podcasts. The Song / Album / Artist / Q /
+  Playlist chips, the All / Phone / server row and the Player / Queue / Playlists / Sources
+  chips on Now Playing are gone; the page title says where you are.
+- **⋮** at the top of Songs, Albums and Artists chooses which music they show: All, Phone or
+  one of your servers, and **Browse sources…** opens the folders, servers, online music and
+  downloads.
+- **Swiping the player down** (or Back) returns to the screen it was opened from.
+- **The visualizer** has small arrows in its top corners that change the style (its name shows
+  for 5 seconds after a tap), and tall, narrow arrows at its sides for the next / previous song
+  swipe; the one on the side you swipe to lights up.
+- **Full screen** also changes the song with a swipe left or right.
+- The visualizer's style name was wrong for Blocks, Rings, Mountains and Bloom.
+
 ## 1.1.0 — 2026-12-06
 
 - **Accent colours**: Settings → Appearance → **Accent colour** offers 13 colours (Indigo, the

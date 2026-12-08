@@ -8,7 +8,7 @@ free music from **Jamendo** and **Audius**, thousands of internet radio stations
 
 **Website and downloads: [unitn.bokors.net](https://unitn.bokors.net)**
 
-> Status: v1.1.0. Feedback and contributions welcome.
+> Status: v1.2.0. Feedback and contributions welcome.
 
 ![Unitn playing an album, dark theme](docs/screenshots/dark-playing.png)
 

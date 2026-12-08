@@ -147,6 +147,8 @@ export component SourceBadge inherits Rectangle {
 export struct PlaylistItem {
     name: string,
     info: string,
+    /// A podcast playlist (episodes only).
+    podcast: bool,
 }
 
 export struct QueueEntry {
@@ -296,6 +298,43 @@ export component DragSource inherits DragArea {
     drag-image-offset-x: -8;
     drag-image-offset-y: -8;
     changed dragging => { Dnd.active = self.dragging; }
+}
+
+/// A touch area that also reports a long press (Android: the item's menu).
+/// The release after a long press is no click: check `was-held` in
+/// `clicked`.
+export component HoldArea inherits TouchArea {
+    /// Long pressed, at this window position.
+    callback held(length, length);
+    in property <bool> hold-enabled: true;
+    out property <bool> was-held: false;
+    property <bool> holding: false;
+    Timer {
+        interval: 450ms;
+        running: root.holding;
+        triggered => {
+            root.holding = false;
+            root.was-held = true;
+            root.held(root.absolute-position.x + root.pressed-x, root.absolute-position.y + root.pressed-y);
+        }
+    }
+    pointer-event(event) => {
+        if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+            root.was-held = false;
+            root.holding = root.hold-enabled;
+        }
+        if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+            root.holding = false;
+        }
+    }
+    moved => {
+        if (self.pressed && (Math.abs((self.mouse-x - self.pressed-x) / 1px) > 10 || Math.abs((self.mouse-y - self.pressed-y) / 1px) > 10)) {
+            root.holding = false;
+        }
+    }
+    changed pressed => {
+        if (!self.pressed) { root.holding = false; }
+    }
 }
 
 /// Accepts drags started in Unitn; `hot` while one hovers over it.
@@ -928,8 +967,10 @@ component RetroSlider inherits Rectangle {
     in property <string> label;
     in property <bool> lit: true;
     callback changed(float);
+    /// Narrower on a phone with all 10 bands.
+    in property <length> slider-width: 34px;
 
-    width: 34px;
+    width: root.slider-width;
     property <length> groove-top: 18px;
     property <length> groove-h: self.height - 40px;
     property <float> frac: (12 - Math.max(-12, Math.min(12, root.value))) / 24;
@@ -1294,6 +1335,331 @@ export component EqPanel inherits Rectangle {
     }
 }
 
+/// Horizontal version of the equalizer's slider (the phone's master).
+component RetroHSlider inherits Rectangle {
+    in property <float> value;     // -12 … +12 dB
+    in property <string> label;
+    in property <bool> lit: true;
+    callback changed(float);
+
+    height: 34px;
+    property <length> label-w: 58px;
+    property <length> value-w: 52px;
+    property <length> groove-x: root.label-w + 8px;
+    property <length> groove-w: self.width - root.label-w - root.value-w - 16px;
+    property <float> frac: (Math.max(-12, Math.min(12, root.value)) + 12) / 24;
+    property <length> knob-x: root.groove-x + root.frac * root.groove-w;
+    property <bool> active: touch.pressed;
+
+    Text {
+        x: 0px;
+        width: root.label-w;
+        height: parent.height;
+        text: root.label;
+        color: Theme.fg-muted;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        vertical-alignment: center;
+    }
+    // Groove (inset); lit from the left up to the knob.
+    Rectangle {
+        x: root.groove-x;
+        y: (parent.height - self.height) / 2;
+        width: root.groove-w;
+        height: 8px;
+        border-radius: 2px;
+        background: Theme.dark ? #07070b : #b9b9c6;
+        border-width: 1px;
+        border-color: Theme.dark ? #000000 : #9a9aa8;
+        clip: true;
+        Rectangle {
+            x: 0px;
+            width: root.knob-x - root.groove-x;
+            height: parent.height;
+            opacity: root.lit ? 1 : 0.28;
+            background: Theme.viz-line;
+        }
+        // The 0 dB mark.
+        Rectangle {
+            x: parent.width / 2;
+            width: 1px;
+            height: parent.height;
+            background: #ffffff40;
+        }
+    }
+    // Knob.
+    Rectangle {
+        x: root.knob-x - self.width / 2;
+        y: (parent.height - self.height) / 2;
+        width: 13px;
+        height: 26px;
+        border-radius: 3px;
+        background: root.active
+            ? @linear-gradient(90deg, #ffffff 0%, #d4d4de 45%, #9d9dab 100%)
+            : @linear-gradient(90deg, #f2f2f7 0%, #c4c4cf 45%, #8a8a98 100%);
+        border-width: 1px;
+        border-color: #00000070;
+        drop-shadow-blur: 3px;
+        drop-shadow-offset-y: 1px;
+        drop-shadow-color: #00000070;
+        Rectangle {
+            width: 1px;
+            height: 14px;
+            background: #00000055;
+        }
+    }
+    Text {
+        x: parent.width - root.value-w;
+        width: root.value-w;
+        height: parent.height;
+        text: (root.value > 0.05 ? "+" : "") + Math.round(root.value * 2) / 2 + " dB";
+        color: Theme.fg;
+        font-size: 11px;
+        font-weight: 700;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        x: root.groove-x - 10px;
+        width: root.groove-w + 20px;
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                root.changed(Math.max(-12, Math.min(12, (self.mouse-x - 10px) / root.groove-w * 24 - 12)));
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                root.changed(Math.max(-12, Math.min(12, (self.mouse-x - 10px) / root.groove-w * 24 - 12)));
+            }
+        }
+        double-clicked => { root.changed(0); }
+    }
+}
+
+/// Phone: the equalizer fitted to the screen's width. 8 bands by default
+/// (62 Hz … 8 kHz; the 31 Hz and 16 kHz bands follow their neighbours) or
+/// all 10, the response curve a swipe to the side, and the master (preamp)
+/// as a horizontal slider below.
+export component PhoneEqPanel inherits Rectangle {
+    in property <bool> enabled;
+    in property <[float]> gains;
+    in property <float> preamp;
+    in property <int> preset;
+    in property <string> curve;
+    /// 8 or 10.
+    in property <int> bands: 8;
+    callback toggle(bool);
+    callback band-changed(int, float);
+    callback preamp-changed(float);
+    callback preset-selected(int);
+    callback bands-changed(int);
+    callback reset();
+    callback close();
+    callback curve-aspect(float);
+
+    property <[string]> labels: ["31", "62", "125", "250", "500", "1K", "2K", "4K", "8K", "16K"];
+    property <[string]> presets: ["Flat", "Bass Boost", "Treble Boost", "Vocal", "Rock", "Pop", "Jazz", "Classical", "Electronic", "Loudness", "Acoustic", "Dance", "Hip-Hop", "Techno"];
+    /// 8 bands show the 10-band equalizer's middle eight.
+    property <int> first: root.bands == 8 ? 1 : 0;
+
+    border-radius: 14px;
+    background: Theme.dark
+        ? @linear-gradient(180deg, #2c2c38 0%, #1d1d25 18%, #17171e 100%)
+        : @linear-gradient(180deg, #fdfdff 0%, #ececf2 18%, #dcdce5 100%);
+    border-width: 1px;
+    border-color: Theme.dark ? #3a3a48 : #b9b9c7;
+    drop-shadow-blur: 18px;
+    drop-shadow-color: #00000040;
+
+    VerticalLayout {
+        padding: 10px;
+        padding-top: 8px;
+        spacing: 8px;
+        HorizontalLayout {
+            height: 24px;
+            spacing: 5px;
+            RetroButton {
+                text: "ON";
+                has-led: true;
+                led: root.enabled;
+                clicked => { root.toggle(!root.enabled); }
+            }
+            presets-button := RetroButton {
+                text: (root.preset >= 0 ? root.presets[root.preset] : "Custom") + "  ▾";
+                clicked => { presets-popup.show(); }
+            }
+            RetroButton {
+                text: root.bands == 8 ? "8 BANDS" : "10 BANDS";
+                clicked => { root.bands-changed(root.bands == 8 ? 10 : 8); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            // Reset as an icon, so the row fits a narrow phone.
+            RetroButton {
+                icon: @image-url("icons/refresh.svg");
+                has-icon: true;
+                clicked => { root.reset(); }
+            }
+            RetroButton {
+                icon: @image-url("icons/close.svg");
+                has-icon: true;
+                clicked => { root.close(); }
+            }
+        }
+        // The bands fill the panel; a sideways swipe shows the response
+        // curve instead (and back). The dots below tell which is shown.
+        pager := Rectangle {
+            vertical-stretch: 1;
+            min-height: 150px;
+            clip: true;
+            property <int> shown: 0;
+            property <length> drag: pager-swipe.swiping ? Math.max(-self.width, Math.min(self.width,
+                pager-swipe.current-position.x - pager-swipe.pressed-position.x)) : 0px;
+            property <length> offset: -self.shown * self.width + (self.shown == 0 ? Math.min(0px, self.drag) : Math.max(0px, self.drag));
+            pager-swipe := SwipeGestureHandler {
+                handle-swipe-left: pager.shown == 0;
+                handle-swipe-right: pager.shown == 1;
+                swiped => { pager.shown = pager.shown == 0 ? 1 : 0; }
+                Rectangle {
+                    x: pager.offset;
+                    width: pager.width * 2;
+                    height: pager.height;
+                    animate x { duration: pager-swipe.swiping ? 0ms : 220ms; easing: ease-out; }
+                    // Page 1: the bands, spread over the whole width, kept
+                    // inside it (10 bands on a narrow phone get narrower).
+                    Rectangle {
+                        x: 0px;
+                        width: pager.width;
+                        height: parent.height;
+                        clip: true;
+                        // Level lines across the bands: 0 dB, then ±3, 6,
+                        // 9 and 12 dB, fainter (the sliders' groove is 18px
+                        // from the top and 40px shorter than the page).
+                        for k in 9: Rectangle {
+                            x: 0px;
+                            y: 18px + (pager.height - 40px) * k / 8;
+                            width: parent.width;
+                            height: 1px;
+                            background: k == 4 ? (Theme.dark ? #ffffff38 : #00000038) : (Theme.dark ? #ffffff14 : #00000014);
+                        }
+                        HorizontalLayout {
+                            width: parent.width;
+                            height: parent.height;
+                            alignment: space-between;
+                        for k in root.bands: RetroSlider {
+                            slider-width: Math.min(34px, pager.width / root.bands);
+                            value: root.gains[k + root.first];
+                            label: root.labels[k + root.first];
+                            lit: root.enabled;
+                            changed(v) => { root.band-changed(k + root.first, v); }
+                        }
+                        }
+                    }
+                    // Page 2: the response curve "LCD".
+                    Rectangle {
+                        x: pager.width + 2px;
+                        width: pager.width - 4px;
+                        height: parent.height;
+                        border-radius: 8px;
+                        background: Theme.dark ? #05060a : #1b1d24;
+                        border-width: 1px;
+                        border-color: #000000;
+                        clip: true;
+                        for k in 5: Rectangle {
+                            y: parent.height * (k + 1) / 6;
+                            height: 1px;
+                            background: k == 2 ? #ffffff30 : #ffffff10;
+                        }
+                        for k in 9: Rectangle {
+                            x: parent.width * (k + 1) / 10;
+                            width: 1px;
+                            background: #ffffff0c;
+                        }
+                        Path {
+                            x: 8px;
+                            y: 20px;
+                            width: parent.width - 16px;
+                            height: parent.height - 28px;
+                            init => { root.curve-aspect(self.width / Math.max(1px, self.height)); }
+                            changed width => { root.curve-aspect(self.width / Math.max(1px, self.height)); }
+                            changed height => { root.curve-aspect(self.width / Math.max(1px, self.height)); }
+                            viewbox-width: 100 * self.width / Math.max(1px, self.height);
+                            viewbox-height: 100;
+                            commands: root.curve;
+                            stroke: root.enabled ? Theme.viz-line : #ffffff40;
+                            stroke-width: 2px;
+                        }
+                        Text {
+                            x: 8px;
+                            y: 6px;
+                            text: root.enabled ? "RESPONSE" : "BYPASSED";
+                            color: root.enabled ? Theme.accent-on-dark : #ffffff60;
+                            font-size: 9px;
+                            font-weight: 800;
+                            letter-spacing: 2px;
+                        }
+                    }
+                }
+            }
+        }
+        // Which page is shown (tap a dot to switch).
+        HorizontalLayout {
+            height: 10px;
+            alignment: center;
+            spacing: 8px;
+            for k in 2: Rectangle {
+                width: 8px;
+                height: 8px;
+                border-radius: 4px;
+                background: pager.shown == k ? Theme.accent : Theme.fg-muted.transparentize(0.6);
+                TouchArea {
+                    clicked => { pager.shown = k; }
+                }
+            }
+        }
+        Rectangle { height: 1px; background: Theme.dark ? #3a3a48 : #c4c4d0; }
+        RetroHSlider {
+            value: root.preamp;
+            label: "MASTER";
+            lit: root.enabled;
+            changed(v) => { root.preamp-changed(v); }
+        }
+    }
+
+    presets-popup := PopupWindow {
+        x: presets-button.x + 8px;
+        y: 36px;
+        width: 170px;
+        Rectangle {
+            border-radius: 10px;
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.border;
+            drop-shadow-blur: 16px;
+            drop-shadow-color: #00000050;
+            VerticalLayout {
+                padding: 5px;
+                for name[i] in root.presets: Rectangle {
+                    height: 30px;
+                    border-radius: 6px;
+                    background: i == root.preset ? Theme.accent-soft : transparent;
+                    Text {
+                        x: 10px;
+                        text: name;
+                        color: Theme.fg;
+                        font-size: 13px;
+                        font-weight: i == root.preset ? 700 : 400;
+                    }
+                    TouchArea {
+                        clicked => { root.preset-selected(i); }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Visualizer controls, the same in the Now Playing card and in full
 /// screen: previous / next style, the style name, and full screen on/off.
 /// Watches the mouse over an area: `active` turns on when the mouse moves
@@ -1367,7 +1733,7 @@ export component VizControls inherits Rectangle {
         }
         Text {
             min-width: 96px;
-            text: root.names[Math.mod(root.style, 5)];
+            text: root.names[Math.mod(root.style, root.names.length)];
             color: Theme.fg;
             font-size: 12px;
             font-weight: 700;

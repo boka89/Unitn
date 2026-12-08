@@ -135,9 +135,35 @@ export component AppWindow inherits Window {
     in-out property <int> before-player: 2;
     /// Now Playing's back: to where the music playing now was started.
     callback now-playing-back();
+    /// Phone: closes Now Playing (a swipe down, Back) to the screen it was
+    /// opened from.
+    function close-player() {
+        root.music-group = root.before-player-music;
+        root.np-group = false;
+        root.page = root.before-player == 6 ? root.music-page : root.before-player;
+    }
     property <bool> before-player-music: false;
     /// Phone: the search box is shown instead of the page title.
     property <bool> search-open: false;
+    /// Phone: how Albums and Artists show their items: 0 large covers (two
+    /// a row), 1 medium covers (three a row), 2 a list with small covers.
+    in property <int> album-view: 0;
+    in property <int> artist-view: 0;
+    callback album-view-changed(int);
+    callback artist-view-changed(int);
+    property <int> view-mode: root.page == 1 ? root.artist-view : root.album-view;
+    function set-view-mode(mode: int) {
+        if (root.page == 1) { root.artist-view-changed(mode); } else { root.album-view-changed(mode); }
+    }
+    /// Phone: the search button in the middle of the menu. Radio and
+    /// Podcasts search their own lists; everywhere else it opens the Songs
+    /// (all of them until something is typed) with the search box.
+    function open-search() {
+        root.music-group = false;
+        if (root.page != 3 && root.page != 10) { root.page = 2; }
+        root.search-open = true;
+        search.focus-input();
+    }
     /// Phone: the Music view last shown (0 albums, 1 artists, 2 songs);
     /// the Music tab opens it again.
     property <int> music-page: 2;
@@ -147,17 +173,8 @@ export component AppWindow inherits Window {
     /// Phone: Music's Song, Album, Artist, Playlist and Queue views, with their
     /// chips (at the bottom, above the player bar).
     property <bool> music-chips: root.phone && (root.page == 0 || root.page == 1 || root.page == 2 || (root.music-group && (root.page == 4 || root.page == 11 || root.page == 8)));
-    /// Phone: Now Playing, Queue, Playlists (also from the Playlists tab) or
-    /// Sources, with the Player / Queue / Playlists / Sources chips.
-    property <bool> np-chips: root.phone && !root.music-chips && (root.page == 6 || root.page == 4 || root.page == 12 || root.page == 11 || root.page == 8);
     /// Phone: a server's albums (page 9) were opened from Sources, not Settings.
     property <bool> server-from-sources: false;
-    /// Phone: which bottom tab is lit (-1: none).
-    property <int> active-tab: root.music-chips || (root.page == 5 && !root.album-from-server-page) ? 0
-        : root.page == 3 ? 1
-        : root.page == 10 ? 2
-        : root.np-chips || root.page == 6 ? -1
-        : 3;
     /// Mini player: the window shrinks to a small player (cover, song,
     /// controls, volume) that stays on top of other windows.
     in property <bool> mini-player: false;
@@ -270,6 +287,29 @@ export component AppWindow inherits Window {
     in property <string> sleep-label;
     callback sleep-timer(int);
     in property <string> np-title: "Not playing";
+    /// The songs a swipe on Now Playing goes to: their title, artist and
+    /// cover, and whether they're from the playing album (the cover stays).
+    in property <bool> peek-has-next;
+    in property <string> peek-next-title;
+    in property <string> peek-next-subtitle;
+    in property <image> peek-next-cover;
+    in property <bool> peek-next-has-cover;
+    in property <bool> peek-next-same-album;
+    in property <bool> peek-has-prev;
+    in property <string> peek-prev-title;
+    in property <string> peek-prev-subtitle;
+    in property <image> peek-prev-cover;
+    in property <bool> peek-prev-has-cover;
+    in property <bool> peek-prev-same-album;
+    /// A swipe to the right on Now Playing: the previous song (never just
+    /// back to the start of this one).
+    callback previous-song();
+    // Now Playing's slide (see NowPlayingPage.slide): the swipe went far
+    // enough, the details glide the rest of the way, then the song changes.
+    property <bool> np-committing: false;
+    property <float> np-commit: 0;
+    property <int> np-slide-dir: -1;
+    property <bool> np-slide-snap: false;
     in property <string> np-subtitle;
     in property <image> np-cover;
     in property <bool> np-has-cover: false;
@@ -344,6 +384,7 @@ export component AppWindow inherits Window {
     in property <[PlaylistItem]> playlists;
     in property <int> current-playlist: -1;
     in property <string> playlist-name;
+    in property <bool> playlist-podcast;
     in property <string> playlist-info;
     in property <[TrackItem]> playlist-tracks;
     callback open-playlist(int);
@@ -492,6 +533,11 @@ export component AppWindow inherits Window {
     /// The song menu's download line: 0 none, 1 download, 2 delete the
     /// download, 3 stop downloading.
     in property <int> menu-download;
+    /// The playlists the open menu offers: podcast playlists for episodes,
+    /// music playlists for songs (the two never mix).
+    in property <[PlaylistItem]> menu-playlists;
+    /// The open menu is for podcast episodes.
+    in property <bool> menu-podcast;
     /// The Downloads page (page 15).
     in property <[TrackItem]> download-tracks;
     in property <string> download-info;
@@ -595,6 +641,9 @@ export component AppWindow inherits Window {
     callback eq-preamp-changed(float);
     callback eq-reset();
     callback eq-curve-aspect(float);
+    /// Phone: 8 (default) or 10 equalizer bands.
+    in property <int> eq-bands: 8;
+    callback eq-bands-changed(int);
     callback opacity-changed(float);
     in property <bool> glass-available: false;
     in property <bool> glass: false;
@@ -616,6 +665,11 @@ export component AppWindow inherits Window {
         } else {
             root.set-volume(root.volume-before-mute > 0.001 ? root.volume-before-mute : 0.8);
         }
+    }
+
+    /// One frame of a Now Playing slide that goes on by itself.
+    function np-dir-step(v: float) -> float {
+        return root.np-slide-dir < 0 ? Math.max(-1, v - 0.14) : Math.min(1, v + 0.14);
     }
 
     function show-track-menu(context: int, index: int, x: length, y: length) {
@@ -650,20 +704,17 @@ export component AppWindow inherits Window {
             root.page = 0;
             return true;
         }
-        // Phone: Music is the first screen; Queue and the Now Playing
-        // playlists go back to the player, a playlist to the playlists,
+        // Phone: Songs / Albums / Artists / Q / Playlists are the first
+        // screens; Queue and the Now Playing playlists go back to the player, a playlist to the playlists,
         // a server to Settings, everything else to Music.
         if (root.music-chips && root.page != 8) { return false; }
-        if (root.page == 13) {
-            root.page = 7;
-        } else if (root.page == 4 || (root.page == 11 && root.np-group)) {
+        if (root.page == 6) { root.close-player(); return true; }
+        if (root.page == 4 || (root.page == 11 && root.np-group)) {
             root.page = 6;
         } else if (root.page == 8) {
             root.page = 11;
         } else if (root.page == 9) {
             root.page = root.server-from-sources ? 12 : 7;
-        } else if (root.page == 12) {
-            root.page = 6;
         } else {
             root.page = root.music-page;
         }
@@ -1032,7 +1083,7 @@ export component AppWindow inherits Window {
                                 VerticalLayout {
                                     spacing: 2px;
                                 for pl[i] in root.playlists: NavItem {
-                                    icon: @image-url("icons/playlist.svg");
+                                    icon: pl.podcast ? @image-url("icons/podcast-playlist.svg") : @image-url("icons/playlist.svg");
                                     label: pl.name;
                                     selected: root.page == 8 && root.current-playlist == i;
                                     drop-target: true;
@@ -1167,12 +1218,8 @@ export component AppWindow inherits Window {
                         if !(root.phone && root.search-open): Text {
                             horizontal-stretch: 1;
                             min-width: 0px;
-                            text: root.phone && root.page == 0 && !root.albums-filtered ? "Music"
-                                : root.page == 0 && root.albums-filtered ? "Artist"
+                            text: root.page == 0 && root.albums-filtered ? "Artist"
                                 : root.page == 0 ? root.albums-title
-                                : root.phone && (root.page == 1 || root.page == 2) ? "Music"
-                                : root.music-chips && root.page != 8 ? "Music"
-                                // Phone: the title follows the selected chip.
                                 : root.phone && root.page == 11 ? "Playlists"
                                 : root.phone && root.page == 12 ? "Sources"
                                 : root.page == 11 ? "Playlists"
@@ -1311,50 +1358,134 @@ export component AppWindow inherits Window {
                                 }
                             }
                         }
-                        // Phone: Statistics opens from Settings.
-                        if root.phone && root.page == 7: VerticalLayout {
+                        // Phone: Albums and Artists as large covers, medium covers or a list.
+                        if root.phone && (root.page == 0 || root.page == 1) && !root.search-open: VerticalLayout {
                             alignment: center;
-                            stats-button := Rectangle {
-                                height: 36px;
-                                width: stats-row.preferred-width + 24px;
-                                border-radius: 18px;
-                                background: stats-touch.has-hover ? Theme.surface-hover : Theme.surface;
-                                border-width: 1px;
-                                border-color: Theme.border;
-                                stats-row := HorizontalLayout {
-                                    x: 12px;
-                                    spacing: 6px;
-                                    VerticalLayout {
-                                        alignment: center;
-                                        Image {
-                                            source: @image-url("icons/stats.svg");
-                                            width: 16px;
-                                            height: 16px;
-                                            colorize: Theme.fg;
+                            Rectangle {
+                                width: 40px;
+                                height: 40px;
+                                IconButton {
+                                    icon: root.view-mode == 2 ? @image-url("icons/view-list.svg")
+                                        : root.view-mode == 1 ? @image-url("icons/view-medium.svg")
+                                        : @image-url("icons/view-large.svg");
+                                    size: 40px;
+                                    icon-size: 20px;
+                                    tint: Theme.fg-muted;
+                                    clicked => { view-popup.show(); }
+                                }
+                                view-popup := PopupWindow {
+                                    x: -150px;
+                                    y: parent.height + 4px;
+                                    width: 190px;
+                                    height: view-box.preferred-height;
+                                    view-box := Rectangle {
+                                        border-radius: 12px;
+                                        background: Theme.surface;
+                                        border-width: 1px;
+                                        border-color: Theme.border;
+                                        drop-shadow-blur: 20px;
+                                        drop-shadow-color: #00000050;
+                                        VerticalLayout {
+                                            padding: 6px;
+                                            spacing: 1px;
+                                            for label[i] in ["Large covers", "Medium covers", "List"]: MenuRow {
+                                                text: label;
+                                                icon: i == root.view-mode ? @image-url("icons/check.svg") : @image-url("");
+                                                clicked => { root.set-view-mode(i); }
+                                            }
                                         }
                                     }
-                                    Text {
-                                        text: "Statistics";
-                                        color: Theme.fg;
-                                        font-size: 13px;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                                stats-touch := TouchArea {
-                                    clicked => { root.page = 13; }
                                 }
                             }
                         }
-                        // Phone: a search button that swaps the title for the search box.
-                        if root.phone && !root.search-open && root.page != 6 && root.page != 7 && root.page != 4 && root.page != 8 && root.page != 5 && root.page != 11 && root.page != 12 && root.page != 13: VerticalLayout {
-                            alignment: center;
+                        // Phone: Statistics has its own button in the menu.
+                        // Phone: searching starts from the button in the middle of the menu.
+                        // Phone: the ⋮ menu choosing which music Songs, Albums
+                        // and Artists show (all of it, the phone's, or one server's).
+                        if root.phone && (root.page == 0 || root.page == 1 || root.page == 2) && !root.search-open: Rectangle {
+                            width: 36px;
+                            property <bool> can-filter: true;
                             IconButton {
-                                icon: @image-url("icons/search.svg");
-                                size: 40px;
+                                y: (parent.height - self.height) / 2;
+                                icon: @image-url("icons/more-vert.svg");
+                                size: 36px;
                                 icon-size: 20px;
-                                clicked => {
-                                    root.search-open = true;
-                                    search.focus-input();
+                                // Accent while the views show only part of the music.
+                                tint: root.source-selected != 0 ? Theme.accent : Theme.fg-muted;
+                                enabled: parent.can-filter;
+                                clicked => { source-popup.show(); }
+                            }
+                            // A dot: a source other than "All" is chosen.
+                            if root.source-selected != 0: Rectangle {
+                                x: parent.width - 10px;
+                                y: (parent.height - 36px) / 2 + 6px;
+                                width: 7px;
+                                height: 7px;
+                                border-radius: 3.5px;
+                                background: Theme.accent;
+                            }
+                            source-popup := PopupWindow {
+                                x: parent.width - 220px;
+                                y: (parent.height + 36px) / 2 + 2px;
+                                width: 220px;
+                                height: source-box.preferred-height;
+                                source-box := Rectangle {
+                                    border-radius: 12px;
+                                    background: Theme.surface;
+                                    border-width: 1px;
+                                    border-color: Theme.border;
+                                    drop-shadow-blur: 20px;
+                                    drop-shadow-color: #00000050;
+                                    VerticalLayout {
+                                        padding: 6px;
+                                        spacing: 1px;
+                                        Text {
+                                            height: 28px;
+                                            x: 10px;
+                                            text: "SHOW MUSIC FROM";
+                                            color: Theme.fg-muted;
+                                            font-size: 11px;
+                                            font-weight: 700;
+                                            letter-spacing: 1.2px;
+                                            vertical-alignment: center;
+                                        }
+                                        MenuRow {
+                                            text: "All";
+                                            icon: root.source-selected == 0 ? @image-url("icons/check.svg") : @image-url("");
+                                            clicked => { root.select-source(0); }
+                                        }
+                                        MenuRow {
+                                            text: "Phone";
+                                            icon: root.source-selected == 1 ? @image-url("icons/check.svg") : @image-url("");
+                                            clicked => { root.select-source(1); }
+                                        }
+                                        for name[i] in root.source-names: MenuRow {
+                                            text: name;
+                                            icon: root.source-selected == i + 2 ? @image-url("icons/check.svg") : @image-url("");
+                                            clicked => { root.select-source(i + 2); }
+                                        }
+                                        // No servers yet: where to add one (lined up with the names).
+                                        if root.source-names.length == 0: HorizontalLayout {
+                                            padding-left: 36px;
+                                            Text {
+                                                height: 30px;
+                                                text: "Add a server in Settings";
+                                                color: Theme.fg-muted;
+                                                font-size: 12px;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+                                        Rectangle { height: 1px; background: Theme.border; }
+                                        // The folders, servers, online catalogs and downloads.
+                                        MenuRow {
+                                            text: "Browse sources…";
+                                            icon: @image-url("icons/server.svg");
+                                            clicked => {
+                                                root.music-group = false;
+                                                root.page = 12;
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -1431,59 +1562,6 @@ export component AppWindow inherits Window {
                         }
                     }
 
-                    // Phone: which music the Song / Album / Artist views show.
-                    if root.music-chips && (root.page == 0 || root.page == 1 || root.page == 2) && root.source-names.length > 0: Rectangle {
-                        height: 44px;
-                        clip: true;
-                        src-chip-flick := Flickable {
-                            width: parent.width;
-                            height: 32px;
-                            y: 0px;
-                            content-width: src-chip-row.preferred-width;
-                            content-height: self.height;
-                            src-chip-row := HorizontalLayout {
-                                width: src-chip-flick.content-width;
-                                height: src-chip-flick.height;
-                                padding-left: 12px;
-                                padding-right: 12px;
-                                spacing: 8px;
-                                alignment: start;
-                                Chip { text: "All"; selected: root.source-selected == 0; clicked => { root.select-source(0); } }
-                                Chip { text: "Phone"; selected: root.source-selected == 1; clicked => { root.select-source(1); } }
-                                for name[i] in root.source-names: Chip {
-                                    text: name;
-                                    selected: root.source-selected == i + 2;
-                                    clicked => { root.select-source(i + 2); }
-                                }
-                            }
-                        }
-                    }
-                    // Phone: the Now Playing screens.
-                    if root.np-chips: HorizontalLayout {
-                        padding-left: 12px;
-                        padding-right: 12px;
-                        padding-bottom: 12px;
-                        spacing: 8px;
-                        alignment: start;
-                        Chip { text: "Player"; selected: root.page == 6; clicked => { root.page = 6; } }
-                        Chip { text: "Queue"; selected: root.page == 4; clicked => { root.page = 4; } }
-                        Chip {
-                            text: "Playlists";
-                            selected: root.page == 11 || root.page == 8;
-                            clicked => {
-                                root.np-group = true;
-                                root.page = 11;
-                            }
-                        }
-                        Chip {
-                            text: "Sources";
-                            selected: root.page == 12;
-                            clicked => {
-                                root.page = 12;
-                            }
-                        }
-                    }
-
                     Rectangle {
                         vertical-stretch: 1;
                         // Phone: the playlists.
@@ -1500,7 +1578,7 @@ export component AppWindow inherits Window {
                                 padding-bottom: 24px;
                                 spacing: 2px;
                                 for pl[i] in root.playlists: NavItem {
-                                    icon: @image-url("icons/playlist.svg");
+                                    icon: pl.podcast ? @image-url("icons/podcast-playlist.svg") : @image-url("icons/playlist.svg");
                                     label: pl.name;
                                     clicked => {
                                         root.open-playlist(i);
@@ -1670,6 +1748,7 @@ export component AppWindow inherits Window {
                             width: parent.width;
                             height: parent.height;
                             albums: root.albums;
+                            view: root.album-view;
                             library-empty: root.library-empty;
                             scanning: root.scanning;
                             playing-album: root.playing-album;
@@ -1678,6 +1757,7 @@ export component AppWindow inherits Window {
                                 root.open-album(i);
                                 root.page = 5;
                             }
+                            album-menu(i, x, y) => { root.show-track-menu(8, i, x, y); }
                             add-folder => { root.add-folder(); }
                             covers-visible(first, last) => { root.albums-visible(first, last); }
                             artist-mode: root.albums-filtered;
@@ -1731,11 +1811,13 @@ export component AppWindow inherits Window {
                             width: parent.width;
                             height: parent.height;
                             artists: root.artists;
+                            view: root.artist-view;
                             visible-range(first, last) => { root.artist-range(first, last); }
                             open-artist(i) => {
                                 root.open-artist(i);
                                 root.page = 0;
                             }
+                            artist-menu(i, x, y) => { root.show-track-menu(7, i, x, y); }
                         }
                         if root.page == 2: SongsPage {
                             width: parent.width;
@@ -1827,11 +1909,27 @@ export component AppWindow inherits Window {
                             unsubscribe => { root.podcast-unsubscribe(); }
                             play-episode(i) => { root.podcast-play(i); }
                             download-episode(i) => { root.podcast-download(i); }
+                            episode-menu(i, x, y) => { root.show-track-menu(6, i, x, y); }
                             toggle-favorite(i) => { root.podcast-toggle-favorite(i); }
                             toggle-show-favorite => { root.podcast-toggle-show-favorite(); }
                         }
                         // Phone: swipe left / right for the next / previous song,
                         // up for the lyrics, down to close the player.
+                        // The rest of a Now Playing slide, then the song changes
+                        // (the new song's details are then in place).
+                        Timer {
+                            interval: 16ms;
+                            running: root.np-committing;
+                            triggered => {
+                                root.np-commit = root.np-dir-step(root.np-commit);
+                                if (Math.abs(root.np-commit) >= 1) {
+                                    root.np-slide-snap = true;
+                                    root.np-committing = false;
+                                    root.np-commit = 0;
+                                    if (root.np-slide-dir < 0) { root.next(); } else { root.previous-song(); }
+                                }
+                            }
+                        }
                         if root.page == 6: np-swipe := SwipeGestureHandler {
                             width: parent.width;
                             height: parent.height;
@@ -1840,14 +1938,39 @@ export component AppWindow inherits Window {
                             handle-swipe-right: root.has-track;
                             handle-swipe-up: !root.lyrics-open && !root.is-radio && root.has-track;
                             handle-swipe-down: !root.lyrics-open;
+                            // Sideways: how far the details have slid (-1 … 1), held
+                            // back where there is no song to go to.
+                            property <length> dx: self.swiping && Math.abs(self.current-position.x - self.pressed-position.x) > Math.abs(self.current-position.y - self.pressed-position.y)
+                                ? self.current-position.x - self.pressed-position.x : 0px;
+                            property <float> live: Math.max(-1, Math.min(1, self.dx / Math.max(1px, self.width * 0.7)))
+                                * ((self.dx < 0px && !root.peek-has-next) || (self.dx > 0px && !root.peek-has-prev) ? 0.15 : 1);
+                            changed dx => {
+                                if (self.dx != 0px) {
+                                    root.np-slide-snap = false;
+                                    root.np-slide-dir = self.dx < 0px ? -1 : 1;
+                                }
+                            }
                             swiped => {
                                 if (Math.abs(self.current-position.x - self.pressed-position.x) > Math.abs(self.current-position.y - self.pressed-position.y)) {
-                                    if (self.current-position.x < self.pressed-position.x) { root.next(); } else { root.previous(); }
+                                    root.np-slide-dir = self.current-position.x < self.pressed-position.x ? -1 : 1;
+                                    // Brought back (nearly) to where it started: no change.
+                                    if (Math.abs(self.current-position.x - self.pressed-position.x) < self.width * 0.15) {
+                                        return;
+                                    }
+                                    if ((root.np-slide-dir < 0 && root.peek-has-next) || (root.np-slide-dir > 0 && root.peek-has-prev)) {
+                                        root.np-commit = Math.max(-1, Math.min(1, (self.current-position.x - self.pressed-position.x) / Math.max(1px, self.width * 0.7)));
+                                        root.np-committing = true;
+                                    } else if (root.np-slide-dir < 0) {
+                                        root.next();
+                                    } else {
+                                        root.previous-song();
+                                    }
                                 } else if (self.current-position.y < self.pressed-position.y) {
                                     root.lyrics-open-changed(true);
                                 } else {
-                                    root.music-group = root.before-player-music;
-                                    root.now-playing-back();
+                                    // Down: the player shrinks back into the bar,
+                                    // showing the screen it was opened from.
+                                    root.close-player();
                                 }
                             }
                             NowPlayingPage {
@@ -1873,6 +1996,16 @@ export component AppWindow inherits Window {
                                 path-a: root.viz-path-a;
                                 path-b: root.viz-path-b;
                                 covered: root.viz-fullscreen;
+                                // Sideways only: lights the next / previous arrow.
+                                swipe-dx: np-swipe.dx;
+                                slide: root.np-committing ? root.np-commit : np-swipe.live;
+                                slide-dir: root.np-slide-dir;
+                                slide-ease: !np-swipe.swiping && !root.np-committing && !root.np-slide-snap;
+                                peek-title: root.np-slide-dir < 0 ? root.peek-next-title : root.peek-prev-title;
+                                peek-subtitle: root.np-slide-dir < 0 ? root.peek-next-subtitle : root.peek-prev-subtitle;
+                                peek-cover: root.np-slide-dir < 0 ? root.peek-next-cover : root.peek-prev-cover;
+                                peek-has-cover: root.np-slide-dir < 0 ? root.peek-next-has-cover : root.peek-prev-has-cover;
+                                peek-same-album: root.np-slide-dir < 0 ? root.peek-next-same-album : root.peek-prev-same-album;
                                 open-fullscreen => {
                                     // From the visualizer: full screen with the visualizer.
                                     if (root.fullscreen-lyrics) { root.fullscreen-lyrics-changed(false); }
@@ -1896,6 +2029,8 @@ export component AppWindow inherits Window {
                                 eq-preamp-changed(v) => { root.eq-preamp-changed(v); }
                                 eq-reset => { root.eq-reset(); }
                                 eq-curve-aspect(a) => { root.eq-curve-aspect(a); }
+                                eq-bands: root.eq-bands;
+                                eq-bands-changed(n) => { root.eq-bands-changed(n); }
                                 can-like: root.np-can-like;
                                 liked: root.np-liked;
                                 toggle-like => { root.toggle-like(); }
@@ -1937,6 +2072,7 @@ export component AppWindow inherits Window {
                         width: parent.width;
                         height: parent.height;
                         name: root.playlist-name;
+                        podcast: root.playlist-podcast;
                         info: root.playlist-info;
                         tracks: root.playlist-tracks;
                         current-key: root.current-key;
@@ -2286,9 +2422,12 @@ export component AppWindow inherits Window {
                 }
             }
 
-            // Phone: Music's views, between the small player and the tabs
-            // (search and the source filter stay at the top).
-            if root.music-chips: Rectangle {
+            // Phone: the menu, two rows of icons (Artist, Album, Radio,
+            // Podcast / Q, Playlist, Stats, Settings), four on each side of
+            // the raised Search button in the middle.
+            if root.phone: Rectangle {
+                property <length> row-h: 46px;
+                height: self.row-h * 2;
                 background: Theme.sidebar;
                 Rectangle {
                     x: 0px;
@@ -2297,118 +2436,94 @@ export component AppWindow inherits Window {
                     height: 1px;
                     background: Theme.border;
                 }
-                HorizontalLayout {
-                    padding-left: 10px;
-                    padding-right: 10px;
-                    padding-top: 8px;
-                    padding-bottom: 8px;
-                    spacing: 6px;
-                    alignment: center;
-                    Chip {
-                        text: "Song";
-                        selected: root.page == 2;
-                        clicked => {
-                            root.music-group = false;
-                            root.page = 2;
-                        }
+                // "spot": 0 left, 1 second, 3 fourth, 4 right (2 is Search).
+                for item[i] in [
+                    { icon: @image-url("icons/artist.svg"), page: 1, row: 0, spot: 0 },
+                    { icon: @image-url("icons/album.svg"), page: 0, row: 0, spot: 1 },
+                    { icon: @image-url("icons/radio.svg"), page: 3, row: 0, spot: 3 },
+                    { icon: @image-url("icons/podcast.svg"), page: 10, row: 0, spot: 4 },
+                    { icon: @image-url("icons/q.svg"), page: 4, row: 1, spot: 0 },
+                    { icon: @image-url("icons/playlist.svg"), page: 11, row: 1, spot: 1 },
+                    { icon: @image-url("icons/stats.svg"), page: 13, row: 1, spot: 3 },
+                    { icon: @image-url("icons/settings.svg"), page: 7, row: 1, spot: 4 },
+                ]: Rectangle {
+                    property <bool> lit: item.page == 1 ? (root.page == 1 || (root.page == 0 && root.albums-filtered))
+                        : item.page == 0 ? ((root.page == 0 && !root.albums-filtered) || (root.page == 5 && !root.album-from-server-page && !root.album-from-downloads))
+                        : item.page == 11 ? (root.page == 11 || root.page == 8)
+                        : root.page == item.page;
+                    x: item.spot * parent.width / 5;
+                    y: item.row * parent.row-h;
+                    width: parent.width / 5;
+                    height: parent.row-h;
+                    // The page shown: a soft pill behind its icon.
+                    Rectangle {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        width: 52px;
+                        height: 32px;
+                        border-radius: 16px;
+                        background: parent.lit ? Theme.accent-soft : (menu-touch.pressed ? Theme.surface-hover : transparent);
                     }
-                    Chip {
-                        text: "Album";
-                        selected: root.page == 0;
-                        clicked => {
-                            root.music-group = false;
-                            if (root.albums-filtered) { root.show-all-albums(); }
-                            root.page = 0;
-                        }
+                    Image {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        source: item.icon;
+                        width: 22px;
+                        height: 22px;
+                        colorize: parent.lit ? Theme.accent : Theme.fg-muted;
                     }
-                    Chip {
-                        text: "Artist";
-                        selected: root.page == 1;
+                    menu-touch := TouchArea {
                         clicked => {
-                            root.music-group = false;
-                            root.page = 1;
-                        }
-                    }
-                    Chip {
-                        text: "Q";
-                        selected: root.page == 4;
-                        clicked => {
-                            root.music-group = true;
-                            root.page = 4;
-                        }
-                    }
-                    Chip {
-                        text: "Playlist";
-                        selected: root.page == 11 || root.page == 8;
-                        clicked => {
-                            root.music-group = true;
                             root.np-group = false;
-                            root.page = 11;
+                            // Q and Playlists from here show no Now Playing chips.
+                            root.music-group = item.page == 4 || item.page == 11;
+                            if (item.page == 0 && root.albums-filtered) { root.show-all-albums(); }
+                            root.page = item.page;
                         }
                     }
                 }
-            }
-
-            // Phone: tabs.
-            if root.phone: Rectangle {
-                height: 58px;
-                background: Theme.sidebar;
-                if !root.music-chips: Rectangle {
-                    x: 0px;
-                    y: 0px;
-                    width: parent.width;
-                    height: 1px;
-                    background: Theme.border;
-                }
-                HorizontalLayout {
-                    for tab[i] in [
-                        { icon: @image-url("icons/song.svg"), label: "Music", page: 2 },
-                        { icon: @image-url("icons/radio.svg"), label: "Radio", page: 3 },
-                        { icon: @image-url("icons/podcast.svg"), label: "Podcasts", page: 10 },
-                        { icon: @image-url("icons/settings.svg"), label: "Settings", page: 7 },
-                    ]: Rectangle {
-                        horizontal-stretch: 1;
-                        VerticalLayout {
-                            alignment: center;
-                            spacing: 3px;
-                            HorizontalLayout {
-                                alignment: center;
-                                Image {
-                                    source: tab.icon;
-                                    width: 22px;
-                                    height: 22px;
-                                    colorize: root.active-tab == i ? Theme.accent : Theme.fg-muted;
-                                }
-                            }
-                            Text {
-                                text: tab.label;
-                                color: root.active-tab == i ? Theme.accent : Theme.fg-muted;
-                                font-size: 11px;
-                                font-weight: root.active-tab == i ? 700 : 400;
-                                horizontal-alignment: center;
-                            }
-                        }
-                        TouchArea {
-                            clicked => {
-                                if (i == 0) {
-                                    // Music: back to the view last shown; tapped
-                                    // again on an artist's albums, all albums.
-                                    if (root.active-tab == 0 && root.page == 0 && root.albums-filtered) {
-                                        root.show-all-albums();
-                                    }
-                                    if (root.page == 5 && !root.album-from-server-page) {
-                                        root.page = 0;
-                                    } else {
-                                        root.music-group = root.music-page == 4 || root.music-page == 11;
-                                        root.page = root.music-page;
-                                    }
-                                    return;
-                                }
-                                root.np-group = false;
-                                root.music-group = false;
-                                root.page = tab.page;
-                            }
-                        }
+                // Search: a raised button between the two halves, as big as
+                // Now Playing's play button, in the menu's own colour with a
+                // coloured magnifying glass.
+                search-fab := Rectangle {
+                    property <length> size: 52px;
+                    width: self.size;
+                    height: self.size;
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: self.width / 2;
+                    drop-shadow-blur: 8px;
+                    drop-shadow-offset-y: 3px;
+                    drop-shadow-color: Theme.dark ? #00000099 : #00000040;
+                    // The rim: lit from above, in shadow below.
+                    background: @linear-gradient(180deg, Theme.sidebar.brighter(Theme.dark ? 0.6 : 0.04) 0%, Theme.sidebar 50%, Theme.sidebar.darker(Theme.dark ? 0.35 : 0.12) 100%);
+                    border-width: 1px;
+                    border-color: Theme.border;
+                    // The face, shaded the other way round, so the edge looks bevelled.
+                    Rectangle {
+                        x: 3px;
+                        y: 3px;
+                        width: parent.width - 6px;
+                        height: parent.height - 6px;
+                        border-radius: self.width / 2;
+                        background: @linear-gradient(170deg, Theme.sidebar.brighter(Theme.dark ? 0.25 : 0.02) 0%, Theme.sidebar 60%, Theme.sidebar.darker(Theme.dark ? 0.15 : 0.05) 100%);
+                    }
+                    Image {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        width: 26px;
+                        height: 26px;
+                        source: @image-url("icons/search.svg");
+                        colorize: Theme.accent;
+                    }
+                    // Pressed: pushed in.
+                    Rectangle {
+                        border-radius: self.width / 2;
+                        background: search-touch.pressed ? #00000020 : transparent;
+                    }
+                    search-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.open-search(); }
                     }
                 }
             }
@@ -2851,9 +2966,12 @@ export component AppWindow inherits Window {
             VerticalLayout {
                 padding: 6px;
                 spacing: 1px;
-                // Context 4 is "Add to Playlist…" for the picked songs: playlists only.
+                // Context 4 is "Add to Playlist…" for the picked songs: playlists
+                // only. 6 is a podcast episode, 7 an artist (long press on
+                // Artists), 8 an album (long press on Albums).
                 if root.menu-context != 4: MenuRow {
-                    text: root.menu-context == 3 ? "Play album next" : "Play next";
+                    text: root.menu-context == 3 || root.menu-context == 8 ? "Play album next"
+                        : root.menu-context == 7 ? "Play artist next" : "Play next";
                     icon: @image-url("icons/next.svg");
                     clicked => { root.track-menu-action(0, -1); }
                 }
@@ -2864,17 +2982,23 @@ export component AppWindow inherits Window {
                 }
                 if root.menu-context != 4 && root.menu-download > 0: MenuRow {
                     text: root.menu-download == 3 ? "Stop downloading"
-                        : root.menu-download == 2 ? (root.menu-context == 3 ? "Delete album download" : "Delete download")
-                        : (root.menu-context == 3 ? "Download album" : "Download");
+                        : root.menu-download == 2 ? (root.menu-context == 3 || root.menu-context == 8 ? "Delete album download" : "Delete download")
+                        : (root.menu-context == 3 || root.menu-context == 8 ? "Download album" : "Download");
                     icon: root.menu-download == 2 ? @image-url("icons/trash.svg") : @image-url("icons/download.svg");
                     clicked => { root.track-menu-action(8, -1); }
+                }
+                // Songs page on a phone: start picking songs (several at once).
+                if root.menu-context == 1 && Theme.mobile: MenuRow {
+                    text: "Select";
+                    icon: @image-url("icons/check.svg");
+                    clicked => { root.track-menu-action(9, -1); }
                 }
                 if root.menu-context != 4: Rectangle { height: 1px; background: Theme.border; }
                 HorizontalLayout {
                     padding-left: 10px;
                     height: 26px;
                     Text {
-                        text: "ADD TO PLAYLIST";
+                        text: root.menu-podcast ? "SAVE TO PODCAST PLAYLIST" : "ADD TO PLAYLIST";
                         color: Theme.fg-muted;
                         font-size: 10px;
                         font-weight: 700;
@@ -2882,13 +3006,13 @@ export component AppWindow inherits Window {
                         vertical-alignment: center;
                     }
                 }
-                for pl[i] in root.playlists: MenuRow {
+                for pl[i] in root.menu-playlists: MenuRow {
                     text: pl.name;
-                    icon: @image-url("icons/playlist.svg");
+                    icon: pl.podcast ? @image-url("icons/podcast-playlist.svg") : @image-url("icons/playlist.svg");
                     clicked => { root.track-menu-action(2, i); }
                 }
                 MenuRow {
-                    text: "New playlist";
+                    text: root.menu-podcast ? "New podcast playlist" : "New playlist";
                     icon: @image-url("icons/plus.svg");
                     clicked => { root.track-menu-action(3, -1); }
                 }
@@ -3346,6 +3470,20 @@ export component AppWindow inherits Window {
             gap: 5px;
         }
 
+        // Android: swipe left / right for the next / previous song, as on
+        // Now Playing (without its arrows).
+        full-swipe := SwipeGestureHandler {
+            width: parent.width;
+            height: parent.height;
+            enabled: Theme.mobile;
+            handle-swipe-left: root.has-track;
+            handle-swipe-right: root.has-track;
+            swiped => {
+                if (Math.abs(self.current-position.x - self.pressed-position.x) > Math.abs(self.current-position.y - self.pressed-position.y)) {
+                    tap-timer.running = false;
+                    if (self.current-position.x < self.pressed-position.x) { root.next(); } else { root.previous(); }
+                }
+            }
         FocusScope {
             width: parent.width;
             height: parent.height;
@@ -3399,6 +3537,7 @@ export component AppWindow inherits Window {
                 keep-width: full-controls.width;
                 keep-height: full-controls.height;
             }
+        }
         }
 
         // Track info and hints.

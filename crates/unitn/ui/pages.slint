@@ -6,7 +6,7 @@ import { Theme } from "theme.slint";
 import {
     ServerItem, PodcastItem, EpisodeItem,
     AlbumItem, TrackItem, ArtistItem, StationItem, QueueEntry, PlaylistItem, TextField,
-    IconButton, PillButton, Chip, Artwork, DragSource, Spectrum, SeekBar, Visualizer, EqPanel, VizControls, IdleArea,
+    IconButton, PillButton, Chip, Artwork, DragSource, HoldArea, Spectrum, SeekBar, Visualizer, EqPanel, PhoneEqPanel, VizControls, IdleArea,
     SearchBox, Marquee, IconToggle, AmbientBackdrop, SourceBadge,
 } from "widgets.slint";
 
@@ -64,6 +64,8 @@ component AlbumCard inherits Rectangle {
     /// Size of the cover; the grid makes it bigger to fill its rows.
     in property <length> art: 160px;
     callback clicked;
+    /// Android: long press (window position) for the album's menu.
+    callback held(length, length);
 
     width: root.art + 16px;
     height: root.art + 72px;
@@ -141,10 +143,101 @@ component AlbumCard inherits Rectangle {
         allowed: root.drag-what != "";
         what: root.drag-what;
         kind: "album";
-        touch := TouchArea {
+        touch := HoldArea {
             mouse-cursor: pointer;
-            clicked => { root.clicked(); }
+            hold-enabled: Theme.mobile;
+            clicked => { if (!self.was-held) { root.clicked(); } }
+            held(x, y) => { root.held(x, y); }
         }
+    }
+}
+
+/// Phone, list view of the Albums: a small cover, then the title and the
+/// artist (and year).
+component AlbumRow inherits Rectangle {
+    in property <AlbumItem> item;
+    in property <bool> playing;
+    in property <length> art: 52px;
+    callback clicked;
+    callback held(length, length);
+
+    height: root.art + 12px;
+    border-radius: 10px;
+    background: touch.pressed ? Theme.surface-hover : root.playing ? Theme.accent-soft : transparent;
+
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: root.art;
+                height: root.art;
+                Artwork {
+                    size: root.art;
+                    source: root.item.cover;
+                    has-image: root.item.has-cover;
+                }
+                if root.playing: Rectangle {
+                    border-radius: 6px;
+                    border-width: 2px;
+                    border-color: Theme.accent;
+                }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Text {
+                text: root.item.title;
+                color: root.playing ? Theme.accent : Theme.fg;
+                font-size: 14px;
+                font-weight: 600;
+                overflow: elide;
+            }
+            Text {
+                text: root.item.year == "" ? root.item.artist : root.item.artist + " • " + root.item.year;
+                color: Theme.fg-muted;
+                font-size: 12px;
+                overflow: elide;
+            }
+        }
+        // Albums on a music server: the server kind.
+        if root.item.source != "": VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: row-badge.preferred-width + 12px;
+                height: 20px;
+                border-radius: 10px;
+                background: Theme.surface;
+                border-width: 1px;
+                border-color: Theme.border;
+                row-badge := Text {
+                    text: root.item.source;
+                    color: Theme.fg-muted;
+                    font-size: 10px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+            }
+        }
+        if root.playing: VerticalLayout {
+            alignment: center;
+            Image {
+                source: @image-url("icons/play.svg");
+                width: 16px;
+                height: 16px;
+                colorize: Theme.accent;
+            }
+        }
+    }
+
+    touch := HoldArea {
+        hold-enabled: Theme.mobile;
+        clicked => { if (!self.was-held) { root.clicked(); } }
+        held(x, y) => { root.held(x, y); }
     }
 }
 
@@ -163,6 +256,8 @@ export component AlbumsPage inherits Rectangle {
     in property <bool> scanning;
     in property <string> playing-album;
     callback open-album(int);
+    /// Android: an album was long pressed (index, window position).
+    callback album-menu(int, length, length);
     callback add-folder();
     /// The covers from the first to the last index are (about to be) on screen.
     callback covers-visible(int, int);
@@ -182,6 +277,10 @@ export component AlbumsPage inherits Rectangle {
     in property <[string]> artist-bio-languages;
     in property <int> artist-bio-language;
     callback pick-bio-language(int);
+    /// Phone: 0 large covers (two a row), 1 medium covers (three a row),
+    /// 2 a list with small covers. The desktop always shows its grid.
+    in property <int> view: 0;
+    property <int> mode: Theme.phone ? root.view : 0;
     /// "Change picture…": choose the artist's picture from the computer.
     callback choose-artist-image();
     property <bool> bio-open: false;
@@ -192,13 +291,15 @@ export component AlbumsPage inherits Rectangle {
     property <length> avail: root.width - 40px - Theme.scroll-gutter;
     // As many columns as fit at the smallest card size (160px cover + 24px);
     // on a phone the covers share the width (two or more per row)…
-    property <int> cols: Theme.phone
-        ? Math.max(2, Math.floor((root.width - 16px) / 170px))
+    // (medium covers: three or more; the list: one).
+    property <int> cols: root.mode == 2 ? 1
+        : root.mode == 1 ? Math.max(3, Math.floor((root.width - 16px) / 120px))
+        : Theme.phone ? Math.max(2, Math.floor((root.width - 16px) / 170px))
         : Math.max(1, Math.floor(root.avail / 184px));
     // …and the cards grow to fill the row exactly, with no gap on the right.
     property <length> cell-w: Theme.phone ? (root.width - 16px) / root.cols : Math.max(184px, root.avail / root.cols);
-    property <length> art: Math.floor((root.cell-w - 24px) / 1px) * 1px;
-    property <length> cell-h: root.art + 80px;
+    property <length> art: root.mode == 2 ? 52px : Math.floor((root.cell-w - 24px) / 1px) * 1px;
+    property <length> cell-h: root.mode == 2 ? 66px : root.mode == 1 ? root.art + 72px : root.art + 80px;
     property <length> left: Theme.phone ? 8px : 20px;
     // The artist's header above the grid (artist pages only).
     property <length> art-size: Theme.phone ? 112px : 200px;
@@ -418,7 +519,27 @@ export component AlbumsPage inherits Rectangle {
                 }
             }
         }
-        for album[i] in root.albums: AlbumCard {
+        if root.mode == 2: Rectangle {
+            x: 0px;
+            y: album-scroll.head-h + 4px;
+            width: parent.width;
+            height: root.albums.length * root.cell-h;
+            for album[i] in root.albums: AlbumRow {
+                x: root.left;
+                y: i * root.cell-h;
+                width: root.cell-w;
+                item: album;
+                playing: album.key != "" && album.key == root.playing-album;
+                clicked => { root.open-album(i); }
+                held(x, y) => { root.album-menu(i, x, y); }
+            }
+        }
+        if root.mode != 2: Rectangle {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: album-scroll.head-h + 8px + Math.ceil(root.albums.length / root.cols) * root.cell-h;
+          for album[i] in root.albums: AlbumCard {
             x: root.left + Math.mod(i, root.cols) * root.cell-w;
             y: album-scroll.head-h + 8px + Math.floor(i / root.cols) * root.cell-h;
             art: root.art;
@@ -426,6 +547,8 @@ export component AlbumsPage inherits Rectangle {
             playing: album.key != "" && album.key == root.playing-album;
             drag-what: "album:" + i;
             clicked => { root.open-album(i); }
+            held(x, y) => { root.album-menu(i, x, y); }
+          }
         }
     }
     if root.albums.length == 0: EmptyState {
@@ -489,6 +612,8 @@ export component TrackRow inherits Rectangle {
     property <bool> holding: false;    // waiting to see if this is a long press
     property <bool> sideways: false;   // this press became a sideways swipe
     property <bool> long-pressed: false;
+    property <length> press-x;
+    property <length> press-y;
     property <bool> swiped-away: false;  // the press ended as a swipe: no tap
     property <bool> faded: false;      // content hidden after flying out
     property <length> swipe-limit: Math.min(110px, root.width * 0.3);
@@ -595,7 +720,13 @@ export component TrackRow inherits Rectangle {
         triggered => {
             root.holding = false;
             root.long-pressed = true;
-            root.toggle-selected();
+            // Picking songs: a long press picks (or lets go) like a tap.
+            // Otherwise the song's menu (Play next, Add to queue, playlists…).
+            if (root.picking || !root.show-menu) {
+                root.toggle-selected();
+            } else {
+                root.menu(root.absolute-position.x + root.press-x, root.absolute-position.y + root.press-y);
+            }
         }
     }
     fly-timer := Timer {
@@ -636,6 +767,8 @@ export component TrackRow inherits Rectangle {
         pointer-event(event) => {
             if (!root.gestures) { return; }
             if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                root.press-x = self.mouse-x;
+                root.press-y = self.mouse-y;
                 root.long-pressed = false;
                 root.sideways = false;
                 root.swiped-away = false;
@@ -671,12 +804,16 @@ export component TrackRow inherits Rectangle {
     if !root.gestures: DragSource {
         allowed: root.drag-what != "";
         what: root.drag-what;
-        TouchArea {
+        HoldArea {
             mouse-cursor: pointer;
+            // Android: a long press opens the song's menu.
+            hold-enabled: Theme.mobile && root.show-menu && !root.reorderable;
+            held(x, y) => { root.menu(x, y); }
             changed has-hover => { root.hovered = self.has-hover; }
             // Settings → "Play a song with": one click, or one click to
             // pick the row and two to play it.
             clicked => {
+                if (self.was-held) { return; }
                 if (Theme.double-click-play) {
                     Theme.clicked-row = root.item.key;
                 } else {
@@ -997,6 +1134,7 @@ component ArtistCard inherits Rectangle {
     in property <length> art: 160px;
     in property <string> drag-what;
     callback clicked;
+    callback held(length, length);
 
     width: root.art + 16px;
     height: root.art + 64px;
@@ -1065,26 +1203,114 @@ component ArtistCard inherits Rectangle {
         allowed: root.drag-what != "";
         what: root.drag-what;
         kind: "artist";
-        touch := TouchArea {
+        touch := HoldArea {
             mouse-cursor: pointer;
-            clicked => { root.clicked(); }
+            hold-enabled: Theme.mobile;
+            clicked => { if (!self.was-held) { root.clicked(); } }
+            held(x, y) => { root.held(x, y); }
         }
+    }
+}
+
+/// Phone, list view of the Artists: a small round picture, the name and how
+/// much music there is.
+component ArtistRow inherits Rectangle {
+    in property <ArtistItem> item;
+    in property <length> art: 52px;
+    callback clicked;
+    callback held(length, length);
+
+    height: root.art + 12px;
+    border-radius: 10px;
+    background: touch.pressed ? Theme.surface-hover : transparent;
+
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: root.art;
+                height: root.art;
+                border-radius: root.art / 2;
+                clip: true;
+                background: root.item.pending || root.item.has-image
+                    ? Theme.surface
+                    : @linear-gradient(135deg, Theme.accent 0%, Theme.accent-deep 100%);
+                if !root.item.has-image && !root.item.pending: Text {
+                    width: parent.width;
+                    height: parent.height;
+                    text: root.item.initial;
+                    color: white;
+                    font-size: root.art * 0.4;
+                    font-weight: 800;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                if root.item.has-image: Image {
+                    width: parent.width;
+                    height: parent.height;
+                    source: root.item.image;
+                    image-fit: cover;
+                }
+                Rectangle {
+                    border-radius: parent.border-radius;
+                    border-width: 1px;
+                    border-color: Theme.fg.transparentize(0.88);
+                }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Text {
+                text: root.item.name;
+                color: Theme.fg;
+                font-size: 14px;
+                font-weight: 600;
+                overflow: elide;
+            }
+            Text {
+                text: root.item.info;
+                color: Theme.fg-muted;
+                font-size: 12px;
+                overflow: elide;
+            }
+        }
+    }
+
+    touch := HoldArea {
+        hold-enabled: Theme.mobile;
+        clicked => { if (!self.was-held) { root.clicked(); } }
+        held(x, y) => { root.held(x, y); }
     }
 }
 
 export component ArtistsPage inherits Rectangle {
     in property <[ArtistItem]> artists;
     callback open-artist(int);
+    /// Android: an artist was long pressed (index, window position).
+    callback artist-menu(int, length, length);
     /// The artists on screen changed (first and last index).
     callback visible-range(int, int);
+    /// Phone: 0 large pictures (two a row), 1 medium (three a row), 2 a list.
+    in property <int> view: 0;
+    property <int> mode: Theme.phone ? root.view : 0;
 
     // The same grid as the Albums page: as many columns as fit, cards
     // grown to fill the row, clear of the scrollbar lane.
     property <length> avail: root.width - 40px - Theme.scroll-gutter;
-    property <int> cols: Math.max(1, Math.floor(root.avail / 184px));
-    property <length> cell-w: Math.max(184px, root.avail / root.cols);
-    property <length> art: Math.floor((root.cell-w - 24px) / 1px) * 1px;
-    property <length> cell-h: root.art + 72px;
+    property <int> cols: root.mode == 2 ? 1
+        : root.mode == 1 ? Math.max(3, Math.floor((root.width - 16px) / 120px))
+        : Math.max(1, Math.floor(root.avail / 184px));
+    property <length> left: root.mode != 0 ? 8px : 20px;
+    property <length> cell-w: root.mode == 2 ? root.width - 16px
+        : root.mode == 1 ? (root.width - 16px) / root.cols
+        : Math.max(184px, root.avail / root.cols);
+    property <length> art: root.mode == 2 ? 52px : Math.floor((root.cell-w - 24px) / 1px) * 1px;
+    property <length> cell-h: root.mode == 2 ? 66px : root.art + 72px;
 
     if root.artists.length == 0: EmptyState {
         width: parent.width;
@@ -1108,13 +1334,34 @@ export component ArtistsPage inherits Rectangle {
         init => { root.visible-range(self.first-item, self.last-item); }
         changed first-item => { root.visible-range(self.first-item, self.last-item); }
         changed last-item => { root.visible-range(self.first-item, self.last-item); }
-        for artist[i] in root.artists: ArtistCard {
-            x: 20px + Math.mod(i, root.cols) * root.cell-w;
+        if root.mode == 2: Rectangle {
+            x: 0px;
+            y: 4px;
+            width: parent.width;
+            height: root.artists.length * root.cell-h;
+            for artist[i] in root.artists: ArtistRow {
+                x: root.left;
+                y: i * root.cell-h;
+                width: root.cell-w;
+                item: artist;
+                clicked => { root.open-artist(i); }
+                held(x, y) => { root.artist-menu(i, x, y); }
+            }
+        }
+        if root.mode != 2: Rectangle {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: 8px + Math.ceil(root.artists.length / root.cols) * root.cell-h;
+          for artist[i] in root.artists: ArtistCard {
+            x: root.left + Math.mod(i, root.cols) * root.cell-w;
             y: 8px + Math.floor(i / root.cols) * root.cell-h;
             item: artist;
             art: root.art;
             drag-what: "artist:" + i;
             clicked => { root.open-artist(i); }
+            held(x, y) => { root.artist-menu(i, x, y); }
+          }
         }
     }
 }
@@ -1188,8 +1435,9 @@ export component SongsPage inherits Rectangle {
                 item: song;
                 striped: Math.mod(i, 2) == 1;
                 current: song.key == root.current-key;
-                // Android: long press picks, swipes queue. The desktop drags
-                // songs onto playlists and the queue instead.
+                // Android: long press opens the song's menu (picks while
+                // picking), swipes queue. The desktop drags songs onto
+                // playlists and the queue instead.
                 gestures: Theme.mobile;
                 picking: root.selection-count > 0;
                 drag-what: "song:1:" + i;
@@ -1912,6 +2160,24 @@ export component NowPlayingPage inherits Rectangle {
     in property <string> path-b;
     /// The full-screen visualizer is open on top of this page.
     in property <bool> covered;
+    /// Phone: how far the finger has moved sideways in a swipe on the page
+    /// (0 when not swiping); lights the next / previous arrows.
+    in property <length> swipe-dx: 0px;
+    /// Phone: how far the song's details have slid towards the next (-1)
+    /// or previous (+1) song, and that song's details (`peek-*`). The cover
+    /// slides inside its frame, unless the album stays the same.
+    in property <float> slide: 0;
+    /// Let go: the details glide back (or on) instead of following the finger.
+    in property <bool> slide-ease: false;
+    /// The side the swipe goes to: -1 the next song, +1 the previous one.
+    in property <int> slide-dir: -1;
+    in property <string> peek-title;
+    in property <string> peek-subtitle;
+    in property <image> peek-cover;
+    in property <bool> peek-has-cover;
+    in property <bool> peek-same-album;
+    property <length> cover-size: 104px;
+    property <length> cover-shift: root.peek-same-album ? 0px : root.slide * root.cover-size;
     callback open-fullscreen();
     /// The lyrics card's full-screen button: full screen with the lyrics.
     callback open-lyrics-fullscreen();
@@ -1930,6 +2196,9 @@ export component NowPlayingPage inherits Rectangle {
     callback eq-preamp-changed(float);
     callback eq-reset();
     callback eq-curve-aspect(float);
+    /// Phone: 8 or 10 equalizer bands.
+    in property <int> eq-bands: 8;
+    callback eq-bands-changed(int);
     // Lyrics (shown instead of the visualizer)
     in property <bool> lyrics-open;
     in property <[string]> lyrics-lines;
@@ -1982,13 +2251,40 @@ export component NowPlayingPage inherits Rectangle {
         padding: Theme.phone ? 14px : 28px;
         padding-top: 4px;
         spacing: Theme.phone ? 12px : 24px;
-        HorizontalLayout {
+        // Phone: the equalizer takes the place of the song's details.
+        if !(Theme.phone && root.eq-open): HorizontalLayout {
             spacing: Theme.phone ? 14px : 28px;
-            Artwork {
-                size: Theme.phone ? (root.eq-open ? 72px : 104px) : (root.eq-open ? 140px : 200px);
+            if !Theme.phone: Artwork {
+                size: root.eq-open ? 140px : 200px;
                 source: root.cover;
                 has-image: root.has-cover;
                 placeholder: root.is-radio ? @image-url("icons/radio.svg") : root.is-podcast ? @image-url("icons/podcast.svg") : @image-url("icons/song.svg");
+            }
+            // Phone: swiping to the next / previous song slides the cover
+            // inside its frame (not when the album stays the same).
+            if Theme.phone: Rectangle {
+                width: root.cover-size;
+                height: root.cover-size;
+                border-radius: Math.max(6px, root.cover-size / 16);
+                clip: true;
+                Artwork {
+                    x: root.cover-shift;
+                    y: 0px;
+                    size: root.cover-size;
+                    source: root.cover;
+                    has-image: root.has-cover;
+                    placeholder: root.is-radio ? @image-url("icons/radio.svg") : root.is-podcast ? @image-url("icons/podcast.svg") : @image-url("icons/song.svg");
+                    animate x { duration: root.slide-ease ? 180ms : 0ms; easing: ease-out; }
+                }
+                if (root.slide != 0 || root.slide-ease) && !root.peek-same-album: Artwork {
+                    x: root.cover-shift + (root.slide-dir < 0 ? root.cover-size : -root.cover-size);
+                    y: 0px;
+                    size: root.cover-size;
+                    source: root.peek-cover;
+                    has-image: root.peek-has-cover;
+                    placeholder: @image-url("icons/song.svg");
+                    animate x { duration: root.slide-ease ? 180ms : 0ms; easing: ease-out; }
+                }
             }
             VerticalLayout {
                 alignment: center;
@@ -2001,15 +2297,60 @@ export component NowPlayingPage inherits Rectangle {
                     font-weight: 700;
                     letter-spacing: 1.5px;
                 }
-                if Theme.phone: Text {
+                // Phone: the title and artist slide with a sideways swipe,
+                // the next / previous song's sliding in beside them.
+                if Theme.phone: title-box := Rectangle {
                     min-width: 0px;
-                    text: root.has-track ? root.title : "Pick an album, a song or a station";
-                    color: Theme.fg;
-                    font-size: 19px;
-                    font-weight: 800;
-                    wrap: word-wrap;
-                    max-height: 52px;
-                    overflow: elide;
+                    height: 76px;
+                    clip: true;
+                    VerticalLayout {
+                        x: root.slide * title-box.width;
+                        y: 0px;
+                        width: title-box.width;
+                        height: title-box.height;
+                        alignment: center;
+                        spacing: 4px;
+                        animate x { duration: root.slide-ease ? 180ms : 0ms; easing: ease-out; }
+                        Text {
+                            text: root.has-track ? root.title : "Pick an album, a song or a station";
+                            color: Theme.fg;
+                            font-size: 19px;
+                            font-weight: 800;
+                            wrap: word-wrap;
+                            max-height: 52px;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: root.subtitle;
+                            color: Theme.fg-muted;
+                            font-size: 14px;
+                            overflow: elide;
+                        }
+                    }
+                    if root.slide != 0 || root.slide-ease: VerticalLayout {
+                        x: root.slide * title-box.width + (root.slide-dir < 0 ? title-box.width : -title-box.width);
+                        y: 0px;
+                        width: title-box.width;
+                        height: title-box.height;
+                        alignment: center;
+                        spacing: 4px;
+                        animate x { duration: root.slide-ease ? 180ms : 0ms; easing: ease-out; }
+                        Text {
+                            text: root.peek-title;
+                            color: Theme.fg;
+                            font-size: 19px;
+                            font-weight: 800;
+                            wrap: word-wrap;
+                            max-height: 52px;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: root.peek-subtitle;
+                            color: Theme.fg-muted;
+                            font-size: 14px;
+                            overflow: elide;
+                        }
+                    }
                 }
                 if !Theme.phone: Marquee {
                     text: root.has-track ? root.title : "Pick an album, a song or a station";
@@ -2017,10 +2358,10 @@ export component NowPlayingPage inherits Rectangle {
                     font-size: 30px;
                     font-weight: 800;
                 }
-                Marquee {
+                if !Theme.phone: Marquee {
                     text: root.subtitle;
                     text-color: Theme.fg-muted;
-                    font-size: Theme.phone ? 14px : 15px;
+                    font-size: 15px;
                 }
                 if root.sleep-on: HorizontalLayout {
                     spacing: 6px;
@@ -2130,33 +2471,23 @@ export component NowPlayingPage inherits Rectangle {
             close => { root.eq-open-changed(false); }
             curve-aspect(a) => { root.eq-curve-aspect(a); }
         }
-        // Phone: the equalizer is wider than the screen; slide it sideways.
-        if root.eq-open && Theme.phone: Rectangle {
-            height: 236px;
-            clip: true;
-            eq-flick := Flickable {
-                width: parent.width;
-                height: parent.height;
-                content-width: 760px;
-                content-height: self.height;
-                EqPanel {
-                    x: 0px;
-                    y: 0px;
-                    width: 760px;
-                    enabled: root.eq-enabled;
-                    gains: root.eq-gains;
-                    preamp: root.eq-preamp;
-                    preset: root.eq-preset;
-                    curve: root.eq-curve;
-                    toggle(on) => { root.eq-toggle(on); }
-                    band-changed(i, v) => { root.eq-band-changed(i, v); }
-                    preamp-changed(v) => { root.eq-preamp-changed(v); }
-                    preset-selected(i) => { root.eq-preset-selected(i); }
-                    reset => { root.eq-reset(); }
-                    close => { root.eq-open-changed(false); }
-                    curve-aspect(a) => { root.eq-curve-aspect(a); }
-                }
-            }
+        // Phone: the equalizer fitted to the screen, the song's details hidden.
+        if root.eq-open && Theme.phone: PhoneEqPanel {
+            height: 330px;
+            enabled: root.eq-enabled;
+            gains: root.eq-gains;
+            preamp: root.eq-preamp;
+            preset: root.eq-preset;
+            curve: root.eq-curve;
+            bands: root.eq-bands;
+            toggle(on) => { root.eq-toggle(on); }
+            band-changed(i, v) => { root.eq-band-changed(i, v); }
+            preamp-changed(v) => { root.eq-preamp-changed(v); }
+            preset-selected(i) => { root.eq-preset-selected(i); }
+            bands-changed(n) => { root.eq-bands-changed(n); }
+            reset => { root.eq-reset(); }
+            close => { root.eq-open-changed(false); }
+            curve-aspect(a) => { root.eq-curve-aspect(a); }
         }
         // Short card: it sits at the bottom, the space above stays free for
         // the artist photo.
@@ -2227,10 +2558,107 @@ export component NowPlayingPage inherits Rectangle {
                 style: root.viz-style;
                 fullscreen: false;
                 opacity: card-idle.active ? 1.0 : 0.0;
-                visible: self.opacity > 0.01;
+                visible: !Theme.phone && self.opacity > 0.01;
                 animate opacity { duration: 250ms; }
                 step(d) => { root.step-viz(d); }
                 toggle-fullscreen => { root.open-fullscreen(); }
+            }
+            // Phone: small, faint arrows in the top corners change the
+            // visualizer. Once one is tapped they light up and the style's
+            // name shows between them, until 5 s pass without a tap.
+            if Theme.phone: viz-arrows := Rectangle {
+                property <bool> lit: false;
+                property <[string]> names: ["Spectrum", "Mirror", "Wave", "Oscilloscope", "Radial", "Blocks", "Rings", "Mountains", "Bloom"];
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: 44px;
+                viz-name-timer := Timer {
+                    interval: 5s;
+                    running: false;
+                    triggered => {
+                        self.running = false;
+                        viz-arrows.lit = false;
+                    }
+                }
+                for side[k] in [-1, 1]: Rectangle {
+                    x: side < 0 ? 6px : parent.width - self.width - 6px;
+                    y: 6px;
+                    width: 34px;
+                    height: 34px;
+                    border-radius: 17px;
+                    background: viz-arrows.lit ? (Theme.dark ? #ffffff1f : #0000000f) : transparent;
+                    animate background { duration: 200ms; }
+                    Image {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        width: 16px;
+                        height: 16px;
+                        source: side < 0 ? @image-url("icons/chevron-left.svg") : @image-url("icons/chevron-right.svg");
+                        colorize: viz-arrows.lit ? Theme.fg : Theme.fg-muted;
+                        opacity: viz-arrows.lit ? 1.0 : 0.45;
+                        animate opacity { duration: 200ms; }
+                    }
+                    TouchArea {
+                        clicked => {
+                            root.step-viz(side);
+                            viz-arrows.lit = true;
+                            viz-name-timer.running = false;
+                            viz-name-timer.running = true;
+                        }
+                    }
+                }
+                Text {
+                    x: 44px;
+                    y: 6px;
+                    width: parent.width - 88px;
+                    height: 34px;
+                    text: parent.names[Math.mod(root.viz-style, parent.names.length)];
+                    color: Theme.fg;
+                    font-size: 13px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    opacity: parent.lit ? 1.0 : 0.0;
+                    animate opacity { duration: 200ms; }
+                }
+            }
+            // Phone: tall, narrow triangles at the sides point at the main
+            // gesture, a swipe for the next / previous song; the one a swipe
+            // goes towards lights up while the finger moves.
+            if Theme.phone && root.has-track: Rectangle {
+                property <float> pull: Math.min(1.0, Math.abs(root.swipe-dx) / 120px);
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: parent.height;
+                for side[k] in [-1, 1]: Path {
+                    // The arrow on the side the finger moves to lights up.
+                    property <bool> on: side < 0 ? root.swipe-dx < 0px : root.swipe-dx > 0px;
+                    x: side < 0 ? 3px : parent.width - self.width - 3px;
+                    y: (parent.height - self.height) / 2;
+                    width: 8px;
+                    height: Math.min(84px, parent.height * 0.4);
+                    viewbox-width: 8;
+                    viewbox-height: 84;
+                    commands: side < 0 ? "M 8 0 L 0 42 L 8 84 Z" : "M 0 0 L 8 42 L 0 84 Z";
+                    fill: self.on ? Theme.accent : Theme.fg-muted;
+                    opacity: self.on ? 0.35 + 0.6 * parent.pull : 0.22;
+                    animate opacity { duration: 120ms; }
+                }
+            }
+            // Phone: full screen, from the bottom corner (shown after a tap).
+            if Theme.phone: IconButton {
+                x: parent.width - self.width - 8px;
+                y: parent.height - self.height - 8px;
+                icon: @image-url("icons/fullscreen.svg");
+                size: 34px;
+                icon-size: 16px;
+                tint: Theme.fg-muted;
+                opacity: card-idle.active ? 1.0 : 0.0;
+                visible: self.opacity > 0.01;
+                animate opacity { duration: 250ms; }
+                clicked => { root.open-fullscreen(); }
             }
         }
     }
@@ -3146,6 +3574,8 @@ export component SettingsPage inherits Rectangle {
 
 export component PlaylistPage inherits Rectangle {
     in property <string> name;
+    /// A podcast playlist (episodes only): its own icon.
+    in property <bool> podcast;
     in property <string> info;
     in property <[TrackItem]> tracks;
     in property <string> current-key;
@@ -3176,7 +3606,7 @@ export component PlaylistPage inherits Rectangle {
                 border-radius: 12px;
                 background: @linear-gradient(135deg, Theme.accent 0%, Theme.accent-deep 100%);
                 Image {
-                    source: @image-url("icons/playlist.svg");
+                    source: root.podcast ? @image-url("icons/podcast-playlist.svg") : @image-url("icons/playlist.svg");
                     width: parent.width * 0.36;
                     height: self.width;
                     x: (parent.width - self.width) / 2;
@@ -3293,9 +3723,11 @@ export component PlaylistPage inherits Rectangle {
         }
         if root.tracks.length == 0: EmptyState {
             vertical-stretch: 1;
-            icon: @image-url("icons/playlist.svg");
+            icon: root.podcast ? @image-url("icons/podcast-playlist.svg") : @image-url("icons/playlist.svg");
             title: "This playlist is empty";
-            message: "Use the … button next to any song or album, or drag songs, albums, artists or podcasts onto this playlist in the sidebar.";
+            message: root.podcast ? "Save episodes here with the playlist button next to any podcast episode."
+                : Theme.mobile ? "Hold any song, album or artist, or use the … button next to a song, to add it here."
+                : "Use the … button next to any song or album, or drag songs, albums, artists or podcasts onto this playlist in the sidebar.";
         }
         if root.tracks.length > 0: ListView {
             horizontal-scrollbar-policy: always-off;
@@ -3648,6 +4080,12 @@ export component PodcastsPage inherits Rectangle {
     /// The download button of an episode: download, cancel, or delete the
     /// download.
     callback download-episode(int);
+    /// An episode's menu (save to a podcast playlist, queue it), at a window
+    /// position: its button, or a long press on Android.
+    callback episode-menu(int, length, length);
+    /// Phone: the show's whole summary is dropped down.
+    property <bool> details-open: false;
+    changed show-title => { root.details-open = false; }
 
     if root.view == 0: VerticalLayout {
         padding-left: Theme.phone ? 8px : 24px;
@@ -3705,8 +4143,90 @@ export component PodcastsPage inherits Rectangle {
         padding-left: Theme.phone ? 12px : 24px;
         padding-right: Theme.phone ? 12px : 24px;
         spacing: Theme.phone ? 10px : 14px;
-        HorizontalLayout {
-            spacing: Theme.phone ? 10px : 18px;
+        // Phone: a compact header as tall as the show's cover (the same size
+        // as in the list of shows); the ▾ button drops down the whole summary.
+        if Theme.phone: HorizontalLayout {
+            height: 52px;
+            spacing: 10px;
+            VerticalLayout {
+                alignment: center;
+                IconButton {
+                    icon: @image-url("icons/back.svg");
+                    size: 34px;
+                    icon-size: 18px;
+                    tint: Theme.fg;
+                    clicked => { root.back(); }
+                }
+            }
+            Artwork {
+                size: 52px;
+                source: root.show-image;
+                has-image: root.show-has-image;
+                placeholder: @image-url("icons/podcast.svg");
+            }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                spacing: 1px;
+                Text {
+                    min-width: 0px;
+                    text: root.show-title;
+                    color: Theme.fg;
+                    font-size: 15px;
+                    font-weight: 800;
+                    overflow: elide;
+                }
+                Text {
+                    min-width: 0px;
+                    text: root.show-author;
+                    color: Theme.fg-muted;
+                    font-size: 12px;
+                    overflow: elide;
+                }
+                if !root.details-open: Text {
+                    min-width: 0px;
+                    text: root.show-description;
+                    color: Theme.fg-muted;
+                    font-size: 11px;
+                    overflow: elide;
+                }
+            }
+            if root.show-description != "": VerticalLayout {
+                alignment: center;
+                IconButton {
+                    icon: root.details-open ? @image-url("icons/chevron-up.svg") : @image-url("icons/chevron-down.svg");
+                    size: 34px;
+                    icon-size: 18px;
+                    tint: root.details-open ? Theme.accent : Theme.fg-muted;
+                    active: root.details-open;
+                    clicked => { root.details-open = !root.details-open; }
+                }
+            }
+        }
+        // Phone: the whole summary, dropped down from the header.
+        if Theme.phone && root.details-open: Rectangle {
+            height: Math.min(details-text.preferred-height + 20px, root.height * 0.4);
+            border-radius: 10px;
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.border;
+            details-flick := Flickable {
+                x: 10px;
+                y: 10px;
+                width: parent.width - 20px;
+                height: parent.height - 20px;
+                content-height: details-text.preferred-height;
+                details-text := Text {
+                    width: details-flick.width;
+                    text: root.show-description;
+                    color: Theme.fg;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        if !Theme.phone: HorizontalLayout {
+            spacing: 18px;
             VerticalLayout {
                 alignment: start;
                 IconButton {
@@ -3718,7 +4238,7 @@ export component PodcastsPage inherits Rectangle {
                 }
             }
             Artwork {
-                size: Theme.phone ? 84px : 112px;
+                size: 112px;
                 source: root.show-image;
                 has-image: root.show-has-image;
                 placeholder: @image-url("icons/podcast.svg");
@@ -3731,7 +4251,7 @@ export component PodcastsPage inherits Rectangle {
                     min-width: 0px;
                     text: root.show-title;
                     color: Theme.fg;
-                    font-size: Theme.phone ? 18px : 22px;
+                    font-size: 22px;
                     font-weight: 800;
                     overflow: elide;
                 }
@@ -3750,7 +4270,7 @@ export component PodcastsPage inherits Rectangle {
                     overflow: elide;
                     max-height: 34px;
                 }
-                if !Theme.phone: HorizontalLayout {
+                HorizontalLayout {
                     spacing: 8px;
                     alignment: start;
                     padding-top: 4px;
@@ -3827,9 +4347,11 @@ export component PodcastsPage inherits Rectangle {
                     DragSource {
                         what: "episode:" + i;
                         kind: "podcast";
-                        touch := TouchArea {
+                        touch := HoldArea {
                             mouse-cursor: pointer;
-                            clicked => { root.play-episode(i); }
+                            hold-enabled: Theme.mobile;
+                            clicked => { if (!self.was-held) { root.play-episode(i); } }
+                            held(x, y) => { root.episode-menu(i, x, y); }
                         }
                     }
                     HorizontalLayout {
@@ -3873,6 +4395,18 @@ export component PodcastsPage inherits Rectangle {
                                     border-radius: 1.5px;
                                     background: Theme.accent;
                                 }
+                            }
+                        }
+                        // Save for later: the episode's menu, with the podcast
+                        // playlists (and Play next / Add to queue).
+                        VerticalLayout {
+                            alignment: center;
+                            IconButton {
+                                icon: @image-url("icons/podcast-playlist.svg");
+                                size: 34px;
+                                icon-size: 18px;
+                                tint: Theme.fg-muted;
+                                clicked => { root.episode-menu(i, self.absolute-position.x + self.width, self.absolute-position.y + self.height); }
                             }
                         }
                         // Download: the arrow; while downloading, how far (click
