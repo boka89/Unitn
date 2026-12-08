@@ -11,15 +11,17 @@ On a phone:
   the sort order switches; each page remembers its choice.
 - **A new menu at the bottom**: two slim rows of icons, Artist, Album, Radio, Podcasts and Q
   (the queue), Playlists, Statistics, Settings, four on each side of a raised **Search** button
-  (a microphone held like a magnifying glass). Search opens the songs with the search box; on
+  (a magnifying glass in the accent colour). Search opens the songs with the search box; on
   Radio and Podcasts it searches stations and podcasts. The Song / Album / Artist / Q /
-  Playlist chips and the All / Phone / server row are gone; the page title says where you are.
+  Playlist chips, the All / Phone / server row and the Player / Queue / Playlists / Sources
+  chips on Now Playing are gone; the page title says where you are.
 - **⋮** at the top of Songs, Albums and Artists chooses which music they show: All, Phone or
-  one of your servers.
+  one of your servers, and **Browse sources…** opens the folders, servers, online music and
+  downloads.
 - **Swiping the player down** (or Back) returns to the screen it was opened from.
 - **The visualizer** has small arrows in its top corners that change the style (its name shows
   for 5 seconds after a tap), and tall, narrow arrows at its sides for the next / previous song
-  swipe; the one you swipe towards lights up.
+  swipe; the one on the side you swipe to lights up.
 - **Full screen** also changes the song with a swipe left or right.
 - The visualizer's style name was wrong for Blocks, Rings, Mountains and Bloom.
 

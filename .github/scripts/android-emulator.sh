@@ -66,8 +66,8 @@ adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
 # play/stop; the rest: tap or swipe up Now Playing, hold Queue, swipe
 # left/right next/previous song), its Next button at x 980.
 # Songs / Albums / Artists have the ⋮ source menu at 987, 133; Albums and
-# Artists the view button (large, medium, list) at 873, 133. Now Playing's
-# chips (Player, Queue, Playlists, Sources) are on y = 249.
+# Artists the view button (large, medium, list) at 873, 133. The ⋮ menu's
+# last row, "Browse sources…", is at 660, 658.
 ROW1=2093; ROW2=2214
 SEARCH_X=540; SEARCH_Y=2153
 BAND_Y=1948
@@ -88,8 +88,8 @@ check "startup" logged "startup: ready"
 check "local song plays" logged "ui: event Position"
 tap 300 $BAND_Y 3  # the small player -> Now Playing
 shot phone-nowplaying
-# Now Playing buttons on y = 685: Like (x 145), Lyrics (407), Equalizer (700).
-tap 145 685 3; shot phone-liked                               # Like: makes "Likes"
+# Now Playing buttons on y = 570: Like (x 145), Lyrics (407), Equalizer (700).
+tap 145 570 3; shot phone-liked                               # Like: makes "Likes"
 check "Like adds the song to Likes" logged "likes: added"
 
 adb shell input keyevent KEYCODE_HOME
@@ -174,7 +174,7 @@ adb shell input motionevent MOVE 820 1300; adb shell input motionevent UP 820 13
 adb shell input swipe 900 1300 200 1300 250; sleep 2
 check "Now Playing: swipe left = next" logged "player: next song (asked)"
 # The visualizer's corner arrows: the style's name shows, the arrows light up.
-tap 984 829 1; shot phone-viz-next
+tap 984 714 1; shot phone-viz-next
 # Full screen (a tap on the visualizer shows its button): swipes change the song too.
 tap 540 1300 1; tap 979 1592 3; shot phone-fullscreen
 adb logcat -c
@@ -195,8 +195,7 @@ tap 127 252 6                                                 # Popular clears t
 tap 972 $ROW1 5; shot phone-podcasts                          # Podcasts
 # Holding the small player opens the queue (with the Now Playing chips).
 adb shell input swipe 300 $BAND_Y 300 $BAND_Y 900; sleep 3; shot phone-queue
-tap 538 249 3; shot phone-np-playlists                        # Now Playing's Playlists chip
-tap 772 249 3; shot phone-np-sources                          # its Sources chip: folders, servers
+tap 324 $ROW1 3; tap 987 133 2; tap 660 658 3; shot phone-np-sources  # Albums -> ⋮ -> Browse sources: folders, servers
 tap 756 $ROW2 4; shot phone-stats                             # Stats
 tap 972 $ROW2 3; shot phone-settings                          # Settings
 adb shell input swipe 540 1700 540 500 400; sleep 2; shot phone-settings-2
@@ -211,10 +210,10 @@ tap 50 1688 1; tap 160 1688 1; tap 268 1688 1; sleep 1; shot phone-add-server-im
 adb shell dumpsys input_method | grep -m3 -E "mInputShown|mServedView|mCurFocusedWindowClient" > "$OUT/ime.txt" || true
 tap 639 822 2                                                 # Cancel closes the dialog
 # Another song plays by now: Like it, then tap again to take the like back.
-tap 300 $BAND_Y 3; tap 145 685 3; tap 145 685 3; shot phone-unliked
+tap 300 $BAND_Y 3; tap 145 570 3; tap 145 570 3; shot phone-unliked
 check "Like again takes the song out of Likes" logged "likes: removed"
-tap 700 685 3; shot phone-equalizer                           # Equalizer
-tap 700 685 1
+tap 700 570 3; shot phone-equalizer                           # Equalizer
+tap 700 570 1
 # Back: Now Playing -> Settings (where it was opened from) -> Music, then
 # out of the app (which keeps playing).
 adb shell input keyevent KEYCODE_BACK; sleep 2; shot phone-after-back

@@ -2517,8 +2517,8 @@ export component NowPlayingPage inherits Rectangle {
                 width: parent.width;
                 height: parent.height;
                 for side[k] in [-1, 1]: Path {
-                    // Swiping left brings the next song (the right arrow).
-                    property <bool> on: side < 0 ? root.swipe-dx > 0px : root.swipe-dx < 0px;
+                    // The arrow on the side the finger moves to lights up.
+                    property <bool> on: side < 0 ? root.swipe-dx < 0px : root.swipe-dx > 0px;
                     x: side < 0 ? 3px : parent.width - self.width - 3px;
                     y: (parent.height - self.height) / 2;
                     width: 8px;
