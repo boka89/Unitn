@@ -351,6 +351,42 @@ fn downloaded_stems(dir: &Path) -> HashSet<String> {
         .unwrap_or_default()
 }
 
+/// The album a downloaded song is listed under: its album artist (or
+/// artist) and album title ("Other songs" without one).
+fn download_album_of(t: &Track) -> (&str, &str) {
+    let who = if t.album_artist.is_empty() { t.artist.as_str() } else { t.album_artist.as_str() };
+    let title = if t.album.is_empty() { "Other songs" } else { t.album.as_str() };
+    (who, title)
+}
+
+/// The albums of downloaded songs, for the Music views.
+fn downloaded_albums(tracks: &[Track]) -> Vec<Album> {
+    let mut albums: Vec<Album> = Vec::new();
+    for t in tracks {
+        let (who, title) = download_album_of(t);
+        match albums.iter_mut().find(|a| a.title.eq_ignore_ascii_case(title) && a.artist.eq_ignore_ascii_case(who)) {
+            Some(a) => {
+                a.track_count += 1;
+                a.duration_ms += t.duration_ms;
+                a.year = a.year.max(t.year);
+                if a.cover.is_none() {
+                    a.cover = t.cover.clone();
+                }
+            }
+            None => albums.push(Album {
+                title: title.to_string(),
+                artist: who.to_string(),
+                year: t.year,
+                track_count: 1,
+                duration_ms: t.duration_ms,
+                cover: t.cover.clone(),
+                ..Default::default()
+            }),
+        }
+    }
+    albums
+}
+
 /// The download stem of a song key (only keys like `plex://…` can be downloaded).
 fn song_stem(key: &Path) -> Option<String> {
     let k = key.to_string_lossy();
@@ -2121,7 +2157,56 @@ impl App {
                 out.sort_by_cached_key(|(a, _)| (a.artist.to_lowercase(), a.year, a.title.to_lowercase()));
             }
         }
+        if !matches!(self.music_source, MusicSource::Server(_)) {
+            // Downloaded songs are on the phone too: their albums, unless
+            // the album is already listed (from the library or a server).
+            let mut seen: HashSet<(String, String)> =
+                out.iter().map(|(a, _)| (a.artist.to_lowercase(), a.title.to_lowercase())).collect();
+            let artist = artist.map(str::to_lowercase);
+            for a in downloaded_albums(&self.downloaded_library()) {
+                if artist.as_ref().is_some_and(|n| *n != a.artist.to_lowercase()) {
+                    continue;
+                }
+                if seen.insert((a.artist.to_lowercase(), a.title.to_lowercase())) {
+                    out.push((a, None));
+                }
+            }
+        }
         out
+    }
+
+    /// The downloaded songs (server and online songs kept on the phone for
+    /// listening offline) that match the search.
+    fn downloaded_library(&self) -> Vec<Track> {
+        let q = self.query.trim().to_lowercase();
+        downloads::load_index(&self.paths.songs)
+            .into_iter()
+            .filter(|t| {
+                q.is_empty()
+                    || [&t.title, &t.artist, &t.album, &t.album_artist].iter().any(|f| f.to_lowercase().contains(&q))
+            })
+            .collect()
+    }
+
+    /// Adds the downloaded songs not in `out` yet: they are on the phone and
+    /// play from their files.
+    fn add_downloaded_songs(&self, out: &mut Vec<Track>) {
+        let listed: HashSet<PathBuf> = out.iter().map(|t| t.path.clone()).collect();
+        out.extend(self.downloaded_library().into_iter().filter(|t| !listed.contains(&t.path)));
+    }
+
+    /// Downloaded songs of an album shown in the Music views (its artist and
+    /// title as `downloaded_albums` gives them).
+    fn downloaded_album_tracks(&self, album: &Album) -> Vec<Track> {
+        let mut tracks: Vec<Track> = downloads::load_index(&self.paths.songs)
+            .into_iter()
+            .filter(|t| {
+                let (who, title) = download_album_of(t);
+                who.eq_ignore_ascii_case(&album.artist) && title.eq_ignore_ascii_case(&album.title)
+            })
+            .collect();
+        tracks.sort_by_key(|t| (t.disc_no, t.track_no));
+        tracks
     }
 
     /// Artists for the Music views, local and from server albums.
@@ -2159,6 +2244,33 @@ impl App {
             }
             by_name.sort_by_cached_key(|a| a.name.to_lowercase());
         }
+        if !matches!(self.music_source, MusicSource::Server(_)) {
+            // Artists of downloaded songs that aren't listed yet.
+            let mut extra: Vec<Artist> = Vec::new();
+            for a in downloaded_albums(&self.downloaded_library()) {
+                let k = a.artist.to_lowercase();
+                if index.contains_key(&k) {
+                    continue;
+                }
+                match extra.iter_mut().find(|x| x.name.to_lowercase() == k) {
+                    Some(x) => {
+                        x.album_count += 1;
+                        x.track_count += a.track_count;
+                    }
+                    None => extra.push(Artist {
+                        name: a.artist.clone(),
+                        album_count: 1,
+                        track_count: a.track_count,
+                        cover: a.cover.clone(),
+                        ..Default::default()
+                    }),
+                }
+            }
+            if !extra.is_empty() {
+                by_name.extend(extra);
+                by_name.sort_by_cached_key(|a| a.name.to_lowercase());
+            }
+        }
         let q = self.query.to_lowercase();
         if !q.is_empty() {
             by_name.retain(|a| a.name.to_lowercase().contains(&q));
@@ -2175,6 +2287,10 @@ impl App {
             self.library.tracks(Some(&self.query)).unwrap_or_default()
         };
         if self.music_source == MusicSource::Phone {
+            self.add_downloaded_songs(&mut out);
+            out.sort_by_cached_key(|t| {
+                (t.artist.to_lowercase(), t.album.to_lowercase(), t.disc_no, t.track_no, t.title.to_lowercase())
+            });
             return out;
         }
         let only = match &self.music_source {
@@ -2184,13 +2300,13 @@ impl App {
         let configs: HashMap<String, &ServerConfig> = self.settings.servers.iter().map(|c| (server_key(c), c)).collect();
         let q = Some(self.query.as_str()).filter(|q| !q.is_empty());
         let saved = self.library.server_tracks(only, q).unwrap_or_default();
-        if saved.is_empty() {
-            return out;
-        }
         for (key, mut t, stream_ref) in saved {
             let Some(cfg) = configs.get(&key) else { continue };
             t.stream_url = Some(servers::stream_url(cfg, &stream_ref));
             out.push(t);
+        }
+        if only.is_none() {
+            self.add_downloaded_songs(&mut out);
         }
         out.sort_by_cached_key(|t| {
             (t.artist.to_lowercase(), t.album.to_lowercase(), t.disc_no, t.track_no, t.title.to_lowercase())
@@ -2231,7 +2347,7 @@ impl App {
         // chosen source has nothing at all.
         let local = self.library.track_count().unwrap_or(0);
         let count = match &self.music_source {
-            MusicSource::Phone => local,
+            MusicSource::Phone => local + downloads::size(&self.paths.songs).0 as u64,
             MusicSource::Server(_) => 1,
             MusicSource::All => local + self.library.server_albums(None, None, None).map(|v| v.len() as u64).unwrap_or(0),
         };
@@ -2954,7 +3070,11 @@ impl App {
     }
 
     fn show_album(&mut self, album: Album) {
-        let tracks = self.library.album_tracks(&album.artist, &album.title).unwrap_or_default();
+        let mut tracks = self.library.album_tracks(&album.artist, &album.title).unwrap_or_default();
+        if tracks.is_empty() {
+            // An album that is only on the phone as downloaded songs.
+            tracks = self.downloaded_album_tracks(&album);
+        }
         self.set_album_from_server(false);
         self.show_album_tracks(album, tracks);
     }

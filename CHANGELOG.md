@@ -2,6 +2,13 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 1.2.1 — Android test build
+
+- **Downloaded songs show in your music.** Songs downloaded from a music server or an online
+  catalog now also appear under **Phone** (and **All**) in Songs, Albums and Artists, and play
+  from the downloaded file. Before, they were only on the Downloads page. (They are kept in the
+  app's own storage, so other music apps on the phone don't see them.)
+
 ## 1.2.0 — 2026-12-08
 
 Collects the Android test builds 1.1.1 to 1.1.3 below.
