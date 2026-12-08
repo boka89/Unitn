@@ -90,6 +90,8 @@ pub struct Playlist {
     pub id: i64,
     pub name: String,
     pub track_count: u32,
+    /// A podcast playlist: episodes only (music playlists take no episodes).
+    pub podcast: bool,
 }
 
 /// An internet radio station (from radio-browser.info or a favorite).

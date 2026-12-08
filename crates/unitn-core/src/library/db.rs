@@ -300,6 +300,18 @@ fn migrate(conn: &Connection) -> Result<()> {
              UPDATE tracks SET added = mtime WHERE added = 0;",
         )?;
     }
+    // Podcast playlists (1.1.2) hold episodes only, music playlists songs
+    // only. Playlists made earlier of nothing but episodes become podcast
+    // playlists.
+    if !has_column("playlists", "kind")? {
+        conn.execute_batch(
+            "ALTER TABLE playlists ADD COLUMN kind INTEGER NOT NULL DEFAULT 0;
+             UPDATE playlists SET kind = 1
+              WHERE EXISTS (SELECT 1 FROM playlist_items i WHERE i.playlist_id = playlists.id)
+                AND NOT EXISTS (SELECT 1 FROM playlist_items i WHERE i.playlist_id = playlists.id
+                                AND i.path NOT LIKE 'podcast://%');",
+        )?;
+    }
     Ok(())
 }
 
@@ -681,19 +693,31 @@ impl Library {
 
     pub fn playlists(&self) -> Result<Vec<Playlist>> {
         let mut st = self.conn.prepare(
-            "SELECT p.id, p.name, (SELECT COUNT(*) FROM playlist_items i WHERE i.playlist_id = p.id)
-             FROM playlists p ORDER BY p.name COLLATE NOCASE, p.id",
+            "SELECT p.id, p.name, (SELECT COUNT(*) FROM playlist_items i WHERE i.playlist_id = p.id), p.kind
+             FROM playlists p ORDER BY p.kind, p.name COLLATE NOCASE, p.id",
         )?;
         let rows = st
-            .query_map([], |r| Ok(Playlist { id: r.get(0)?, name: r.get(1)?, track_count: r.get::<_, i64>(2)? as u32 }))?
+            .query_map([], |r| {
+                Ok(Playlist {
+                    id: r.get(0)?,
+                    name: r.get(1)?,
+                    track_count: r.get::<_, i64>(2)? as u32,
+                    podcast: r.get::<_, i64>(3)? == 1,
+                })
+            })?
             .collect::<rusqlite::Result<Vec<_>>>()?;
         Ok(rows)
     }
 
     pub fn create_playlist(&self, name: &str) -> Result<i64> {
+        self.create_playlist_of(name, false)
+    }
+
+    /// A new music playlist, or a podcast playlist (`podcast`: episodes only).
+    pub fn create_playlist_of(&self, name: &str, podcast: bool) -> Result<i64> {
         self.conn.execute(
-            "INSERT INTO playlists (name, created) VALUES (?1, CAST(strftime('%s','now') AS INTEGER))",
-            params![name],
+            "INSERT INTO playlists (name, created, kind) VALUES (?1, CAST(strftime('%s','now') AS INTEGER), ?2)",
+            params![name, podcast as i64],
         )?;
         Ok(self.conn.last_insert_rowid())
     }
@@ -1328,6 +1352,34 @@ mod tests {
         // Updating keeps one row per path.
         lib.upsert_track(&track("/m/b/1.mp3", "Solo (Remastered)", "Singer", "Debut", 1), 2).unwrap();
         assert_eq!(lib.track_count().unwrap(), 3);
+    }
+
+    #[test]
+    fn podcast_playlists_are_their_own_kind() {
+        let lib = Library::open_in_memory().unwrap();
+        let music = lib.create_playlist("Mix").unwrap();
+        let pod = lib.create_playlist_of("Listen Later", true).unwrap();
+        let lists = lib.playlists().unwrap();
+        assert!(!lists.iter().find(|p| p.id == music).unwrap().podcast);
+        assert!(lists.iter().find(|p| p.id == pod).unwrap().podcast);
+        // Music playlists come first.
+        assert_eq!(lists.last().unwrap().id, pod);
+    }
+
+    #[test]
+    fn playlists_of_only_episodes_become_podcast_playlists() {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(SCHEMA).unwrap();
+        conn.execute_batch(
+            "INSERT INTO playlists (id, name) VALUES (1, 'Eps'), (2, 'Mixed'), (3, 'Empty');
+             INSERT INTO playlist_items VALUES (1, 0, 'podcast://abc'), (2, 0, 'podcast://def'), (2, 1, '/m/a.mp3');",
+        )
+        .unwrap();
+        let lib = Library::init(conn).unwrap();
+        let kinds: Vec<(String, bool)> = lib.playlists().unwrap().into_iter().map(|p| (p.name, p.podcast)).collect();
+        assert!(kinds.contains(&("Eps".into(), true)));
+        assert!(kinds.contains(&("Mixed".into(), false)));
+        assert!(kinds.contains(&("Empty".into(), false)));
     }
 
     #[test]

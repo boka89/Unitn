@@ -2,6 +2,27 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 1.1.2 — Android test build (not released)
+
+On a phone:
+
+- **Equalizer**: opening it hides the song's details, so it fits the screen. It shows **8
+  bands** by default (62 Hz … 8 kHz; 31 Hz and 16 kHz follow their neighbours), or all 10 with
+  the **8 BANDS / 10 BANDS** button. The sliders fill the panel; **swipe sideways** for the
+  response curve. The master (preamp) is a horizontal slider under the bands.
+- **A podcast's page** has a compact header, as tall as the show's cover (now the same size as
+  in the list of shows). **▾** drops down the whole summary.
+- **Podcast playlists**: the playlist button next to every episode (or a long press on it)
+  saves it to a podcast playlist, such as a new **Listen Later**. Podcast playlists have their
+  own icon and take episodes only; music playlists take no episodes. Episodes played from one
+  continue where they were left. Playlists that held only episodes become podcast playlists.
+- **Long press** a song, an album or an artist (Songs, Albums, Artists, an album's songs,
+  playlists) for its menu: Play next, Add to queue, add to a playlist… On Songs, **Select**
+  in that menu starts picking several songs (a long press then picks, as before).
+- **Swiping left or right on Now Playing** slides the title and artist out and the next or
+  previous song's in; the cover slides inside its frame at the same time (it stays when the
+  album doesn't change). A swipe to the right always goes to the previous song.
+
 ## 1.1.1 — Android test build (not released)
 
 On a phone:

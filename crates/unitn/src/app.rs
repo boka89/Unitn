@@ -829,6 +829,11 @@ pub struct App {
     playlist_tracks: Vec<Track>,
     /// (context, index) of the song menu that is open.
     menu_target: (i32, i32),
+    /// The open menu's playlists (indices into `playlists`): podcast
+    /// playlists for an episode, music playlists otherwise.
+    menu_playlists: Vec<usize>,
+    /// The episode an episode menu is for.
+    menu_episode: Option<Track>,
     /// Songs picked on the Songs page (long press), in the order picked.
     song_selection: Vec<Track>,
     /// Size, maximized state and position of the full window while the mini
@@ -1000,6 +1005,8 @@ impl App {
             current_playlist: None,
             playlist_tracks: Vec::new(),
             menu_target: (0, -1),
+            menu_playlists: Vec::new(),
+            menu_episode: None,
             song_selection: Vec::new(),
             full_window: None,
             planned_next: None,
@@ -1370,6 +1377,7 @@ impl App {
             ui.set_eq_preset(self.settings.eq_preset);
             ui.set_eq_preamp(self.settings.eq_preamp);
             ui.set_eq_open(self.settings.eq_open);
+            ui.set_eq_bands(if self.settings.eq_bands == 10 { 10 } else { 8 });
             ui.set_eq_curve(curve.into());
         }
         // Dragging sends many changes: save at most once a second (and on exit).
@@ -1422,9 +1430,34 @@ impl App {
         }
     }
 
+    /// Phone: 8 or 10 equalizer bands. Going to 8 lines the outer bands up
+    /// with their neighbours, as they follow them from then on.
+    pub fn set_eq_bands(&mut self, bands: i32) {
+        self.settings.eq_bands = if bands == 10 { 10 } else { 8 };
+        if self.settings.eq_bands == 8 {
+            let g = &mut self.settings.eq_gains;
+            if g[0] != g[1] || g[9] != g[8] {
+                g[0] = g[1];
+                g[9] = g[8];
+                self.settings.eq_preset = -1;
+            }
+        }
+        self.apply_eq();
+        self.save_settings();
+    }
+
     pub fn set_eq_band(&mut self, band: usize, gain: f32) {
         if band < 10 {
-            self.settings.eq_gains[band] = (gain * 2.0).round() / 2.0; // 0.5 dB steps
+            let gain = (gain * 2.0).round() / 2.0; // 0.5 dB steps
+            self.settings.eq_gains[band] = gain;
+            // 8 bands (phone): 31 Hz follows 62 Hz, 16 kHz follows 8 kHz.
+            if self.settings.eq_bands != 10 && self.ui().is_some_and(|ui| ui.global::<Theme>().get_phone()) {
+                match band {
+                    1 => self.settings.eq_gains[0] = gain,
+                    8 => self.settings.eq_gains[9] = gain,
+                    _ => {}
+                }
+            }
             self.settings.eq_preset = -1;
             self.settings.eq_enabled = true;
             self.apply_eq();
@@ -3170,7 +3203,13 @@ impl App {
             .iter()
             .map(|p| PlaylistItem {
                 name: p.name.as_str().into(),
-                info: plural(p.track_count as usize, "song", "songs").into(),
+                info: if p.podcast {
+                    plural(p.track_count as usize, "episode", "episodes")
+                } else {
+                    plural(p.track_count as usize, "song", "songs")
+                }
+                .into(),
+                podcast: p.podcast,
             })
             .collect();
         if let Some(ui) = self.ui() {
@@ -3194,8 +3233,9 @@ impl App {
     }
 
     fn likes_playlist_id(&self) -> Option<i64> {
-        let exact = self.playlists.iter().find(|p| p.name == LIKES_PLAYLIST);
-        exact.or_else(|| self.playlists.iter().find(|p| p.name.eq_ignore_ascii_case(LIKES_PLAYLIST))).map(|p| p.id)
+        let music = || self.playlists.iter().filter(|p| !p.podcast);
+        let exact = music().find(|p| p.name == LIKES_PLAYLIST);
+        exact.or_else(|| music().find(|p| p.name.eq_ignore_ascii_case(LIKES_PLAYLIST))).map(|p| p.id)
     }
 
     /// Shows whether the playing song is liked.
@@ -3315,9 +3355,13 @@ impl App {
         self.current_playlist = Some(index);
         let mut tracks = self.library.playlist_tracks(pl.id).unwrap_or_default();
         self.resolve_server_songs(&mut tracks);
+        if pl.podcast {
+            self.link_playlist_episodes(&mut tracks);
+        }
         self.playlist_tracks = tracks;
         let total: u64 = self.playlist_tracks.iter().map(|t| t.duration_ms).sum();
-        let info = format!("{} • {}", plural(self.playlist_tracks.len(), "song", "songs"), long_duration(total));
+        let (one, many) = if pl.podcast { ("episode", "episodes") } else { ("song", "songs") };
+        let info = format!("{} • {}", plural(self.playlist_tracks.len(), one, many), long_duration(total));
         let items: Vec<TrackItem> = self
             .playlist_tracks
             .iter()
@@ -3327,8 +3371,32 @@ impl App {
         if let Some(ui) = self.ui() {
             ui.set_current_playlist(index as i32);
             ui.set_playlist_name(pl.name.as_str().into());
+            ui.set_playlist_podcast(pl.podcast);
             ui.set_playlist_info(info.into());
             ui.set_playlist_tracks(model(items));
+        }
+    }
+
+    /// Episodes of a podcast playlist: known again as episodes of their
+    /// show, so they continue where they were left, are marked as played,
+    /// and show the show's cover.
+    fn link_playlist_episodes(&mut self, tracks: &mut [Track]) {
+        if !tracks.iter().any(|t| is_episode(t) && !self.episode_keys.contains_key(&t.path)) {
+            return;
+        }
+        let feeds: Vec<String> = self.podcasts.iter().map(|p| p.show.feed_url.clone()).collect();
+        let mut found: HashMap<PathBuf, Track> = HashMap::new();
+        for feed in feeds {
+            for state in self.library.episodes(&feed).unwrap_or_default() {
+                if let Some(t) = self.episode_track(&feed, &state) {
+                    found.insert(t.path.clone(), t);
+                }
+            }
+        }
+        for t in tracks.iter_mut().filter(|t| is_episode(t)) {
+            if let Some(ep) = found.remove(&t.path) {
+                *t = ep;
+            }
         }
     }
 
@@ -3345,8 +3413,13 @@ impl App {
     }
 
     fn create_playlist_with(&mut self, base: &str, paths: &[PathBuf]) -> Option<i64> {
+        self.create_playlist_of(base, paths, false)
+    }
+
+    /// A new music or podcast playlist holding `paths`.
+    fn create_playlist_of(&mut self, base: &str, paths: &[PathBuf], podcast: bool) -> Option<i64> {
         let name = self.unique_playlist_name(base);
-        match self.library.create_playlist(&name).and_then(|id| self.library.add_to_playlist(id, paths).map(|_| id)) {
+        match self.library.create_playlist_of(&name, podcast).and_then(|id| self.library.add_to_playlist(id, paths).map(|_| id)) {
             Ok(id) => {
                 self.refresh_playlists();
                 Some(id)
@@ -4502,6 +4575,31 @@ impl App {
 
     pub fn track_menu_requested(&mut self, context: i32, index: i32) {
         self.menu_target = (context, index);
+        // Episodes: the podcast playlists; songs: the music ones.
+        self.menu_episode = None;
+        if context == 6 {
+            let feed = self.podcast_feed.clone();
+            let state = self.podcast_episodes.get(index.max(0) as usize).cloned();
+            if let (Some(feed), Some(state)) = (feed, state) {
+                self.menu_episode = self.episode_track(&feed, &state);
+            }
+        }
+        let podcast = context == 6 || {
+            let tracks = if context == 4 { Vec::new() } else { self.list_tracks(context, index) };
+            !tracks.is_empty() && tracks.iter().all(is_episode)
+        };
+        self.menu_playlists =
+            self.playlists.iter().enumerate().filter(|(_, p)| p.podcast == podcast).map(|(i, _)| i).collect();
+        let items: Vec<PlaylistItem> = self
+            .menu_playlists
+            .iter()
+            .filter_map(|&i| self.playlists.get(i))
+            .map(|p| PlaylistItem { name: p.name.as_str().into(), info: SharedString::new(), podcast: p.podcast })
+            .collect();
+        if let Some(ui) = self.ui() {
+            ui.set_menu_playlists(model(items));
+            ui.set_menu_podcast(podcast);
+        }
         // The menu's download line: 0 none, 1 download, 2 delete the
         // download, 3 stop downloading.
         let tracks = if context == 4 { Vec::new() } else { self.list_tracks(context, index) };
@@ -4957,8 +5055,54 @@ impl App {
             3 => self.album_tracks.clone(),
             4 => self.song_selection.clone(),
             5 => pick(&self.download_tracks),
+            6 => self.menu_episode.clone().into_iter().collect(),
+            7 => self.artists.get(index.max(0) as usize).map(|a| self.songs_of_artist(&a.name)).unwrap_or_default(),
+            8 => self.grid_album_tracks(index.max(0) as usize),
             _ => Vec::new(),
         }
+    }
+
+    /// The songs of album `index` of the Albums grid (long press), without
+    /// opening it.
+    fn grid_album_tracks(&self, index: usize) -> Vec<Track> {
+        let Some(album) = self.albums.get(index) else { return Vec::new() };
+        match self.album_origins.get(index) {
+            Some(Some(_)) => self.saved_server_album_songs(album),
+            _ => self.library.album_tracks(&album.artist, &album.title).unwrap_or_default(),
+        }
+    }
+
+    /// The songs of a server album that the library has saved.
+    fn saved_server_album_songs(&self, album: &Album) -> Vec<Track> {
+        let (title, artist) = (album.title.to_lowercase(), album.artist.to_lowercase());
+        let mut t: Vec<Track> = self
+            .songs
+            .iter()
+            .filter(|t| t.is_remote() && t.album.to_lowercase() == title && t.grouping_artist().to_lowercase() == artist)
+            .cloned()
+            .collect();
+        t.sort_by_key(|t| (t.disc_no, t.track_no));
+        t
+    }
+
+    /// All songs of an artist (long press on Artists): their albums in the
+    /// library, then their songs from music servers.
+    fn songs_of_artist(&self, name: &str) -> Vec<Track> {
+        let mut out = Vec::new();
+        for album in self.library.albums(Some(name)).unwrap_or_default() {
+            out.extend(self.library.album_tracks(&album.artist, &album.title).unwrap_or_default());
+        }
+        let seen: HashSet<PathBuf> = out.iter().map(|t| t.path.clone()).collect();
+        let lower = name.to_lowercase();
+        let mut remote: Vec<Track> = self
+            .songs
+            .iter()
+            .filter(|t| t.is_remote() && !seen.contains(&t.path) && t.grouping_artist().to_lowercase() == lower)
+            .cloned()
+            .collect();
+        remote.sort_by(|a, b| a.album.cmp(&b.album).then((a.disc_no, a.track_no).cmp(&(b.disc_no, b.track_no))));
+        out.append(&mut remote);
+        out
     }
 
     /// 0 play next, 1 add to queue, 2 add to playlist `playlist`,
@@ -4970,6 +5114,23 @@ impl App {
         if action == 8 {
             return self.menu_download();
         }
+        if action == 9 {
+            // "Select" (Songs on a phone): start picking songs.
+            let index = self.menu_target.1;
+            if index >= 0 {
+                self.toggle_song_selected(index as usize);
+            }
+            return;
+        }
+        // The menu lists only the playlists of the right kind.
+        let playlist = if action == 2 {
+            match self.menu_playlists.get(playlist.max(0) as usize) {
+                Some(&i) => i as i32,
+                None => return,
+            }
+        } else {
+            playlist
+        };
         let tracks = self.menu_tracks();
         if action == 6 || action == 7 {
             let index = self.menu_target.1.max(0) as usize;
@@ -4993,6 +5154,30 @@ impl App {
         if tracks.is_empty() {
             return;
         }
+        // Podcast playlists take episodes only, music playlists songs only.
+        let target_podcast = match action {
+            2 => match self.playlists.get(playlist.max(0) as usize) {
+                Some(pl) => Some(pl.podcast),
+                None => return,
+            },
+            3 => Some(tracks.iter().all(is_episode)),
+            _ => None,
+        };
+        let tracks: Vec<Track> = match target_podcast {
+            Some(podcast) => {
+                let kept: Vec<Track> = tracks.into_iter().filter(|t| is_episode(t) == podcast).collect();
+                if kept.is_empty() {
+                    self.show_toast(if podcast {
+                        "Podcast playlists take podcast episodes only"
+                    } else {
+                        "Podcast episodes go in podcast playlists"
+                    });
+                    return;
+                }
+                kept
+            }
+            None => tracks,
+        };
         if matches!(action, 2 | 3) {
             self.remember_server_songs(&tracks);
         }
@@ -5026,6 +5211,12 @@ impl App {
                         }
                     }
                     Err(e) => self.show_toast(&format!("Could not add: {e}")),
+                }
+            }
+            3 if target_podcast == Some(true) => {
+                if let Some(id) = self.create_playlist_of("Listen Later", &paths, true) {
+                    let name = self.playlists.iter().find(|p| p.id == id).map(|p| p.name.clone()).unwrap_or_default();
+                    self.show_toast(&format!("Saved {what} to \"{name}\""));
                 }
             }
             3 => {
@@ -5900,6 +6091,7 @@ impl App {
         }
         self.player.set_crossfade(fade);
         self.player.set_next(source);
+        self.update_peek();
     }
 
     pub fn play_queue_index(&mut self, index: usize) {
@@ -5980,11 +6172,17 @@ impl App {
             return;
         }
         let next = if self.settings.shuffle && n > 1 {
-            let mut r = (self.rand() % n as u64) as usize;
-            if r == cur {
-                r = (r + 1) % n;
+            // The song already picked (and shown when swiping), else a new pick.
+            match self.planned_next.filter(|&p| p != cur && p < n) {
+                Some(p) => Some(p),
+                None => {
+                    let mut r = (self.rand() % n as u64) as usize;
+                    if r == cur {
+                        r = (r + 1) % n;
+                    }
+                    Some(r)
+                }
             }
-            Some(r)
         } else if cur + 1 < n {
             Some(cur + 1)
         } else if self.settings.repeat == 1 {
@@ -6033,6 +6231,90 @@ impl App {
             None if is_track => self.player.seek(0.0),
             None => self.play_index(cur),
         }
+    }
+
+    /// A swipe to the right on Now Playing: the song before this one, even
+    /// after the first 3 seconds (the previous button restarts the song then).
+    pub fn previous_song(&mut self) {
+        match self.peek_previous_index() {
+            Some(i) => {
+                if self.settings.shuffle {
+                    self.history.pop();
+                }
+                self.play_index(i);
+            }
+            None => self.previous(),
+        }
+    }
+
+    /// The queue entry a manual "next" goes to (see `next`).
+    fn peek_next_index(&self) -> Option<usize> {
+        let cur = self.current?;
+        let n = self.queue.len();
+        if self.settings.shuffle && n > 1 {
+            self.planned_next.filter(|&p| p != cur && p < n)
+        } else if cur + 1 < n {
+            Some(cur + 1)
+        } else if self.settings.repeat == 1 && n > 1 {
+            Some(0)
+        } else {
+            None
+        }
+    }
+
+    /// The queue entry a swipe to the previous song goes to.
+    fn peek_previous_index(&self) -> Option<usize> {
+        let cur = self.current?;
+        if self.settings.shuffle {
+            self.history.last().copied().filter(|&i| i < self.queue.len())
+        } else {
+            cur.checked_sub(1)
+        }
+    }
+
+    /// Now Playing's preview of the next and previous songs, which slide in
+    /// with a sideways swipe.
+    fn update_peek(&mut self) {
+        let current = self.current_item().cloned();
+        let side = |app: &mut Self, index: Option<usize>| -> (bool, String, String, Image, bool, bool) {
+            match index.and_then(|i| app.queue.get(i)).cloned() {
+                Some(Item::Track(t)) => {
+                    let (cover, has_cover) = app.cover(&t.cover);
+                    let subtitle = if t.album.is_empty() || t.album == t.artist {
+                        t.artist.clone()
+                    } else {
+                        format!("{} — {}", t.artist, t.album)
+                    };
+                    let same = match &current {
+                        Some(Item::Track(c)) => {
+                            !c.album.is_empty() && c.album == t.album && c.grouping_artist() == t.grouping_artist()
+                        }
+                        _ => false,
+                    };
+                    (true, t.title.clone(), subtitle, cover, has_cover, same)
+                }
+                Some(Item::Station(st)) => {
+                    let info = st.info();
+                    (true, st.name.clone(), if info.is_empty() { "Internet radio".into() } else { info }, Image::default(), false, false)
+                }
+                None => (false, String::new(), String::new(), Image::default(), false, false),
+            }
+        };
+        let next = side(self, self.peek_next_index());
+        let prev = side(self, self.peek_previous_index());
+        let Some(ui) = self.ui() else { return };
+        ui.set_peek_has_next(next.0);
+        ui.set_peek_next_title(next.1.into());
+        ui.set_peek_next_subtitle(next.2.into());
+        ui.set_peek_next_cover(next.3);
+        ui.set_peek_next_has_cover(next.4);
+        ui.set_peek_next_same_album(next.5);
+        ui.set_peek_has_prev(prev.0);
+        ui.set_peek_prev_title(prev.1.into());
+        ui.set_peek_prev_subtitle(prev.2.into());
+        ui.set_peek_prev_cover(prev.3);
+        ui.set_peek_prev_has_cover(prev.4);
+        ui.set_peek_prev_same_album(prev.5);
     }
 
     pub fn seek_fraction(&mut self, fraction: f32) {
@@ -6189,6 +6471,7 @@ impl App {
         }
         self.update_liked();
         self.load_lyrics();
+        self.update_peek();
     }
 
     // ------------------------------------------------------------------
@@ -7477,6 +7760,10 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
         log("player: previous song (asked)");
         a.previous()
     });
+    on!(on_previous_song, |a| {
+        log("player: previous song (swiped)");
+        a.previous_song()
+    });
     on!(on_seek, |a, f| a.seek_fraction(f));
     on!(on_seek_relative, |a, d| a.seek_relative(d as f64));
     on!(on_volume_changed, |a, v| a.set_volume(v));
@@ -7515,6 +7802,7 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_flip_sort, |a, page| a.flip_sort(page));
     on!(on_track_menu_requested, |a, c, i| a.track_menu_requested(c, i));
     on!(on_track_menu_action, |a, action, pl| a.track_menu_action(action, pl));
+    on!(on_eq_bands_changed, |a, n| a.set_eq_bands(n));
     on!(on_open_server, |a, i| a.open_server(i.max(0) as usize));
     on!(on_open_catalog, |a, i| a.open_catalog(i.max(0) as usize));
     on!(on_search_catalog, |a, q| a.search_catalog(q.to_string()));

@@ -287,6 +287,29 @@ export component AppWindow inherits Window {
     in property <string> sleep-label;
     callback sleep-timer(int);
     in property <string> np-title: "Not playing";
+    /// The songs a swipe on Now Playing goes to: their title, artist and
+    /// cover, and whether they're from the playing album (the cover stays).
+    in property <bool> peek-has-next;
+    in property <string> peek-next-title;
+    in property <string> peek-next-subtitle;
+    in property <image> peek-next-cover;
+    in property <bool> peek-next-has-cover;
+    in property <bool> peek-next-same-album;
+    in property <bool> peek-has-prev;
+    in property <string> peek-prev-title;
+    in property <string> peek-prev-subtitle;
+    in property <image> peek-prev-cover;
+    in property <bool> peek-prev-has-cover;
+    in property <bool> peek-prev-same-album;
+    /// A swipe to the right on Now Playing: the previous song (never just
+    /// back to the start of this one).
+    callback previous-song();
+    // Now Playing's slide (see NowPlayingPage.slide): the swipe went far
+    // enough, the details glide the rest of the way, then the song changes.
+    property <bool> np-committing: false;
+    property <float> np-commit: 0;
+    property <int> np-slide-dir: -1;
+    property <bool> np-slide-snap: false;
     in property <string> np-subtitle;
     in property <image> np-cover;
     in property <bool> np-has-cover: false;
@@ -361,6 +384,7 @@ export component AppWindow inherits Window {
     in property <[PlaylistItem]> playlists;
     in property <int> current-playlist: -1;
     in property <string> playlist-name;
+    in property <bool> playlist-podcast;
     in property <string> playlist-info;
     in property <[TrackItem]> playlist-tracks;
     callback open-playlist(int);
@@ -509,6 +533,11 @@ export component AppWindow inherits Window {
     /// The song menu's download line: 0 none, 1 download, 2 delete the
     /// download, 3 stop downloading.
     in property <int> menu-download;
+    /// The playlists the open menu offers: podcast playlists for episodes,
+    /// music playlists for songs (the two never mix).
+    in property <[PlaylistItem]> menu-playlists;
+    /// The open menu is for podcast episodes.
+    in property <bool> menu-podcast;
     /// The Downloads page (page 15).
     in property <[TrackItem]> download-tracks;
     in property <string> download-info;
@@ -612,6 +641,9 @@ export component AppWindow inherits Window {
     callback eq-preamp-changed(float);
     callback eq-reset();
     callback eq-curve-aspect(float);
+    /// Phone: 8 (default) or 10 equalizer bands.
+    in property <int> eq-bands: 8;
+    callback eq-bands-changed(int);
     callback opacity-changed(float);
     in property <bool> glass-available: false;
     in property <bool> glass: false;
@@ -633,6 +665,11 @@ export component AppWindow inherits Window {
         } else {
             root.set-volume(root.volume-before-mute > 0.001 ? root.volume-before-mute : 0.8);
         }
+    }
+
+    /// One frame of a Now Playing slide that goes on by itself.
+    function np-dir-step(v: float) -> float {
+        return root.np-slide-dir < 0 ? Math.max(-1, v - 0.14) : Math.min(1, v + 0.14);
     }
 
     function show-track-menu(context: int, index: int, x: length, y: length) {
@@ -1046,7 +1083,7 @@ export component AppWindow inherits Window {
                                 VerticalLayout {
                                     spacing: 2px;
                                 for pl[i] in root.playlists: NavItem {
-                                    icon: @image-url("icons/playlist.svg");
+                                    icon: pl.podcast ? @image-url("icons/podcast-playlist.svg") : @image-url("icons/playlist.svg");
                                     label: pl.name;
                                     selected: root.page == 8 && root.current-playlist == i;
                                     drop-target: true;
@@ -1541,7 +1578,7 @@ export component AppWindow inherits Window {
                                 padding-bottom: 24px;
                                 spacing: 2px;
                                 for pl[i] in root.playlists: NavItem {
-                                    icon: @image-url("icons/playlist.svg");
+                                    icon: pl.podcast ? @image-url("icons/podcast-playlist.svg") : @image-url("icons/playlist.svg");
                                     label: pl.name;
                                     clicked => {
                                         root.open-playlist(i);
@@ -1720,6 +1757,7 @@ export component AppWindow inherits Window {
                                 root.open-album(i);
                                 root.page = 5;
                             }
+                            album-menu(i, x, y) => { root.show-track-menu(8, i, x, y); }
                             add-folder => { root.add-folder(); }
                             covers-visible(first, last) => { root.albums-visible(first, last); }
                             artist-mode: root.albums-filtered;
@@ -1779,6 +1817,7 @@ export component AppWindow inherits Window {
                                 root.open-artist(i);
                                 root.page = 0;
                             }
+                            artist-menu(i, x, y) => { root.show-track-menu(7, i, x, y); }
                         }
                         if root.page == 2: SongsPage {
                             width: parent.width;
@@ -1870,11 +1909,27 @@ export component AppWindow inherits Window {
                             unsubscribe => { root.podcast-unsubscribe(); }
                             play-episode(i) => { root.podcast-play(i); }
                             download-episode(i) => { root.podcast-download(i); }
+                            episode-menu(i, x, y) => { root.show-track-menu(6, i, x, y); }
                             toggle-favorite(i) => { root.podcast-toggle-favorite(i); }
                             toggle-show-favorite => { root.podcast-toggle-show-favorite(); }
                         }
                         // Phone: swipe left / right for the next / previous song,
                         // up for the lyrics, down to close the player.
+                        // The rest of a Now Playing slide, then the song changes
+                        // (the new song's details are then in place).
+                        Timer {
+                            interval: 16ms;
+                            running: root.np-committing;
+                            triggered => {
+                                root.np-commit = root.np-dir-step(root.np-commit);
+                                if (Math.abs(root.np-commit) >= 1) {
+                                    root.np-slide-snap = true;
+                                    root.np-committing = false;
+                                    root.np-commit = 0;
+                                    if (root.np-slide-dir < 0) { root.next(); } else { root.previous-song(); }
+                                }
+                            }
+                        }
                         if root.page == 6: np-swipe := SwipeGestureHandler {
                             width: parent.width;
                             height: parent.height;
@@ -1883,9 +1938,33 @@ export component AppWindow inherits Window {
                             handle-swipe-right: root.has-track;
                             handle-swipe-up: !root.lyrics-open && !root.is-radio && root.has-track;
                             handle-swipe-down: !root.lyrics-open;
+                            // Sideways: how far the details have slid (-1 … 1), held
+                            // back where there is no song to go to.
+                            property <length> dx: self.swiping && Math.abs(self.current-position.x - self.pressed-position.x) > Math.abs(self.current-position.y - self.pressed-position.y)
+                                ? self.current-position.x - self.pressed-position.x : 0px;
+                            property <float> live: Math.max(-1, Math.min(1, self.dx / Math.max(1px, self.width * 0.7)))
+                                * ((self.dx < 0px && !root.peek-has-next) || (self.dx > 0px && !root.peek-has-prev) ? 0.15 : 1);
+                            changed dx => {
+                                if (self.dx != 0px) {
+                                    root.np-slide-snap = false;
+                                    root.np-slide-dir = self.dx < 0px ? -1 : 1;
+                                }
+                            }
                             swiped => {
                                 if (Math.abs(self.current-position.x - self.pressed-position.x) > Math.abs(self.current-position.y - self.pressed-position.y)) {
-                                    if (self.current-position.x < self.pressed-position.x) { root.next(); } else { root.previous(); }
+                                    root.np-slide-dir = self.current-position.x < self.pressed-position.x ? -1 : 1;
+                                    // Brought back (nearly) to where it started: no change.
+                                    if (Math.abs(self.current-position.x - self.pressed-position.x) < self.width * 0.15) {
+                                        return;
+                                    }
+                                    if ((root.np-slide-dir < 0 && root.peek-has-next) || (root.np-slide-dir > 0 && root.peek-has-prev)) {
+                                        root.np-commit = Math.max(-1, Math.min(1, (self.current-position.x - self.pressed-position.x) / Math.max(1px, self.width * 0.7)));
+                                        root.np-committing = true;
+                                    } else if (root.np-slide-dir < 0) {
+                                        root.next();
+                                    } else {
+                                        root.previous-song();
+                                    }
                                 } else if (self.current-position.y < self.pressed-position.y) {
                                     root.lyrics-open-changed(true);
                                 } else {
@@ -1918,8 +1997,15 @@ export component AppWindow inherits Window {
                                 path-b: root.viz-path-b;
                                 covered: root.viz-fullscreen;
                                 // Sideways only: lights the next / previous arrow.
-                                swipe-dx: np-swipe.swiping && Math.abs(np-swipe.current-position.x - np-swipe.pressed-position.x) > Math.abs(np-swipe.current-position.y - np-swipe.pressed-position.y)
-                                    ? np-swipe.current-position.x - np-swipe.pressed-position.x : 0px;
+                                swipe-dx: np-swipe.dx;
+                                slide: root.np-committing ? root.np-commit : np-swipe.live;
+                                slide-dir: root.np-slide-dir;
+                                slide-ease: !np-swipe.swiping && !root.np-committing && !root.np-slide-snap;
+                                peek-title: root.np-slide-dir < 0 ? root.peek-next-title : root.peek-prev-title;
+                                peek-subtitle: root.np-slide-dir < 0 ? root.peek-next-subtitle : root.peek-prev-subtitle;
+                                peek-cover: root.np-slide-dir < 0 ? root.peek-next-cover : root.peek-prev-cover;
+                                peek-has-cover: root.np-slide-dir < 0 ? root.peek-next-has-cover : root.peek-prev-has-cover;
+                                peek-same-album: root.np-slide-dir < 0 ? root.peek-next-same-album : root.peek-prev-same-album;
                                 open-fullscreen => {
                                     // From the visualizer: full screen with the visualizer.
                                     if (root.fullscreen-lyrics) { root.fullscreen-lyrics-changed(false); }
@@ -1943,6 +2029,8 @@ export component AppWindow inherits Window {
                                 eq-preamp-changed(v) => { root.eq-preamp-changed(v); }
                                 eq-reset => { root.eq-reset(); }
                                 eq-curve-aspect(a) => { root.eq-curve-aspect(a); }
+                                eq-bands: root.eq-bands;
+                                eq-bands-changed(n) => { root.eq-bands-changed(n); }
                                 can-like: root.np-can-like;
                                 liked: root.np-liked;
                                 toggle-like => { root.toggle-like(); }
@@ -1984,6 +2072,7 @@ export component AppWindow inherits Window {
                         width: parent.width;
                         height: parent.height;
                         name: root.playlist-name;
+                        podcast: root.playlist-podcast;
                         info: root.playlist-info;
                         tracks: root.playlist-tracks;
                         current-key: root.current-key;
@@ -2877,9 +2966,12 @@ export component AppWindow inherits Window {
             VerticalLayout {
                 padding: 6px;
                 spacing: 1px;
-                // Context 4 is "Add to Playlist…" for the picked songs: playlists only.
+                // Context 4 is "Add to Playlist…" for the picked songs: playlists
+                // only. 6 is a podcast episode, 7 an artist (long press on
+                // Artists), 8 an album (long press on Albums).
                 if root.menu-context != 4: MenuRow {
-                    text: root.menu-context == 3 ? "Play album next" : "Play next";
+                    text: root.menu-context == 3 || root.menu-context == 8 ? "Play album next"
+                        : root.menu-context == 7 ? "Play artist next" : "Play next";
                     icon: @image-url("icons/next.svg");
                     clicked => { root.track-menu-action(0, -1); }
                 }
@@ -2890,17 +2982,23 @@ export component AppWindow inherits Window {
                 }
                 if root.menu-context != 4 && root.menu-download > 0: MenuRow {
                     text: root.menu-download == 3 ? "Stop downloading"
-                        : root.menu-download == 2 ? (root.menu-context == 3 ? "Delete album download" : "Delete download")
-                        : (root.menu-context == 3 ? "Download album" : "Download");
+                        : root.menu-download == 2 ? (root.menu-context == 3 || root.menu-context == 8 ? "Delete album download" : "Delete download")
+                        : (root.menu-context == 3 || root.menu-context == 8 ? "Download album" : "Download");
                     icon: root.menu-download == 2 ? @image-url("icons/trash.svg") : @image-url("icons/download.svg");
                     clicked => { root.track-menu-action(8, -1); }
+                }
+                // Songs page on a phone: start picking songs (several at once).
+                if root.menu-context == 1 && Theme.mobile: MenuRow {
+                    text: "Select";
+                    icon: @image-url("icons/check.svg");
+                    clicked => { root.track-menu-action(9, -1); }
                 }
                 if root.menu-context != 4: Rectangle { height: 1px; background: Theme.border; }
                 HorizontalLayout {
                     padding-left: 10px;
                     height: 26px;
                     Text {
-                        text: "ADD TO PLAYLIST";
+                        text: root.menu-podcast ? "SAVE TO PODCAST PLAYLIST" : "ADD TO PLAYLIST";
                         color: Theme.fg-muted;
                         font-size: 10px;
                         font-weight: 700;
@@ -2908,13 +3006,13 @@ export component AppWindow inherits Window {
                         vertical-alignment: center;
                     }
                 }
-                for pl[i] in root.playlists: MenuRow {
+                for pl[i] in root.menu-playlists: MenuRow {
                     text: pl.name;
-                    icon: @image-url("icons/playlist.svg");
+                    icon: pl.podcast ? @image-url("icons/podcast-playlist.svg") : @image-url("icons/playlist.svg");
                     clicked => { root.track-menu-action(2, i); }
                 }
                 MenuRow {
-                    text: "New playlist";
+                    text: root.menu-podcast ? "New podcast playlist" : "New playlist";
                     icon: @image-url("icons/plus.svg");
                     clicked => { root.track-menu-action(3, -1); }
                 }
