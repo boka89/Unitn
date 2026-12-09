@@ -124,6 +124,9 @@ enum Bg {
     /// The songs of a server album arrived.
     /// Albums and song lists found in an online catalog.
     CatalogSearch { request: u64, result: Result<Vec<ServerAlbum>, String> },
+    /// What an online catalog chosen in "Show music from" shows for a search
+    /// (empty: what's popular): its albums and songs.
+    CatalogView { key: String, query: String, result: Result<(Vec<ServerAlbum>, Vec<Track>), String> },
     /// An online catalog's key was checked (Settings).
     CatalogConnected(Result<ServerConfig, String>),
     ServerTracks { request: u64, album: ServerAlbum, result: Result<Vec<Track>, String> },
@@ -152,6 +155,17 @@ enum MusicSource {
     Phone,
     /// Only one server's (by its key).
     Server(String),
+}
+
+/// What the Music views show for an online catalog (Jamendo, Audius): its
+/// popular albums and songs, or what a search found there. Catalogs are
+/// too big to copy into the library, so this is asked for each search.
+#[derive(Clone, Default)]
+struct CatalogView {
+    key: String,
+    query: String,
+    albums: Vec<ServerAlbum>,
+    songs: Vec<Track>,
 }
 
 /// Server albums are fetched again for the library after this long.
@@ -781,6 +795,8 @@ pub struct App {
     album_from_downloads: bool,
     /// Covers of songs downloaded before covers were kept were looked up.
     covers_backfilled: bool,
+    /// The Music views of an online catalog chosen in "Show music from".
+    catalog_view: Option<CatalogView>,
     /// Where to continue an episode once it starts playing.
     resume_at: Option<(PathBuf, f64)>,
     episode_saved_at: f64,
@@ -973,6 +989,7 @@ impl App {
             download_info: String::new(),
             album_from_downloads: false,
             covers_backfilled: false,
+            catalog_view: None,
             resume_at: None,
             episode_saved_at: 0.0,
             fix: FixState::default(),
@@ -1729,6 +1746,7 @@ impl App {
                 }
             }
             Bg::CatalogConnected(result) => self.on_catalog_connected(result),
+            Bg::CatalogView { key, query, result } => self.on_catalog_view(key, query, result),
             Bg::ServerTracks { request, album, result } => {
                 if request != self.server_request.load(Ordering::Relaxed) || !self.album_from_server {
                     return;
@@ -2113,6 +2131,17 @@ impl App {
     /// Albums for the Music views: the local ones and the saved server
     /// albums, as chosen by the source chips, the artist and the search.
     fn library_albums(&self, artist: Option<&str>) -> Vec<(Album, Option<(String, ServerAlbum)>)> {
+        if let Some(view) = self.shown_catalog() {
+            return view
+                .albums
+                .iter()
+                .filter(|sa| artist.is_none_or(|n| sa.artist.eq_ignore_ascii_case(n)))
+                .map(|sa| {
+                    let album = Album { title: sa.title.clone(), artist: sa.artist.clone(), year: sa.year, ..Default::default() };
+                    (album, Some((view.key.clone(), sa.clone())))
+                })
+                .collect();
+        }
         let q = Some(self.query.as_str()).filter(|q| !q.is_empty());
         let mut out: Vec<(Album, Option<(String, ServerAlbum)>)> = Vec::new();
         if !matches!(self.music_source, MusicSource::Server(_)) {
@@ -2160,6 +2189,76 @@ impl App {
         out
     }
 
+    /// The online catalog chosen in "Show music from", if one is.
+    fn source_catalog(&self) -> Option<ServerConfig> {
+        let MusicSource::Server(k) = &self.music_source else { return None };
+        self.settings.catalogs.iter().find(|c| &server_key(c) == k).cloned()
+    }
+
+    /// What the chosen online catalog shows now (once it has arrived).
+    fn shown_catalog(&self) -> Option<&CatalogView> {
+        let MusicSource::Server(k) = &self.music_source else { return None };
+        if !self.settings.catalogs.iter().any(|c| &server_key(c) == k) {
+            return None;
+        }
+        static EMPTY: std::sync::OnceLock<CatalogView> = std::sync::OnceLock::new();
+        Some(self.catalog_view.as_ref().filter(|v| &v.key == k).unwrap_or_else(|| EMPTY.get_or_init(CatalogView::default)))
+    }
+
+    /// Asks the chosen online catalog for its music (what's popular, or
+    /// what matches the search), unless that is shown already.
+    fn fetch_catalog_view(&mut self) {
+        let Some(cfg) = self.source_catalog() else { return };
+        let key = server_key(&cfg);
+        let query = if self.query.chars().count() < 2 { String::new() } else { self.query.clone() };
+        if self.catalog_view.as_ref().is_some_and(|v| v.key == key && v.query == query) {
+            return;
+        }
+        // Shown again once it arrives; the old list is kept until then.
+        self.catalog_view = Some(CatalogView { key: key.clone(), query: query.clone(), ..self.catalog_view.clone().filter(|v| v.key == key).unwrap_or_default() });
+        self.show_toast(&format!("Loading {}…", cfg.name));
+        let tx = self.bg_tx.clone();
+        thread::spawn(move || {
+            let result = (|| -> anyhow::Result<(Vec<ServerAlbum>, Vec<Track>)> {
+                let albums = if query.is_empty() {
+                    unitn_core::catalogs::popular(&cfg)?
+                } else {
+                    unitn_core::catalogs::search(&cfg, &query)?
+                };
+                // The songs: the list of popular or matching songs first.
+                let songs = match albums.iter().find(|a| a.id.starts_with('@')) {
+                    Some(list) => unitn_core::catalogs::album_tracks(&cfg, list)?,
+                    None if !query.is_empty() => unitn_core::catalogs::search_tracks(&cfg, &query)?,
+                    None => Vec::new(),
+                };
+                Ok((albums, songs))
+            })()
+            .map_err(|e| {
+                log(format!("catalogs: {} for the Music views failed: {e:#}", cfg.name));
+                format!("{e:#}")
+            });
+            let _ = tx.send(Bg::CatalogView { key, query, result });
+        });
+    }
+
+    fn on_catalog_view(&mut self, key: String, query: String, result: Result<(Vec<ServerAlbum>, Vec<Track>), String>) {
+        if !self.catalog_view.as_ref().is_some_and(|v| v.key == key && v.query == query) {
+            return;
+        }
+        match result {
+            Ok((albums, songs)) => {
+                self.catalog_view = Some(CatalogView { key, query, albums, songs });
+                self.reload_library();
+            }
+            Err(e) => {
+                // Asked again when the search changes or the source is chosen again.
+                self.catalog_view = Some(CatalogView { key, query, ..Default::default() });
+                self.reload_library();
+                self.show_toast(&format!("Could not load: {e}"));
+            }
+        }
+    }
+
     /// The downloaded songs (server and online songs kept on the phone for
     /// listening offline) that match the search.
     fn downloaded_library(&self) -> Vec<Track> {
@@ -2203,6 +2302,23 @@ impl App {
 
     /// Artists for the Music views, local and from server albums.
     fn library_artists(&self) -> Vec<Artist> {
+        if let Some(view) = self.shown_catalog() {
+            // The artists of the albums and songs found there.
+            let mut out: Vec<Artist> = Vec::new();
+            let albums = view.albums.iter().filter(|a| !a.id.starts_with('@')).map(|a| (a.artist.as_str(), 1, 0));
+            let songs = view.songs.iter().map(|t| (t.artist.as_str(), 0, 1));
+            for (name, albums, songs) in albums.chain(songs).filter(|(n, _, _)| !n.is_empty()) {
+                match out.iter_mut().find(|a| a.name.eq_ignore_ascii_case(name)) {
+                    Some(a) => {
+                        a.album_count += albums;
+                        a.track_count += songs;
+                    }
+                    None => out.push(Artist { name: name.to_string(), album_count: albums, track_count: songs, ..Default::default() }),
+                }
+            }
+            out.sort_by_cached_key(|a| a.name.to_lowercase());
+            return out;
+        }
         let mut by_name: Vec<Artist> = Vec::new();
         let mut index: HashMap<String, usize> = HashMap::new();
         let mut add = |a: Artist, by_name: &mut Vec<Artist>| {
@@ -2273,6 +2389,9 @@ impl App {
     /// The songs for the Songs view: local ones and the saved server songs,
     /// as chosen by the source chips and the search.
     fn library_songs(&self) -> Vec<Track> {
+        if let Some(view) = self.shown_catalog() {
+            return view.songs.clone();
+        }
         let mut out = if matches!(self.music_source, MusicSource::Server(_)) {
             Vec::new()
         } else {
@@ -2322,6 +2441,7 @@ impl App {
     }
 
     fn reload_library(&mut self) {
+        self.fetch_catalog_view();
         let mut entries = self.library_albums(self.artist_filter.as_deref());
         if entries.is_empty() && self.artist_filter.is_some() && self.query.is_empty() {
             self.artist_filter = None;
@@ -3052,8 +3172,10 @@ impl App {
 
     pub fn open_album(&mut self, index: usize) {
         if let Some(Some((key, sa))) = self.album_origins.get(index).cloned() {
-            if let Some(cfg) = self.settings.servers.iter().find(|c| server_key(c) == key).cloned() {
-                self.load_server_album(cfg, sa, true);
+            let cfg = self.all_sources().find(|c| server_key(c) == key).cloned();
+            if let Some(cfg) = cfg {
+                let in_library = !cfg.kind.is_catalog();
+                self.load_server_album(cfg, sa, in_library);
             }
             return;
         }
@@ -3749,6 +3871,10 @@ impl App {
         let Some(index) = self.settings.catalogs.iter().position(|c| c.kind == kind) else { return };
         let removed = self.settings.catalogs.remove(index);
         self.server.cache.remove(&server_key(&removed));
+        if self.music_source == MusicSource::Server(server_key(&removed)) {
+            self.music_source = MusicSource::All;
+            self.reload_library();
+        }
         if self.server.catalog {
             match self.server.index {
                 Some(i) if i == index => {
@@ -4389,18 +4515,15 @@ impl App {
     // ------------------------------------------------------------------
 
     fn refresh_source_chips(&mut self) {
-        let names: Vec<SharedString> = self.settings.servers.iter().map(|c| SharedString::from(c.name.as_str())).collect();
+        // Servers, then the online catalogs (Jamendo, Audius).
+        let names: Vec<SharedString> = self.all_sources().map(|c| SharedString::from(c.name.as_str())).collect();
         let selected = match &self.music_source {
             MusicSource::All => 0,
             MusicSource::Phone => 1,
-            MusicSource::Server(k) => {
-                self.settings.servers.iter().position(|c| &server_key(c) == k).map(|i| i as i32 + 2).unwrap_or(0)
-            }
+            MusicSource::Server(k) => self.all_sources().position(|c| &server_key(c) == k).map(|i| i as i32 + 2).unwrap_or(0),
         };
         let server_name = match &self.music_source {
-            MusicSource::Server(k) => {
-                self.settings.servers.iter().find(|c| &server_key(c) == k).map(|c| c.name.clone()).unwrap_or_default()
-            }
+            MusicSource::Server(k) => self.all_sources().find(|c| &server_key(c) == k).map(|c| c.name.clone()).unwrap_or_default(),
             _ => String::new(),
         };
         if let Some(ui) = self.ui() {
@@ -4415,7 +4538,7 @@ impl App {
         let source = match index {
             0 => MusicSource::All,
             1 => MusicSource::Phone,
-            i => match self.settings.servers.get((i - 2) as usize) {
+            i => match self.all_sources().nth((i - 2) as usize) {
                 Some(c) => MusicSource::Server(server_key(c)),
                 None => MusicSource::All,
             },
@@ -4424,6 +4547,7 @@ impl App {
             return;
         }
         self.music_source = source;
+        self.catalog_view = None;
         let query = self.query.clone();
         self.search_library(&query);
     }
