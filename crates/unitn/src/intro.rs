@@ -92,7 +92,23 @@ pub fn start(splash: &SplashWindow, sound: Option<f32>, done: impl FnOnce() + 's
         finish();
         return intro;
     }
-    center(splash);
+    // Before the event loop runs, show() only queues the native window: it
+    // is created once the loop starts, so centering has to wait for it
+    // (centering right away found no window and did nothing, which left the
+    // splash where Windows puts new windows, toward the top left).
+    {
+        use slint::winit_030::WinitWindowAccessor;
+        let splash = splash.clone_strong();
+        let spawned = slint::spawn_local(async move {
+            match splash.window().winit_window().await {
+                Ok(w) => center(&w),
+                Err(e) => log(format!("intro: cannot center the splash: {e}")),
+            }
+        });
+        if let Err(e) = spawned {
+            log(format!("intro: cannot center the splash: {e}"));
+        }
+    }
     {
         let skip = intro.skip.clone();
         splash.on_skip(move || skip.store(true, Ordering::Relaxed));
@@ -158,15 +174,38 @@ pub fn start(splash: &SplashWindow, sound: Option<f32>, done: impl FnOnce() + 's
     intro
 }
 
-/// Puts the splash in the middle of the screen it opened on.
-fn center(splash: &SplashWindow) {
-    use slint::winit_030::WinitWindowAccessor;
-    splash.window().with_winit_window(|w| {
-        let Some(monitor) = w.current_monitor().or_else(|| w.primary_monitor()) else { return };
-        let (area, size) = (monitor.size(), w.outer_size());
-        let pos = monitor.position();
-        let x = pos.x + (area.width as i32 - size.width as i32) / 2;
-        let y = pos.y + (area.height as i32 - size.height as i32) / 2;
-        w.set_outer_position(slint::winit_030::winit::dpi::PhysicalPosition::new(x, y));
-    });
+/// Puts the splash in the middle of the screen it opened on (of the part
+/// not covered by the taskbar, on Windows).
+fn center(w: &slint::winit_030::winit::window::Window) {
+    let Some(monitor) = w.current_monitor().or_else(|| w.primary_monitor()) else { return };
+    let (x0, y0, width, height) = work_area(&monitor);
+    let size = w.outer_size();
+    let x = x0 + (width - size.width as i32) / 2;
+    let y = y0 + (height - size.height as i32) / 2;
+    w.set_outer_position(slint::winit_030::winit::dpi::PhysicalPosition::new(x, y));
+}
+
+/// The monitor's usable area as (x, y, width, height) in physical pixels.
+fn work_area(monitor: &slint::winit_030::winit::monitor::MonitorHandle) -> (i32, i32, i32, i32) {
+    let (pos, size) = (monitor.position(), monitor.size());
+    let full = (pos.x, pos.y, size.width as i32, size.height as i32);
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Foundation::POINT;
+        use windows_sys::Win32::Graphics::Gdi::{
+            GetMonitorInfoW, MonitorFromPoint, MONITORINFO, MONITOR_DEFAULTTONEAREST,
+        };
+        let centre = POINT { x: full.0 + full.2 / 2, y: full.1 + full.3 / 2 };
+        // SAFETY: plain Win32 calls; `info` is sized as the API requires.
+        unsafe {
+            let handle = MonitorFromPoint(centre, MONITOR_DEFAULTTONEAREST);
+            let mut info: MONITORINFO = std::mem::zeroed();
+            info.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
+            if !handle.is_null() && GetMonitorInfoW(handle, &mut info) != 0 {
+                let r = info.rcWork;
+                return (r.left, r.top, r.right - r.left, r.bottom - r.top);
+            }
+        }
+    }
+    full
 }
