@@ -1,0 +1,73 @@
+--------- beginning of main
+12-09 22:54:47.481  5220  5302 I unitn   : [   0.000] Unitn 1.2.2 on android x86_64
+12-09 22:54:47.490  5220  5302 I unitn   : [   0.009] startup: creating window
+12-09 22:54:47.503  5220  5302 I unitn   : [   0.022] startup: window shown
+12-09 22:54:47.503  5220  5302 I unitn   : [   0.022] startup: ready
+12-09 22:54:47.503  5220  5302 I unitn   : [   0.022] session: restoring 1 song(s), at 8 s
+12-09 22:54:47.504  5220  5302 I unitn   : [   0.023] startup: library shown in 0 ms
+12-09 22:54:47.507  5220  5302 I unitn   : [   0.026] startup: ready in 3 ms
+12-09 22:54:47.515  5220  5312 I unitn   : [   0.034] audio: load File("/data/user/0/net.bokors.unitn/files/tmp/unitn-intro.m4a")
+12-09 22:54:47.609  5220  5312 I unitn   : [   0.128] audio: output device "default", F32, 2 ch, 44100 Hz
+12-09 22:54:47.645  5220  5319 I unitn   : [   0.164] audio: preloading 0.1 MB
+12-09 22:54:47.665  5220  5312 I unitn   : [   0.184] audio: source ready, duration Some(6.521333333333334)
+12-09 22:54:47.665  5220  5312 I unitn   : [   0.184] audio: first chunk 2048 samples, 2 ch, 48000 Hz -> device 2 ch, 44100 Hz
+12-09 22:54:50.040  5220  5365 I unitn   : [   2.559] radio: logo https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg: The image format could not be determined
+12-09 22:54:50.046  5220  5366 I unitn   : [   2.565] radio: logo https://img.nrj.fr/8loJFyDgG_Gm_fgnk1fhkYIewhI=/medias%2F2021%2F06%2Flogo-nrj_60db2627d4729.svg: cover: wrong user name, password or token
+12-09 22:54:50.060  5220  5365 I unitn   : [   2.579] radio: logo https://de8as167a043l.cloudfront.net/styles/images/logosplus/120x120xBBCR6.png: cover: can't reach de8as167a043l.cloudfront.net (Dns Failed)
+12-09 22:54:50.067  5220  5366 I unitn   : [   2.586] radio: logo https://img2.rtve.es/css//rtve.2021/i/rtve-logos/logos_cadenas/radio-5_color.svg: The image format could not be determined
+12-09 22:54:50.096  5220  5365 I unitn   : [   2.615] radio: logo https://www.kexp.org/static/assets/img/logo-header.svg: The image format could not be determined
+12-09 22:54:50.113  5220  5365 I unitn   : [   2.633] radio: logo https://upload.wikimedia.org/wikipedia/it/0/01/105.png: cover: not found — is this the right address and server type?
+12-09 22:54:50.130  5220  5351 I unitn   : [   2.649] radio: logo https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLDeG4UfceNKx39_KEr8RQhM3QX5kSdpK6zQ&usqp=CAU: cover: not found — is this the right address and server type?
+12-09 22:54:50.190  5220  5365 I unitn   : [   2.709] radio: logo https://media.info/l/o/6/6812.1503485369.png: cover: not found — is this the right address and server type?
+12-09 22:54:50.290  5220  5365 I unitn   : [   2.809] radio: logo http://www.bigrradio.com/image/favicon/apple-touch-icon.png: cover: not found — is this the right address and server type?
+12-09 22:54:50.428  5220  5367 I unitn   : [   2.947] radio: logo https://www.damarturkfm.com/favicon.ico: The image format could not be determined
+12-09 22:54:50.542  5220  5351 I unitn   : [   3.061] radio: logo https://www.bcc.com.tw/images/lg1.jpg: cover: can't reach www.bcc.com.tw (Connection Failed)
+12-09 22:54:50.613  5220  5351 I unitn   : [   3.132] radio: logo https://sounds.files.bbci.co.uk/3.7.0/networks/bbc_radio_four/colour_default.svg: The image format could not be determined
+12-09 22:54:50.709  5220  5351 I unitn   : [   3.228] radio: logo https://www.europe2.fr/wp-content/themes/melty/europeradio/assets/images/favicons/favicon128.png: cover: not found — is this the right address and server type?
+12-09 22:54:51.443  5220  5351 I unitn   : [   3.962] radio: logo http://www.lbc.co.uk/assets_v4r/lbc/img/favicon-196x196.png: cover: not found — is this the right address and server type?
+12-09 22:54:52.854  5220  5351 I unitn   : [   5.373] radio: logo http://www.hj0758.cn/favicon.ico: The image format could not be determined
+12-09 22:54:53.030  5220  5351 I unitn   : [   5.549] radio: logo https://i.karnavalcdn.com/media/site_media/icons/android-icon-192x192.png: cover: the server answered with error 503
+12-09 22:54:53.037  5220  5306 I unitn   : [   5.557] intro: 107 of 138 frames shown
+12-09 22:54:53.087  5220  5351 I unitn   : [   5.606] radio: logo https://img.nrj.fr/J6jlakQsQ2siRzCzCI_2IDCQj1E=/80x80/https%3A%2F%2Fplayers.nrjaudio.fm%2Flive-metadata%2Fplayer%2Fimg%2Fplayer-files%2Fnosta%2Flogos%2F640x640%2FP_Nostalgie_Premium_Logo_2023.png: cover: wrong user name, password or token
+12-09 22:54:53.790  5220  5351 I unitn   : [   6.309] radio: logo https://www.radiofrance.fr/dist/favicons/logo-120.png: cover: not found — is this the right address and server type?
+12-09 22:54:54.370  5220  5351 I unitn   : [   6.889] radio: logo http://101smoothjazz.com/favicon.ico: The image format could not be determined
+12-09 22:54:56.543  5507  5533 I unitn   : [   0.000] Unitn 1.2.2 on android x86_64
+12-09 22:54:56.544  5507  5533 I unitn   : [   0.001] startup: creating window
+12-09 22:54:56.571  5507  5533 I unitn   : [   0.027] startup: window shown
+12-09 22:54:56.571  5507  5533 I unitn   : [   0.028] startup: ready
+12-09 22:54:56.571  5507  5533 I unitn   : [   0.028] session: restoring 1 song(s), at 8 s
+12-09 22:54:56.572  5507  5533 I unitn   : [   0.029] startup: library shown in 0 ms
+12-09 22:54:56.572  5507  5533 I unitn   : [   0.029] startup: ready in 0 ms
+12-09 22:54:58.122  5507  5533 I unitn   : [   1.579] ui: autoplay https://oxygenmusic.hu:8443/oxygenmusic
+12-09 22:54:58.122  5507  5534 I unitn   : [   1.579] audio: load Url("https://oxygenmusic.hu:8443/oxygenmusic")
+12-09 22:54:58.179  5507  5534 I unitn   : [   1.636] audio: output device "default", F32, 2 ch, 44100 Hz
+12-09 22:54:58.225  5507  5533 I unitn   : [   1.682] ui: event State(Buffering)
+12-09 22:54:58.575  5507  5570 I unitn   : [   2.032] audio: stream content type "audio/aac"
+12-09 22:54:58.575  5507  5570 I unitn   : [   2.032] audio: ADTS stream AdtsHeader { object_type: 2, rate_index: 7, channel_config: 2, header_len: 7, frame_len: 751, blocks: 1 }
+12-09 22:54:58.578  5507  5534 I unitn   : [   2.035] audio: source ready, duration None
+12-09 22:54:58.578  5507  5534 I unitn   : [   2.035] audio: first chunk 2048 samples, 2 ch, 22050 Hz -> device 2 ch, 44100 Hz
+12-09 22:54:58.604  5507  5533 I unitn   : [   2.061] ui: event Position { position: 0.0, duration: None }
+12-09 22:54:58.604  5507  5533 I unitn   : [   2.061] ui: event State(Playing)
+12-09 22:54:58.604  5507  5533 I unitn   : [   2.061] ui: event StreamTitle("ROS�, Bruno Mars - APT.")
+12-09 22:54:59.490  5507  5582 I unitn   : [   2.947] radio: logo https://i.karnavalcdn.com/media/site_media/icons/android-icon-192x192.png: cover: the server answered with error 503
+12-09 22:54:59.564  5507  5582 I unitn   : [   3.021] radio: logo https://www.kexp.org/static/assets/img/logo-header.svg: The image format could not be determined
+12-09 22:54:59.572  5507  5583 I unitn   : [   3.028] radio: logo https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLDeG4UfceNKx39_KEr8RQhM3QX5kSdpK6zQ&usqp=CAU: cover: not found — is this the right address and server type?
+12-09 22:54:59.619  5507  5533 I unitn   : [   3.076] ui: event Position { position: 1.002267573696145, duration: None }
+12-09 22:54:59.642  5507  5582 I unitn   : [   3.098] radio: logo https://img2.rtve.es/css//rtve.2021/i/rtve-logos/logos_cadenas/radio-5_color.svg: The image format could not be determined
+12-09 22:54:59.669  5507  5582 I unitn   : [   3.125] radio: logo https://de8as167a043l.cloudfront.net/styles/images/logosplus/120x120xBBCR6.png: cover: can't reach de8as167a043l.cloudfront.net (Dns Failed)
+12-09 22:54:59.756  5507  5582 I unitn   : [   3.213] radio: logo https://upload.wikimedia.org/wikipedia/it/0/01/105.png: cover: not found — is this the right address and server type?
+12-09 22:54:59.807  5507  5580 I unitn   : [   3.264] radio: logo http://www.lbc.co.uk/assets_v4r/lbc/img/favicon-196x196.png: cover: not found — is this the right address and server type?
+12-09 22:54:59.887  5507  5582 I unitn   : [   3.344] radio: logo https://media.info/l/o/6/6812.1503485369.png: cover: not found — is this the right address and server type?
+12-09 22:55:00.080  5507  5582 I unitn   : [   3.537] radio: logo http://www.bigrradio.com/image/favicon/apple-touch-icon.png: cover: not found — is this the right address and server type?
+12-09 22:55:00.258  5507  5580 I unitn   : [   3.714] radio: logo https://www.bcc.com.tw/images/lg1.jpg: cover: can't reach www.bcc.com.tw (Connection Failed)
+12-09 22:55:00.737  5507  5584 I unitn   : [   4.194] radio: logo http://www.hj0758.cn/favicon.ico: The image format could not be determined
+12-09 22:55:00.915  5507  5533 I unitn   : [   4.372] ui: event Position { position: 2.184943310657596, duration: None }
+12-09 22:55:00.984  5507  5584 I unitn   : [   4.441] radio: logo https://sounds.files.bbci.co.uk/3.7.0/networks/bbc_radio_four/colour_default.svg: The image format could not be determined
+12-09 22:55:01.069  5507  5584 I unitn   : [   4.526] radio: logo https://www.europe2.fr/wp-content/themes/melty/europeradio/assets/images/favicons/favicon128.png: cover: not found — is this the right address and server type?
+12-09 22:55:01.235  5507  5584 I unitn   : [   4.692] radio: logo https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg: The image format could not be determined
+12-09 22:55:01.831  5507  5584 I unitn   : [   5.288] radio: logo https://www.damarturkfm.com/favicon.ico: The image format could not be determined
+12-09 22:55:01.907  5507  5533 I unitn   : [   5.364] ui: event Position { position: 3.231156462585034, duration: None }
+12-09 22:55:02.330  5507  5584 I unitn   : [   5.787] radio: logo https://img.nrj.fr/8loJFyDgG_Gm_fgnk1fhkYIewhI=/medias%2F2021%2F06%2Flogo-nrj_60db2627d4729.svg: cover: wrong user name, password or token
+12-09 22:55:02.718  5507  5533 I unitn   : [   6.175] ui: event Position { position: 4.004444444444444, duration: None }
+12-09 22:55:02.849  5507  5584 I unitn   : [   6.305] radio: logo https://img.nrj.fr/J6jlakQsQ2siRzCzCI_2IDCQj1E=/80x80/https%3A%2F%2Fplayers.nrjaudio.fm%2Flive-metadata%2Fplayer%2Fimg%2Fplayer-files%2Fnosta%2Flogos%2F640x640%2FP_Nostalgie_Premium_Logo_2023.png: cover: wrong user name, password or token
+12-09 22:55:03.629  5507  5584 I unitn   : [   7.085] radio: logo https://www.radiofrance.fr/dist/favicons/logo-120.png: cover: not found — is this the right address and server type?

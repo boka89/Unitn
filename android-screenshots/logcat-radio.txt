@@ -1,0 +1,54 @@
+--------- beginning of main
+12-09 22:54:10.434  3992  4011 I unitn   : [   0.000] Unitn 1.2.2 on android x86_64
+12-09 22:54:10.436  3992  4011 I unitn   : [   0.002] startup: creating window
+12-09 22:54:10.446  3992  4011 I unitn   : [   0.012] startup: window shown
+12-09 22:54:10.447  3992  4011 I unitn   : [   0.012] startup: ready
+12-09 22:54:10.447  3992  4011 I unitn   : [   0.013] session: restoring 5 song(s), at 0 s
+12-09 22:54:10.452  3992  4011 I unitn   : [   0.017] startup: library shown in 0 ms
+12-09 22:54:10.455  3992  4011 I unitn   : [   0.020] startup: ready in 3 ms
+12-09 22:54:11.034  3992  4011 I unitn   : [   0.599] ui: autoplay https://oxygenmusic.hu:8443/oxygenmusic
+12-09 22:54:11.036  3992  4012 I unitn   : [   0.602] audio: load Url("https://oxygenmusic.hu:8443/oxygenmusic")
+12-09 22:54:11.038  3992  4024 I unitn   : [   0.604] art: looking up 1 albums online
+12-09 22:54:11.062  3992  4012 I unitn   : [   0.627] audio: output device "default", F32, 2 ch, 44100 Hz
+12-09 22:54:11.112  3992  4011 I unitn   : [   0.678] ui: event State(Buffering)
+12-09 22:54:11.537  3992  4050 I unitn   : [   1.103] radio: logo https://img.nrj.fr/J6jlakQsQ2siRzCzCI_2IDCQj1E=/80x80/https%3A%2F%2Fplayers.nrjaudio.fm%2Flive-metadata%2Fplayer%2Fimg%2Fplayer-files%2Fnosta%2Flogos%2F640x640%2FP_Nostalgie_Premium_Logo_2023.png: cover: wrong user name, password or token
+12-09 22:54:11.575  3992  4050 I unitn   : [   1.141] radio: logo https://www.kexp.org/static/assets/img/logo-header.svg: The image format could not be determined
+12-09 22:54:11.596  3992  4057 I unitn   : [   1.161] radio: logo https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLDeG4UfceNKx39_KEr8RQhM3QX5kSdpK6zQ&usqp=CAU: cover: not found — is this the right address and server type?
+12-09 22:54:11.597  3992  4050 I unitn   : [   1.163] radio: logo https://img2.rtve.es/css//rtve.2021/i/rtve-logos/logos_cadenas/radio-5_color.svg: The image format could not be determined
+12-09 22:54:11.605  3992  4050 I unitn   : [   1.170] radio: logo https://de8as167a043l.cloudfront.net/styles/images/logosplus/120x120xBBCR6.png: cover: can't reach de8as167a043l.cloudfront.net (Dns Failed)
+12-09 22:54:11.617  3992  4050 I unitn   : [   1.183] radio: logo https://upload.wikimedia.org/wikipedia/it/0/01/105.png: cover: not found — is this the right address and server type?
+12-09 22:54:11.637  3992  4046 I unitn   : [   1.203] radio: logo http://101smoothjazz.com/favicon.ico: The image format could not be determined
+12-09 22:54:11.658  3992  4050 I unitn   : [   1.224] radio: logo https://media.info/l/o/6/6812.1503485369.png: cover: not found — is this the right address and server type?
+12-09 22:54:11.751  3992  4033 I unitn   : [   1.316] audio: stream content type "audio/aac"
+12-09 22:54:11.751  3992  4033 I unitn   : [   1.317] audio: ADTS stream AdtsHeader { object_type: 2, rate_index: 7, channel_config: 2, header_len: 7, frame_len: 747, blocks: 1 }
+12-09 22:54:11.758  3992  4012 I unitn   : [   1.324] audio: source ready, duration None
+12-09 22:54:11.758  3992  4012 I unitn   : [   1.324] audio: first chunk 2048 samples, 2 ch, 22050 Hz -> device 2 ch, 44100 Hz
+12-09 22:54:11.793  3992  4011 I unitn   : [   1.359] ui: event StreamTitle("ROS�, Bruno Mars - APT.")
+12-09 22:54:11.793  3992  4011 I unitn   : [   1.359] ui: event Position { position: 0.0, duration: None }
+12-09 22:54:11.793  3992  4011 I unitn   : [   1.359] ui: event State(Playing)
+12-09 22:54:11.851  3992  4050 I unitn   : [   1.416] radio: logo http://www.bigrradio.com/image/favicon/apple-touch-icon.png: cover: not found — is this the right address and server type?
+12-09 22:54:11.901  3992  4054 I unitn   : [   1.467] radio: logo https://www.damarturkfm.com/favicon.ico: The image format could not be determined
+12-09 22:54:12.037  3992  4046 I unitn   : [   1.603] radio: logo https://www.bcc.com.tw/images/lg1.jpg: cover: can't reach www.bcc.com.tw (Connection Failed)
+12-09 22:54:12.084  3992  4046 I unitn   : [   1.650] radio: logo https://sounds.files.bbci.co.uk/3.7.0/networks/bbc_radio_four/colour_default.svg: The image format could not be determined
+12-09 22:54:12.122  3992  4046 I unitn   : [   1.687] radio: logo https://www.europe2.fr/wp-content/themes/melty/europeradio/assets/images/favicons/favicon128.png: cover: not found — is this the right address and server type?
+12-09 22:54:12.655  3992  4046 I unitn   : [   2.221] radio: logo http://www.lbc.co.uk/assets_v4r/lbc/img/favicon-196x196.png: cover: not found — is this the right address and server type?
+12-09 22:54:12.785  3992  4011 I unitn   : [   2.351] ui: event Position { position: 1.048390022675737, duration: None }
+12-09 22:54:13.825  3992  4011 I unitn   : [   3.391] ui: event Position { position: 2.0491156462585036, duration: None }
+12-09 22:54:14.534  3992  4046 I unitn   : [   4.100] radio: logo http://www.hj0758.cn/favicon.ico: The image format could not be determined
+12-09 22:54:14.825  3992  4011 I unitn   : [   4.391] ui: event Position { position: 3.082675736961451, duration: None }
+12-09 22:54:14.904  3992  4046 I unitn   : [   4.470] radio: logo https://i.karnavalcdn.com/media/site_media/icons/android-icon-192x192.png: cover: the server answered with error 503
+12-09 22:54:15.443  3992  4046 I unitn   : [   5.009] radio: logo https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg: The image format could not be determined
+12-09 22:54:15.475  3992  4046 I unitn   : [   5.041] radio: logo https://img.nrj.fr/8loJFyDgG_Gm_fgnk1fhkYIewhI=/medias%2F2021%2F06%2Flogo-nrj_60db2627d4729.svg: cover: wrong user name, password or token
+12-09 22:54:15.825  3992  4011 I unitn   : [   5.391] ui: event Position { position: 4.08, duration: None }
+12-09 22:54:16.448  3992  4046 I unitn   : [   6.014] radio: logo https://www.radiofrance.fr/dist/favicons/logo-120.png: cover: not found — is this the right address and server type?
+12-09 22:54:16.866  3992  4011 I unitn   : [   6.431] ui: event Position { position: 5.07734693877551, duration: None }
+12-09 22:54:17.866  3992  4011 I unitn   : [   7.431] ui: event Position { position: 6.09750566893424, duration: None }
+12-09 22:54:18.866  3992  4011 I unitn   : [   8.431] ui: event Position { position: 7.14, duration: None }
+12-09 22:54:19.111  3992  4057 I unitn   : [   8.677] radio: logo https://radiohotstar.com/logo2.png: cover: can't reach radiohotstar.com (Connection Failed)
+12-09 22:54:19.408  3992  4054 I unitn   : [   8.974] radio: logo https://radiohotstar.com/logo.png: cover: can't reach radiohotstar.com (Connection Failed)
+12-09 22:54:20.771  3992  4011 I unitn   : [  10.337] ui: event Position { position: 8.13734693877551, duration: None }
+12-09 22:54:20.911  3992  4011 I unitn   : [  10.477] ui: event Position { position: 9.13467120181406, duration: None }
+12-09 22:54:21.859  3992  4050 I unitn   : [  11.425] radio: logo https://vividhbharati.in/uploads/kumar-sanu-songs.jpg: cover: can't reach vividhbharati.in (Connection Failed)
+12-09 22:54:21.994  3992  4011 I unitn   : [  11.559] ui: event Position { position: 10.22267573696145, duration: None }
+12-09 22:54:23.027  3992  4011 I unitn   : [  12.593] ui: event Position { position: 11.237596371882086, duration: None }
+12-09 22:54:23.759  3992  4011 I unitn   : [  13.325] ui: event Position { position: 12.010884353741497, duration: None }

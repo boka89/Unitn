@@ -1,0 +1,28 @@
+--------- beginning of main
+12-09 22:54:25.118  4184  4204 I unitn   : android: open_url test: true
+12-09 22:54:25.123  4184  4204 I unitn   : [   0.000] Unitn 1.2.2 on android x86_64
+12-09 22:54:25.123  4184  4204 I unitn   : [   0.001] startup: creating window
+12-09 22:54:25.128  4184  4204 I unitn   : [   0.005] startup: window shown
+12-09 22:54:25.129  4184  4204 I unitn   : [   0.006] startup: ready
+12-09 22:54:25.129  4184  4204 I unitn   : [   0.007] session: restoring 1 song(s), at 8 s
+12-09 22:54:25.130  4184  4204 I unitn   : [   0.008] startup: library shown in 0 ms
+12-09 22:54:25.132  4184  4204 I unitn   : [   0.009] startup: ready in 1 ms
+12-09 22:54:26.269  4184  4340 I unitn   : [   1.147] radio: logo https://www.europe2.fr/wp-content/themes/melty/europeradio/assets/images/favicons/favicon128.png: cover: not found — is this the right address and server type?
+12-09 22:54:26.271  4184  4338 I unitn   : [   1.148] radio: logo https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg: The image format could not be determined
+12-09 22:54:26.302  4184  4338 I unitn   : [   1.180] radio: logo https://img2.rtve.es/css//rtve.2021/i/rtve-logos/logos_cadenas/radio-5_color.svg: The image format could not be determined
+12-09 22:54:26.318  4184  4340 I unitn   : [   1.195] radio: logo https://www.kexp.org/static/assets/img/logo-header.svg: The image format could not be determined
+12-09 22:54:26.323  4184  4340 I unitn   : [   1.200] radio: logo https://de8as167a043l.cloudfront.net/styles/images/logosplus/120x120xBBCR6.png: cover: can't reach de8as167a043l.cloudfront.net (Dns Failed)
+12-09 22:54:26.355  4184  4339 I unitn   : [   1.233] radio: logo https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLDeG4UfceNKx39_KEr8RQhM3QX5kSdpK6zQ&usqp=CAU: cover: not found — is this the right address and server type?
+12-09 22:54:26.363  4184  4340 I unitn   : [   1.240] radio: logo https://upload.wikimedia.org/wikipedia/it/0/01/105.png: cover: not found — is this the right address and server type?
+12-09 22:54:26.398  4184  4339 I unitn   : [   1.276] radio: logo https://media.info/l/o/6/6812.1503485369.png: cover: not found — is this the right address and server type?
+12-09 22:54:26.707  4184  4337 I unitn   : [   1.585] radio: logo https://www.damarturkfm.com/favicon.ico: The image format could not be determined
+12-09 22:54:26.759  4184  4339 I unitn   : [   1.637] radio: logo http://www.bigrradio.com/image/favicon/apple-touch-icon.png: cover: not found — is this the right address and server type?
+12-09 22:54:26.775  4184  4340 I unitn   : [   1.653] radio: logo https://www.bcc.com.tw/images/lg1.jpg: cover: can't reach www.bcc.com.tw (Connection Failed)
+12-09 22:54:26.818  4184  4340 I unitn   : [   1.696] radio: logo https://sounds.files.bbci.co.uk/3.7.0/networks/bbc_radio_four/colour_default.svg: The image format could not be determined
+12-09 22:54:27.331  4184  4340 I unitn   : [   2.209] radio: logo http://www.lbc.co.uk/assets_v4r/lbc/img/favicon-196x196.png: cover: not found — is this the right address and server type?
+12-09 22:54:28.741  4184  4340 I unitn   : [   3.619] radio: logo http://www.hj0758.cn/favicon.ico: The image format could not be determined
+12-09 22:54:29.094  4184  4340 I unitn   : [   3.971] radio: logo https://i.karnavalcdn.com/media/site_media/icons/android-icon-192x192.png: cover: the server answered with error 503
+12-09 22:54:29.614  4184  4340 I unitn   : [   4.491] radio: logo https://img.nrj.fr/8loJFyDgG_Gm_fgnk1fhkYIewhI=/medias%2F2021%2F06%2Flogo-nrj_60db2627d4729.svg: cover: wrong user name, password or token
+12-09 22:54:29.766  4184  4340 I unitn   : [   4.644] radio: logo https://img.nrj.fr/J6jlakQsQ2siRzCzCI_2IDCQj1E=/80x80/https%3A%2F%2Fplayers.nrjaudio.fm%2Flive-metadata%2Fplayer%2Fimg%2Fplayer-files%2Fnosta%2Flogos%2F640x640%2FP_Nostalgie_Premium_Logo_2023.png: cover: wrong user name, password or token
+12-09 22:54:29.934  4184  4340 I unitn   : [   4.812] radio: logo https://www.radiofrance.fr/dist/favicons/logo-120.png: cover: not found — is this the right address and server type?
+12-09 22:54:30.072  4184  4340 I unitn   : [   4.949] radio: logo http://101smoothjazz.com/favicon.ico: The image format could not be determined
