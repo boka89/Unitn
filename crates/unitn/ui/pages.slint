@@ -4069,7 +4069,12 @@ export component PodcastsPage inherits Rectangle {
     in property <[EpisodeItem]> episodes;
     in property <string> current-key;
     in property <bool> show-favorite;
+    /// The open show is one you subscribed to (else it was opened from the
+    /// search results).
+    in property <bool> show-subscribed: true;
     callback subscribe(int);
+    /// A search result was tapped: its episodes, without subscribing.
+    callback open-result(int);
     callback open-show(int);
     callback back();
     callback refresh();
@@ -4105,7 +4110,7 @@ export component PodcastsPage inherits Rectangle {
                 for show[i] in root.results: PodcastRow {
                     item: show;
                     show-subscribe: true;
-                    clicked => { root.subscribe(i); }
+                    clicked => { root.open-result(i); }
                     subscribe => { root.subscribe(i); }
                 }
             }
@@ -4279,15 +4284,16 @@ export component PodcastsPage inherits Rectangle {
                         icon: @image-url("icons/refresh.svg");
                         clicked => { root.refresh(); }
                     }
-                    PillButton {
+                    if root.show-subscribed: PillButton {
                         text: root.show-favorite ? "Favorite" : "Add to Favorites";
                         icon: root.show-favorite ? @image-url("icons/heart-filled.svg") : @image-url("icons/heart.svg");
                         primary: root.show-favorite;
                         clicked => { root.toggle-show-favorite(); }
                     }
                     PillButton {
-                        text: "Unsubscribe";
-                        icon: @image-url("icons/trash.svg");
+                        text: root.show-subscribed ? "Unsubscribe" : "Subscribe";
+                        icon: root.show-subscribed ? @image-url("icons/trash.svg") : @image-url("icons/plus.svg");
+                        primary: !root.show-subscribed;
                         clicked => { root.unsubscribe(); }
                     }
                 }
@@ -4301,7 +4307,7 @@ export component PodcastsPage inherits Rectangle {
                 icon: @image-url("icons/refresh.svg");
                 clicked => { root.refresh(); }
             }
-            IconButton {
+            if root.show-subscribed: IconButton {
                 icon: root.show-favorite ? @image-url("icons/heart-filled.svg") : @image-url("icons/heart.svg");
                 active: root.show-favorite;
                 tint: Theme.fg-muted;
@@ -4310,8 +4316,9 @@ export component PodcastsPage inherits Rectangle {
                 clicked => { root.toggle-show-favorite(); }
             }
             PillButton {
-                text: "Unsubscribe";
-                icon: @image-url("icons/trash.svg");
+                text: root.show-subscribed ? "Unsubscribe" : "Subscribe";
+                icon: root.show-subscribed ? @image-url("icons/trash.svg") : @image-url("icons/plus.svg");
+                primary: !root.show-subscribed;
                 clicked => { root.unsubscribe(); }
             }
         }

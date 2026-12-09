@@ -20,8 +20,12 @@ pub struct Paths {
     pub session: PathBuf,
     /// Downloaded podcast episodes, named after the episode.
     pub podcasts: PathBuf,
-    /// Songs downloaded for listening offline (server and online songs).
+    /// The list of songs downloaded for listening offline (server and
+    /// online songs), their covers, and songs downloaded before 1.2.2.
     pub songs: PathBuf,
+    /// Where downloaded songs are saved, under readable names: "Unitn" in
+    /// the user's Music folder, so the library and other apps see them.
+    pub music_downloads: PathBuf,
     pub settings: PathBuf,
 }
 
@@ -31,13 +35,19 @@ impl Paths {
     pub fn new() -> Result<Self> {
         let dirs = directories::ProjectDirs::from("net", "bokors", "Unitn")
             .ok_or_else(|| anyhow!("could not determine the user's data directory"))?;
-        Self::from_dirs(dirs.data_dir().to_path_buf(), dirs.config_dir().to_path_buf())
+        let mut paths = Self::from_dirs(dirs.data_dir().to_path_buf(), dirs.config_dir().to_path_buf())?;
+        if let Some(music) = directories::UserDirs::new().and_then(|d| d.audio_dir().map(Path::to_path_buf)) {
+            paths.music_downloads = music.join("Unitn");
+        }
+        Ok(paths)
     }
 
     /// Everything inside one folder (Android: the app's private storage).
     #[cfg(target_os = "android")]
     pub fn in_dir(dir: &Path) -> Result<Self> {
-        Self::from_dirs(dir.to_path_buf(), dir.to_path_buf())
+        let mut paths = Self::from_dirs(dir.to_path_buf(), dir.to_path_buf())?;
+        paths.music_downloads = crate::android::music_downloads();
+        Ok(paths)
     }
 
     fn from_dirs(data: PathBuf, config: PathBuf) -> Result<Self> {
@@ -52,6 +62,7 @@ impl Paths {
             session: data.join("session.json"),
             podcasts: data.join("podcasts"),
             songs: data.join("downloads"),
+            music_downloads: data.join("downloads"),
             settings: config.join("settings.json"),
         })
     }

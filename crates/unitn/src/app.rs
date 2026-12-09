@@ -91,7 +91,11 @@ enum Bg {
     /// Podcast search (or a pasted RSS link) finished.
     PodcastResults { request: u64, result: Result<Vec<Show>, String> },
     /// Subscribing finished: the show's title, or why it failed.
-    PodcastSubscribed(Result<String, String>),
+    /// The feed of the subscribed show (its title), or why it failed.
+    PodcastSubscribed { feed: String, result: Result<String, String> },
+    /// A show from the search results, opened without subscribing: its
+    /// episodes.
+    PodcastPreview { feed: String, result: Result<podcasts::Feed, String> },
     /// A show's feed was reloaded.
     PodcastRefreshed { feed: String, result: Result<(), String> },
     /// An episode download got further (0..1, or -1 when the size isn't known).
@@ -101,7 +105,7 @@ enum Bg {
     /// Missing covers of downloaded songs were found and saved.
     DownloadCovers,
     /// A song download finished: its size, or why it failed.
-    SongDownloaded { track: Track, result: Result<u64, String> },
+    SongDownloaded { track: Track, result: Result<(PathBuf, u64), String> },
     /// "Sign in with Plex": waiting for the user to approve in the browser.
     PlexWaiting { login: u64, code: Option<String>, opened: bool },
     /// The Plex sign-in was approved in the browser; connecting to the server.
@@ -124,6 +128,9 @@ enum Bg {
     /// The songs of a server album arrived.
     /// Albums and song lists found in an online catalog.
     CatalogSearch { request: u64, result: Result<Vec<ServerAlbum>, String> },
+    /// What an online catalog chosen in "Show music from" shows for a search
+    /// (empty: what's popular): its albums and songs.
+    CatalogView { key: String, query: String, result: Result<(Vec<ServerAlbum>, Vec<Track>), String> },
     /// An online catalog's key was checked (Settings).
     CatalogConnected(Result<ServerConfig, String>),
     ServerTracks { request: u64, album: ServerAlbum, result: Result<Vec<Track>, String> },
@@ -152,6 +159,17 @@ enum MusicSource {
     Phone,
     /// Only one server's (by its key).
     Server(String),
+}
+
+/// What the Music views show for an online catalog (Jamendo, Audius): its
+/// popular albums and songs, or what a search found there. Catalogs are
+/// too big to copy into the library, so this is asked for each search.
+#[derive(Clone, Default)]
+struct CatalogView {
+    key: String,
+    query: String,
+    albums: Vec<ServerAlbum>,
+    songs: Vec<Track>,
 }
 
 /// Server albums are fetched again for the library after this long.
@@ -336,19 +354,40 @@ fn decode_thumb(path: &Path, dir: &Path) -> Option<slint::SharedPixelBuffer<slin
 }
 
 
-/// A podcast episode (its path is a made-up "podcast://…" key).
-/// The stems (md5 of the song key) of the downloaded songs in `dir`.
-fn downloaded_stems(dir: &Path) -> HashSet<String> {
-    std::fs::read_dir(dir)
-        .map(|entries| {
-            entries
-                .flatten()
-                .map(|e| e.path())
-                .filter(|p| p.extension().is_some_and(|x| downloads::TYPES.iter().any(|t| x == *t)))
-                .filter_map(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned()))
-                .collect()
-        })
-        .unwrap_or_default()
+/// The album a downloaded song is listed under: its album artist (or
+/// artist) and album title ("Other songs" without one).
+fn download_album_of(t: &Track) -> (&str, &str) {
+    let who = if t.album_artist.is_empty() { t.artist.as_str() } else { t.album_artist.as_str() };
+    let title = if t.album.is_empty() { "Other songs" } else { t.album.as_str() };
+    (who, title)
+}
+
+/// The albums of downloaded songs, for the Music views.
+fn downloaded_albums(tracks: &[Track]) -> Vec<Album> {
+    let mut albums: Vec<Album> = Vec::new();
+    for t in tracks {
+        let (who, title) = download_album_of(t);
+        match albums.iter_mut().find(|a| a.title.eq_ignore_ascii_case(title) && a.artist.eq_ignore_ascii_case(who)) {
+            Some(a) => {
+                a.track_count += 1;
+                a.duration_ms += t.duration_ms;
+                a.year = a.year.max(t.year);
+                if a.cover.is_none() {
+                    a.cover = t.cover.clone();
+                }
+            }
+            None => albums.push(Album {
+                title: title.to_string(),
+                artist: who.to_string(),
+                year: t.year,
+                track_count: 1,
+                duration_ms: t.duration_ms,
+                cover: t.cover.clone(),
+                ..Default::default()
+            }),
+        }
+    }
+    albums
 }
 
 /// The download stem of a song key (only keys like `plex://…` can be downloaded).
@@ -734,6 +773,12 @@ pub struct App {
     lyrics_for: Option<PathBuf>,
     lyrics_line: Option<usize>,
     podcasts: Vec<Podcast>,
+    /// The show from the search results that is open without being
+    /// subscribed to.
+    podcast_preview: Option<Show>,
+    /// Small copies of the shows' covers for the list (decoding the big
+    /// covers for every row made scrolling hang).
+    podcast_thumbs: HashMap<PathBuf, Option<Image>>,
     podcast_results: Vec<Show>,
     podcast_request: Arc<AtomicU64>,
     /// Feed of the show that is open.
@@ -760,6 +805,8 @@ pub struct App {
     album_from_downloads: bool,
     /// Covers of songs downloaded before covers were kept were looked up.
     covers_backfilled: bool,
+    /// The Music views of an online catalog chosen in "Show music from".
+    catalog_view: Option<CatalogView>,
     /// Where to continue an episode once it starts playing.
     resume_at: Option<(PathBuf, f64)>,
     episode_saved_at: f64,
@@ -887,7 +934,7 @@ impl App {
         ui.set_mini_bars(ModelRc::from(mini_bars.clone()));
         ui.set_mini_peaks(ModelRc::from(mini_peaks.clone()));
         let spectrum = player.spectrum(VIZ_BARS);
-        let downloaded_songs = downloaded_stems(&paths.songs);
+        let downloaded_songs = downloads::downloaded_stems(&paths.songs);
         Self {
             ui: ui.as_weak(),
             paths,
@@ -936,6 +983,8 @@ impl App {
             lyrics_for: None,
             lyrics_line: None,
             podcasts: Vec::new(),
+            podcast_preview: None,
+            podcast_thumbs: HashMap::new(),
             podcast_results: Vec::new(),
             podcast_request: Arc::new(AtomicU64::new(0)),
             podcast_feed: None,
@@ -952,6 +1001,7 @@ impl App {
             download_info: String::new(),
             album_from_downloads: false,
             covers_backfilled: false,
+            catalog_view: None,
             resume_at: None,
             episode_saved_at: 0.0,
             fix: FixState::default(),
@@ -1651,7 +1701,8 @@ impl App {
             Bg::ServerSearch { request, tracks } => self.on_server_search(request, tracks),
             Bg::Lyrics { track, lyrics, failed } => self.on_lyrics(track, lyrics, failed),
             Bg::PodcastResults { request, result } => self.on_podcast_results(request, result),
-            Bg::PodcastSubscribed(result) => self.on_podcast_subscribed(result),
+            Bg::PodcastSubscribed { feed, result } => self.on_podcast_subscribed(feed, result),
+            Bg::PodcastPreview { feed, result } => self.on_podcast_preview(feed, result),
             Bg::PodcastRefreshed { feed, result } => self.on_podcast_refreshed(feed, result),
             Bg::EpisodeDownload { key, progress } => self.on_episode_download(key, progress),
             Bg::EpisodeDownloaded { key, result } => self.on_episode_downloaded(key, result),
@@ -1708,6 +1759,7 @@ impl App {
                 }
             }
             Bg::CatalogConnected(result) => self.on_catalog_connected(result),
+            Bg::CatalogView { key, query, result } => self.on_catalog_view(key, query, result),
             Bg::ServerTracks { request, album, result } => {
                 if request != self.server_request.load(Ordering::Relaxed) || !self.album_from_server {
                     return;
@@ -2092,6 +2144,17 @@ impl App {
     /// Albums for the Music views: the local ones and the saved server
     /// albums, as chosen by the source chips, the artist and the search.
     fn library_albums(&self, artist: Option<&str>) -> Vec<(Album, Option<(String, ServerAlbum)>)> {
+        if let Some(view) = self.shown_catalog() {
+            return view
+                .albums
+                .iter()
+                .filter(|sa| artist.is_none_or(|n| sa.artist.eq_ignore_ascii_case(n)))
+                .map(|sa| {
+                    let album = Album { title: sa.title.clone(), artist: sa.artist.clone(), year: sa.year, ..Default::default() };
+                    (album, Some((view.key.clone(), sa.clone())))
+                })
+                .collect();
+        }
         let q = Some(self.query.as_str()).filter(|q| !q.is_empty());
         let mut out: Vec<(Album, Option<(String, ServerAlbum)>)> = Vec::new();
         if !matches!(self.music_source, MusicSource::Server(_)) {
@@ -2121,11 +2184,154 @@ impl App {
                 out.sort_by_cached_key(|(a, _)| (a.artist.to_lowercase(), a.year, a.title.to_lowercase()));
             }
         }
+        if !matches!(self.music_source, MusicSource::Server(_)) {
+            // Downloaded songs are on the phone too: their albums, unless
+            // the album is already listed (from the library or a server).
+            let mut seen: HashSet<(String, String)> =
+                out.iter().map(|(a, _)| (a.artist.to_lowercase(), a.title.to_lowercase())).collect();
+            let artist = artist.map(str::to_lowercase);
+            for a in downloaded_albums(&self.downloaded_library()) {
+                if artist.as_ref().is_some_and(|n| *n != a.artist.to_lowercase()) {
+                    continue;
+                }
+                if seen.insert((a.artist.to_lowercase(), a.title.to_lowercase())) {
+                    out.push((a, None));
+                }
+            }
+        }
         out
+    }
+
+    /// The online catalog chosen in "Show music from", if one is.
+    fn source_catalog(&self) -> Option<ServerConfig> {
+        let MusicSource::Server(k) = &self.music_source else { return None };
+        self.settings.catalogs.iter().find(|c| &server_key(c) == k).cloned()
+    }
+
+    /// What the chosen online catalog shows now (once it has arrived).
+    fn shown_catalog(&self) -> Option<&CatalogView> {
+        let MusicSource::Server(k) = &self.music_source else { return None };
+        if !self.settings.catalogs.iter().any(|c| &server_key(c) == k) {
+            return None;
+        }
+        static EMPTY: std::sync::OnceLock<CatalogView> = std::sync::OnceLock::new();
+        Some(self.catalog_view.as_ref().filter(|v| &v.key == k).unwrap_or_else(|| EMPTY.get_or_init(CatalogView::default)))
+    }
+
+    /// Asks the chosen online catalog for its music (what's popular, or
+    /// what matches the search), unless that is shown already.
+    fn fetch_catalog_view(&mut self) {
+        let Some(cfg) = self.source_catalog() else { return };
+        let key = server_key(&cfg);
+        let query = if self.query.chars().count() < 2 { String::new() } else { self.query.clone() };
+        if self.catalog_view.as_ref().is_some_and(|v| v.key == key && v.query == query) {
+            return;
+        }
+        // Shown again once it arrives; the old list is kept until then.
+        self.catalog_view = Some(CatalogView { key: key.clone(), query: query.clone(), ..self.catalog_view.clone().filter(|v| v.key == key).unwrap_or_default() });
+        self.show_toast(&format!("Loading {}…", cfg.name));
+        let tx = self.bg_tx.clone();
+        thread::spawn(move || {
+            let result = (|| -> anyhow::Result<(Vec<ServerAlbum>, Vec<Track>)> {
+                let albums = if query.is_empty() {
+                    unitn_core::catalogs::popular(&cfg)?
+                } else {
+                    unitn_core::catalogs::search(&cfg, &query)?
+                };
+                // The songs: the list of popular or matching songs first.
+                let songs = match albums.iter().find(|a| a.id.starts_with('@')) {
+                    Some(list) => unitn_core::catalogs::album_tracks(&cfg, list)?,
+                    None if !query.is_empty() => unitn_core::catalogs::search_tracks(&cfg, &query)?,
+                    None => Vec::new(),
+                };
+                Ok((albums, songs))
+            })()
+            .map_err(|e| {
+                log(format!("catalogs: {} for the Music views failed: {e:#}", cfg.name));
+                format!("{e:#}")
+            });
+            let _ = tx.send(Bg::CatalogView { key, query, result });
+        });
+    }
+
+    fn on_catalog_view(&mut self, key: String, query: String, result: Result<(Vec<ServerAlbum>, Vec<Track>), String>) {
+        if !self.catalog_view.as_ref().is_some_and(|v| v.key == key && v.query == query) {
+            return;
+        }
+        match result {
+            Ok((albums, songs)) => {
+                self.catalog_view = Some(CatalogView { key, query, albums, songs });
+                self.reload_library();
+            }
+            Err(e) => {
+                // Asked again when the search changes or the source is chosen again.
+                self.catalog_view = Some(CatalogView { key, query, ..Default::default() });
+                self.reload_library();
+                self.show_toast(&format!("Could not load: {e}"));
+            }
+        }
+    }
+
+    /// The downloaded songs (server and online songs kept on the phone for
+    /// listening offline) that match the search.
+    fn downloaded_library(&self) -> Vec<Track> {
+        let q = self.query.trim().to_lowercase();
+        downloads::load_index(&self.paths.songs)
+            .into_iter()
+            .filter(|t| {
+                q.is_empty()
+                    || [&t.title, &t.artist, &t.album, &t.album_artist].iter().any(|f| f.to_lowercase().contains(&q))
+            })
+            .collect()
+    }
+
+    /// Adds the downloaded songs not in `out` yet: they are on the phone and
+    /// play from their files.
+    fn add_downloaded_songs(&self, out: &mut Vec<Track>) {
+        // A song saved in the Music folder may be in the library already
+        // (found there by the scan): listed once.
+        let listed: HashSet<PathBuf> = out.iter().map(|t| t.path.clone()).collect();
+        let files: HashMap<PathBuf, PathBuf> = downloads::load_entries(&self.paths.songs).into_iter().map(|(t, f)| (t.path, f)).collect();
+        out.extend(
+            self.downloaded_library()
+                .into_iter()
+                .filter(|t| !listed.contains(&t.path) && !files.get(&t.path).is_some_and(|f| listed.contains(f))),
+        );
+    }
+
+    /// Downloaded songs of an album shown in the Music views (its artist and
+    /// title as `downloaded_albums` gives them).
+    fn downloaded_album_tracks(&self, album: &Album) -> Vec<Track> {
+        let mut tracks: Vec<Track> = downloads::load_index(&self.paths.songs)
+            .into_iter()
+            .filter(|t| {
+                let (who, title) = download_album_of(t);
+                who.eq_ignore_ascii_case(&album.artist) && title.eq_ignore_ascii_case(&album.title)
+            })
+            .collect();
+        tracks.sort_by_key(|t| (t.disc_no, t.track_no));
+        tracks
     }
 
     /// Artists for the Music views, local and from server albums.
     fn library_artists(&self) -> Vec<Artist> {
+        if let Some(view) = self.shown_catalog() {
+            // The artists of the albums and songs found there.
+            let mut out: Vec<Artist> = Vec::new();
+            let albums = view.albums.iter().filter(|a| !a.id.starts_with('@')).map(|a| (a.artist.as_str(), 1, 0));
+            let songs = view.songs.iter().map(|t| (t.artist.as_str(), 0, 1));
+            for (name, albums, songs) in albums.chain(songs).filter(|(n, _, _)| !n.is_empty()) {
+                match out.iter_mut().find(|a| a.name.eq_ignore_ascii_case(name)) {
+                    Some(a) => {
+                        a.album_count += albums;
+                        a.track_count += songs;
+                    }
+                    None => out.push(Artist { name: name.to_string(), album_count: albums, track_count: songs, ..Default::default() }),
+                }
+            }
+            out.sort_by_cached_key(|a| a.name.to_lowercase());
+            return out;
+        }
         let mut by_name: Vec<Artist> = Vec::new();
         let mut index: HashMap<String, usize> = HashMap::new();
         let mut add = |a: Artist, by_name: &mut Vec<Artist>| {
@@ -2159,6 +2365,33 @@ impl App {
             }
             by_name.sort_by_cached_key(|a| a.name.to_lowercase());
         }
+        if !matches!(self.music_source, MusicSource::Server(_)) {
+            // Artists of downloaded songs that aren't listed yet.
+            let mut extra: Vec<Artist> = Vec::new();
+            for a in downloaded_albums(&self.downloaded_library()) {
+                let k = a.artist.to_lowercase();
+                if index.contains_key(&k) {
+                    continue;
+                }
+                match extra.iter_mut().find(|x| x.name.to_lowercase() == k) {
+                    Some(x) => {
+                        x.album_count += 1;
+                        x.track_count += a.track_count;
+                    }
+                    None => extra.push(Artist {
+                        name: a.artist.clone(),
+                        album_count: 1,
+                        track_count: a.track_count,
+                        cover: a.cover.clone(),
+                        ..Default::default()
+                    }),
+                }
+            }
+            if !extra.is_empty() {
+                by_name.extend(extra);
+                by_name.sort_by_cached_key(|a| a.name.to_lowercase());
+            }
+        }
         let q = self.query.to_lowercase();
         if !q.is_empty() {
             by_name.retain(|a| a.name.to_lowercase().contains(&q));
@@ -2169,12 +2402,19 @@ impl App {
     /// The songs for the Songs view: local ones and the saved server songs,
     /// as chosen by the source chips and the search.
     fn library_songs(&self) -> Vec<Track> {
+        if let Some(view) = self.shown_catalog() {
+            return view.songs.clone();
+        }
         let mut out = if matches!(self.music_source, MusicSource::Server(_)) {
             Vec::new()
         } else {
             self.library.tracks(Some(&self.query)).unwrap_or_default()
         };
         if self.music_source == MusicSource::Phone {
+            self.add_downloaded_songs(&mut out);
+            out.sort_by_cached_key(|t| {
+                (t.artist.to_lowercase(), t.album.to_lowercase(), t.disc_no, t.track_no, t.title.to_lowercase())
+            });
             return out;
         }
         let only = match &self.music_source {
@@ -2184,13 +2424,13 @@ impl App {
         let configs: HashMap<String, &ServerConfig> = self.settings.servers.iter().map(|c| (server_key(c), c)).collect();
         let q = Some(self.query.as_str()).filter(|q| !q.is_empty());
         let saved = self.library.server_tracks(only, q).unwrap_or_default();
-        if saved.is_empty() {
-            return out;
-        }
         for (key, mut t, stream_ref) in saved {
             let Some(cfg) = configs.get(&key) else { continue };
             t.stream_url = Some(servers::stream_url(cfg, &stream_ref));
             out.push(t);
+        }
+        if only.is_none() {
+            self.add_downloaded_songs(&mut out);
         }
         out.sort_by_cached_key(|t| {
             (t.artist.to_lowercase(), t.album.to_lowercase(), t.disc_no, t.track_no, t.title.to_lowercase())
@@ -2214,6 +2454,7 @@ impl App {
     }
 
     fn reload_library(&mut self) {
+        self.fetch_catalog_view();
         let mut entries = self.library_albums(self.artist_filter.as_deref());
         if entries.is_empty() && self.artist_filter.is_some() && self.query.is_empty() {
             self.artist_filter = None;
@@ -2231,7 +2472,7 @@ impl App {
         // chosen source has nothing at all.
         let local = self.library.track_count().unwrap_or(0);
         let count = match &self.music_source {
-            MusicSource::Phone => local,
+            MusicSource::Phone => local + downloads::size(&self.paths.songs).0 as u64,
             MusicSource::Server(_) => 1,
             MusicSource::All => local + self.library.server_albums(None, None, None).map(|v| v.len() as u64).unwrap_or(0),
         };
@@ -2944,8 +3185,10 @@ impl App {
 
     pub fn open_album(&mut self, index: usize) {
         if let Some(Some((key, sa))) = self.album_origins.get(index).cloned() {
-            if let Some(cfg) = self.settings.servers.iter().find(|c| server_key(c) == key).cloned() {
-                self.load_server_album(cfg, sa, true);
+            let cfg = self.all_sources().find(|c| server_key(c) == key).cloned();
+            if let Some(cfg) = cfg {
+                let in_library = !cfg.kind.is_catalog();
+                self.load_server_album(cfg, sa, in_library);
             }
             return;
         }
@@ -2954,7 +3197,11 @@ impl App {
     }
 
     fn show_album(&mut self, album: Album) {
-        let tracks = self.library.album_tracks(&album.artist, &album.title).unwrap_or_default();
+        let mut tracks = self.library.album_tracks(&album.artist, &album.title).unwrap_or_default();
+        if tracks.is_empty() {
+            // An album that is only on the phone as downloaded songs.
+            tracks = self.downloaded_album_tracks(&album);
+        }
         self.set_album_from_server(false);
         self.show_album_tracks(album, tracks);
     }
@@ -3637,6 +3884,10 @@ impl App {
         let Some(index) = self.settings.catalogs.iter().position(|c| c.kind == kind) else { return };
         let removed = self.settings.catalogs.remove(index);
         self.server.cache.remove(&server_key(&removed));
+        if self.music_source == MusicSource::Server(server_key(&removed)) {
+            self.music_source = MusicSource::All;
+            self.reload_library();
+        }
         if self.server.catalog {
             match self.server.index {
                 Some(i) if i == index => {
@@ -4277,18 +4528,15 @@ impl App {
     // ------------------------------------------------------------------
 
     fn refresh_source_chips(&mut self) {
-        let names: Vec<SharedString> = self.settings.servers.iter().map(|c| SharedString::from(c.name.as_str())).collect();
+        // Servers, then the online catalogs (Jamendo, Audius).
+        let names: Vec<SharedString> = self.all_sources().map(|c| SharedString::from(c.name.as_str())).collect();
         let selected = match &self.music_source {
             MusicSource::All => 0,
             MusicSource::Phone => 1,
-            MusicSource::Server(k) => {
-                self.settings.servers.iter().position(|c| &server_key(c) == k).map(|i| i as i32 + 2).unwrap_or(0)
-            }
+            MusicSource::Server(k) => self.all_sources().position(|c| &server_key(c) == k).map(|i| i as i32 + 2).unwrap_or(0),
         };
         let server_name = match &self.music_source {
-            MusicSource::Server(k) => {
-                self.settings.servers.iter().find(|c| &server_key(c) == k).map(|c| c.name.clone()).unwrap_or_default()
-            }
+            MusicSource::Server(k) => self.all_sources().find(|c| &server_key(c) == k).map(|c| c.name.clone()).unwrap_or_default(),
             _ => String::new(),
         };
         if let Some(ui) = self.ui() {
@@ -4303,7 +4551,7 @@ impl App {
         let source = match index {
             0 => MusicSource::All,
             1 => MusicSource::Phone,
-            i => match self.settings.servers.get((i - 2) as usize) {
+            i => match self.all_sources().nth((i - 2) as usize) {
                 Some(c) => MusicSource::Server(server_key(c)),
                 None => MusicSource::All,
             },
@@ -4312,6 +4560,7 @@ impl App {
             return;
         }
         self.music_source = source;
+        self.catalog_view = None;
         let query = self.query.clone();
         self.search_library(&query);
     }
@@ -4713,15 +4962,14 @@ impl App {
             format!("Downloading {} songs", songs.len())
         });
         self.refresh_song_rows();
-        let (tx, dir) = (self.bg_tx.clone(), self.paths.songs.clone());
+        let (tx, dir, music) = (self.bg_tx.clone(), self.paths.songs.clone(), self.paths.music_downloads.clone());
         thread::spawn(move || {
             for (mut t, url) in songs {
                 let result = if cancel.load(Ordering::Relaxed) {
                     Err("cancelled".to_string())
                 } else {
                     log(format!("downloads: {} ({})", t.title, t.path.display()));
-                    downloads::download(&url, &dir, &t.path, t.stream_ext.as_deref(), &cancel, |_| {})
-                        .map(|(_, bytes)| bytes)
+                    downloads::download(&url, &dir, &music, &t, t.stream_ext.as_deref(), &cancel, |_| {})
                         .map_err(|e| format!("{e:#}"))
                 };
                 // Its cover too, so it shows offline.
@@ -4735,17 +4983,17 @@ impl App {
         });
     }
 
-    fn on_song_downloaded(&mut self, track: Track, result: Result<u64, String>) {
+    fn on_song_downloaded(&mut self, track: Track, result: Result<(PathBuf, u64), String>) {
         let key = track.path.clone();
         let Some(cancel) = self.song_downloads.remove(&key) else { return };
         self.song_batch.1 += 1;
         match result {
-            Ok(bytes) => {
-                log(format!("downloads: saved {} ({bytes} bytes)", key.display()));
+            Ok((file, bytes)) => {
+                log(format!("downloads: saved {} as {} ({bytes} bytes)", key.display(), file.display()));
                 if let Some(stem) = song_stem(&key) {
                     self.downloaded_songs.insert(stem);
                 }
-                if let Err(e) = downloads::remember(&self.paths.songs, &track) {
+                if let Err(e) = downloads::remember(&self.paths.songs, &track, &file) {
                     log(format!("downloads: index: {e:#}"));
                 }
             }
@@ -7132,8 +7380,22 @@ impl App {
     // Podcasts
     // ------------------------------------------------------------------
 
+    /// A show's cover at list size, decoded once (the small copy is kept on
+    /// disk too).
+    fn podcast_thumb(&mut self, cover: &Option<PathBuf>) -> (Image, bool) {
+        let Some(path) = cover else { return (Image::default(), false) };
+        if !self.podcast_thumbs.contains_key(path) {
+            let img = decode_thumb(path, &self.paths.thumbs).map(Image::from_rgba8);
+            self.podcast_thumbs.insert(path.clone(), img);
+        }
+        match self.podcast_thumbs.get(path) {
+            Some(Some(img)) => (img.clone(), true),
+            _ => (Image::default(), false),
+        }
+    }
+
     fn podcast_item(&mut self, show: &Show, cover: &Option<PathBuf>, info: String, subscribed: bool, favorite: bool) -> PodcastItem {
-        let (image, has_image) = self.cover(cover);
+        let (image, has_image) = self.podcast_thumb(cover);
         PodcastItem {
             title: show.title.as_str().into(),
             author: show.author.as_str().into(),
@@ -7159,7 +7421,18 @@ impl App {
             })
             .collect();
         if let Some(ui) = self.ui() {
-            ui.set_podcast_shows(model(items));
+            // The same shows: only their rows change, so a list being
+            // scrolled isn't rebuilt (feeds refresh one by one at start).
+            let rows = ui.get_podcast_shows();
+            if rows.row_count() == items.len() && items.iter().enumerate().all(|(i, it)| rows.row_data(i).is_some_and(|r| r.title == it.title)) {
+                for (i, it) in items.into_iter().enumerate() {
+                    if rows.row_data(i).as_ref() != Some(&it) {
+                        rows.set_row_data(i, it);
+                    }
+                }
+            } else {
+                ui.set_podcast_shows(model(items));
+            }
         }
         self.show_podcast_results();
     }
@@ -7194,6 +7467,7 @@ impl App {
             ui.set_podcast_searching(!query.is_empty());
         }
         self.podcast_feed = None;
+        self.podcast_preview = None;
         if query.is_empty() {
             self.podcast_results.clear();
             self.show_podcast_results();
@@ -7231,15 +7505,88 @@ impl App {
         self.show_podcast_results();
     }
 
+    /// The Subscribe button of a search result: subscribes, or, when
+    /// subscribed already, unsubscribes.
     pub fn podcast_subscribe(&mut self, index: usize) {
         let Some(show) = self.podcast_results.get(index).cloned() else { return };
         if self.podcasts.iter().any(|p| p.show.feed_url == show.feed_url) {
-            if let Some(i) = self.podcasts.iter().position(|p| p.show.feed_url == show.feed_url) {
-                self.podcast_open(i);
-            }
+            self.unsubscribe_feed(&show.feed_url);
             return;
         }
+        self.subscribe_show(show);
+    }
+
+    /// Tapping a search result opens the show without subscribing to it
+    /// (a show subscribed to already opens as usual).
+    pub fn podcast_open_result(&mut self, index: usize) {
+        let Some(show) = self.podcast_results.get(index).cloned() else { return };
+        if let Some(i) = self.podcasts.iter().position(|p| p.show.feed_url == show.feed_url) {
+            self.podcast_open(i);
+            return;
+        }
+        self.podcast_feed = Some(show.feed_url.clone());
+        self.podcast_episodes.clear();
+        if let Some(ui) = self.ui() {
+            ui.set_podcast_title(show.title.as_str().into());
+            ui.set_podcast_author(show.author.as_str().into());
+            ui.set_podcast_description(show.description.as_str().into());
+            ui.set_podcast_image(Image::default());
+            ui.set_podcast_has_image(false);
+            ui.set_podcast_favorite(false);
+            ui.set_podcast_subscribed(false);
+            ui.set_podcast_episodes(ModelRc::default());
+            ui.set_podcast_view(1);
+        }
+        self.podcast_preview = Some(show);
+        self.fetch_podcast_preview();
+    }
+
+    fn fetch_podcast_preview(&mut self) {
+        let Some(show) = self.podcast_preview.clone() else { return };
+        self.set_podcast_status(true, "Loading episodes…");
+        let tx = self.bg_tx.clone();
+        thread::spawn(move || {
+            let result = podcasts::fetch(&show.feed_url).map_err(|e| format!("{e:#}"));
+            let _ = tx.send(Bg::PodcastPreview { feed: show.feed_url, result });
+        });
+    }
+
+    fn on_podcast_preview(&mut self, feed: String, result: Result<podcasts::Feed, String>) {
+        if !self.podcast_preview.as_ref().is_some_and(|s| s.feed_url == feed) || self.podcast_feed.as_deref() != Some(feed.as_str()) {
+            return;
+        }
+        match result {
+            Ok(f) => {
+                self.set_podcast_status(false, "");
+                if let Some(show) = self.podcast_preview.as_mut() {
+                    if show.description.is_empty() {
+                        show.description = f.show.description.clone();
+                    }
+                }
+                if let Some(ui) = self.ui() {
+                    if ui.get_podcast_description().is_empty() {
+                        ui.set_podcast_description(f.show.description.as_str().into());
+                    }
+                }
+                self.podcast_episodes = f.episodes.into_iter().map(|episode| EpisodeState { episode, position: 0.0, played: false }).collect();
+                self.reload_episodes();
+            }
+            Err(e) => self.set_podcast_status(false, &format!("Couldn't load the episodes: {e}")),
+        }
+    }
+
+    /// The Subscribe / Unsubscribe button of the open show.
+    pub fn podcast_toggle_subscription(&mut self) {
+        let Some(feed) = self.podcast_feed.clone() else { return };
+        match self.podcast_preview.clone().filter(|s| s.feed_url == feed) {
+            Some(show) => self.subscribe_show(show),
+            None => self.unsubscribe_feed(&feed),
+        }
+    }
+
+    fn subscribe_show(&mut self, show: Show) {
         self.set_podcast_status(true, &format!("Subscribing to {}…", show.title));
+        let feed_url = show.feed_url.clone();
         let (tx, db, covers) = (self.bg_tx.clone(), self.paths.database.clone(), self.paths.covers.clone());
         thread::spawn(move || {
             let result = (|| -> anyhow::Result<String> {
@@ -7255,11 +7602,12 @@ impl App {
                 log(format!("podcasts: subscribed to {} ({} episodes)", info.title, feed.episodes.len()));
                 Ok(info.title)
             })();
-            let _ = tx.send(Bg::PodcastSubscribed(result.map_err(|e| format!("{e:#}"))));
+            let _ = tx.send(Bg::PodcastSubscribed { feed: feed_url, result: result.map_err(|e| format!("{e:#}")) });
         });
     }
 
-    fn on_podcast_subscribed(&mut self, result: Result<String, String>) {
+    fn on_podcast_subscribed(&mut self, feed: String, result: Result<String, String>) {
+        let ok = result.is_ok();
         match result {
             Ok(title) => {
                 self.set_podcast_status(false, "");
@@ -7271,13 +7619,27 @@ impl App {
             }
         }
         self.refresh_podcasts();
+        // The show is open: it is one of yours now.
+        if ok && self.podcast_feed.as_deref() == Some(feed.as_str()) {
+            self.podcast_preview = None;
+            let cover = self.podcasts.iter().find(|p| p.show.feed_url == feed).map(|p| p.cover.clone()).unwrap_or_default();
+            let (image, has_image) = self.podcast_thumb(&cover);
+            if let Some(ui) = self.ui() {
+                ui.set_podcast_subscribed(true);
+                ui.set_podcast_image(image);
+                ui.set_podcast_has_image(has_image);
+            }
+            self.reload_episodes();
+        }
     }
 
     pub fn podcast_open(&mut self, index: usize) {
         let Some(p) = self.podcasts.get(index).cloned() else { return };
         self.podcast_feed = Some(p.show.feed_url.clone());
-        let (image, has_image) = self.cover(&p.cover);
+        self.podcast_preview = None;
+        let (image, has_image) = self.podcast_thumb(&p.cover);
         if let Some(ui) = self.ui() {
+            ui.set_podcast_subscribed(true);
             ui.set_podcast_title(p.show.title.as_str().into());
             ui.set_podcast_author(p.show.author.as_str().into());
             ui.set_podcast_description(p.show.description.as_str().into());
@@ -7319,6 +7681,7 @@ impl App {
 
     pub fn podcast_back(&mut self) {
         self.podcast_feed = None;
+        self.podcast_preview = None;
         if let Some(ui) = self.ui() {
             ui.set_podcast_view(0);
         }
@@ -7326,9 +7689,23 @@ impl App {
         self.refresh_podcasts();
     }
 
+    /// The Podcasts menu button: always your shows (no search, no open show).
+    pub fn podcast_home(&mut self) {
+        self.podcast_request.fetch_add(1, Ordering::SeqCst);
+        self.podcast_results.clear();
+        self.show_podcast_results();
+        if let Some(ui) = self.ui() {
+            ui.set_podcast_searching(false);
+        }
+        self.podcast_back();
+    }
+
     fn reload_episodes(&mut self) {
         let Some(feed) = self.podcast_feed.clone() else { return };
-        self.podcast_episodes = self.library.episodes(&feed).unwrap_or_default();
+        // A show not subscribed to keeps the episodes read from its feed.
+        if !self.podcast_preview.as_ref().is_some_and(|s| s.feed_url == feed) {
+            self.podcast_episodes = self.library.episodes(&feed).unwrap_or_default();
+        }
         let items: Vec<EpisodeItem> = self.podcast_episodes.iter().map(|e| self.episode_item(&feed, e)).collect();
         if let Some(ui) = self.ui() {
             ui.set_podcast_episodes(model(items));
@@ -7534,6 +7911,9 @@ impl App {
     /// Reloads the open show's feed.
     pub fn podcast_refresh(&mut self) {
         let Some(feed) = self.podcast_feed.clone() else { return };
+        if self.podcast_preview.as_ref().is_some_and(|s| s.feed_url == feed) {
+            return self.fetch_podcast_preview();
+        }
         self.set_podcast_status(true, "");
         let (tx, db) = (self.bg_tx.clone(), self.paths.database.clone());
         thread::spawn(move || {
@@ -7573,29 +7953,41 @@ impl App {
         }
     }
 
-    pub fn podcast_unsubscribe(&mut self) {
-        let Some(feed) = self.podcast_feed.clone() else { return };
-        let title = self.podcasts.iter().find(|p| p.show.feed_url == feed).map(|p| p.show.title.clone()).unwrap_or_default();
-        if let Err(e) = self.library.unsubscribe_podcast(&feed) {
+    /// Unsubscribes from a show. If it is open it stays open, with its
+    /// episodes, and can be subscribed to again.
+    fn unsubscribe_feed(&mut self, feed: &str) {
+        let Some(show) = self.podcasts.iter().find(|p| p.show.feed_url == feed).map(|p| p.show.clone()) else { return };
+        if let Err(e) = self.library.unsubscribe_podcast(feed) {
             return self.show_toast(&format!("Could not unsubscribe: {e}"));
         }
-        self.show_toast(&format!("Unsubscribed from {title}"));
-        self.podcast_back();
+        self.show_toast(&format!("Unsubscribed from {}", show.title));
+        if self.podcast_feed.as_deref() == Some(feed) {
+            self.podcast_preview = Some(show);
+            if let Some(ui) = self.ui() {
+                ui.set_podcast_subscribed(false);
+                ui.set_podcast_favorite(false);
+            }
+        }
+        self.refresh_podcasts();
     }
 
     /// A podcast episode as something the player (and playlists) can take.
     fn episode_track(&mut self, feed: &str, state: &EpisodeState) -> Option<Track> {
-        let show = self.podcasts.iter().find(|p| p.show.feed_url == feed)?;
+        let (title, cover) = match self.podcasts.iter().find(|p| p.show.feed_url == feed) {
+            Some(p) => (p.show.title.clone(), p.cover.clone()),
+            // A show opened from the search results.
+            None => (self.podcast_preview.as_ref().filter(|s| s.feed_url == feed)?.title.clone(), None),
+        };
         let ep = &state.episode;
         let key = Self::episode_key(feed, &ep.guid);
         let track = Track {
             path: key.clone(),
             title: ep.title.clone(),
-            artist: show.show.title.clone(),
-            album: show.show.title.clone(),
-            album_artist: show.show.title.clone(),
+            artist: title.clone(),
+            album: title.clone(),
+            album_artist: title,
             duration_ms: ep.duration * 1000,
-            cover: show.cover.clone(),
+            cover,
             stream_url: Some(ep.audio_url.clone()),
             stream_ext: ep.extension(),
             ..Default::default()
@@ -7830,7 +8222,9 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_podcast_open, |a, i| a.podcast_open(i.max(0) as usize));
     on!(on_podcast_back, |a| a.podcast_back());
     on!(on_podcast_refresh, |a| a.podcast_refresh());
-    on!(on_podcast_unsubscribe, |a| a.podcast_unsubscribe());
+    on!(on_podcast_unsubscribe, |a| a.podcast_toggle_subscription());
+    on!(on_podcast_open_result, |a, i| a.podcast_open_result(i.max(0) as usize));
+    on!(on_podcast_home, |a| a.podcast_home());
     on!(on_podcast_play, |a, i| a.podcast_play(i.max(0) as usize));
     on!(on_podcast_download, |a, i| a.episode_download(i.max(0) as usize));
     on!(on_sleep_timer, |a, choice| a.sleep_timer(choice));

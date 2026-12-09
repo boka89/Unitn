@@ -258,10 +258,12 @@ run_theme() { # theme-number name
     click 274 34 2           # Now Playing's back button: the show again
     shot "$2-nowplaying-back"
     sleep 14                 # progress is saved every 15 s
-    click 120 368 2          # back to the show: progress bar and "… left"
+    click 120 368 2          # Podcasts: your shows (the menu always opens them)
+    click 500 130 3          # the show again: progress bar and "… left"
     shot "$2-podcast-progress"
     click 120 531 1          # somewhere else (the server), then play the episode again
     click 120 368 2
+    click 500 130 3
     click 600 250 10         # same episode: continues where it was
     shot "$2-podcast-resume"
     click 1211 296 4         # download the second episode
