@@ -1,0 +1,640 @@
+[   0.000] Unitn 1.2.2 on linux x86_64
+[   0.012] startup: creating window
+[   0.100] startup: ready
+[   0.100] audio: load File("/tmp/unitn-intro.m4a")
+[   0.102] startup: library shown in 0 ms
+[   0.103] startup: ready in 0 ms
+[   0.105] audio: output device "default", F32, 2 ch, 44100 Hz
+[   0.110] audio: preloading 0.1 MB
+[   0.128] audio: source ready, duration Some(6.521333333333334)
+[   0.128] audio: first chunk 2048 samples, 2 ch, 48000 Hz -> device 2 ch, 44100 Hz
+[   0.989] servers: library has 2 albums from http://localhost:8096|unitn
+[   0.989] art: looking up 2 albums online
+[   0.990] servers: library has 5 songs from http://localhost:8096|unitn
+[   2.243] art: lookup failed for Nine Inch Nails / Ghosts I–IV: https://musicbrainz.org/ws/2/release-group/?query=releasegroup%3A%22Ghosts+I%E2%80%93IV%22+AND+artist%3A%22Nine+Inch+Nails%22&fmt=json&limit=5: status code 503
+[   3.076] radio: logo https://www.kexp.org/static/assets/img/logo-header.svg: The image format could not be determined
+[   3.290] radio: logo https://img2.rtve.es/css//rtve.2021/i/rtve-logos/logos_cadenas/radio-5_color.svg: The image format could not be determined
+[   3.939] radio: logo https://de8as167a043l.cloudfront.net/styles/images/logosplus/120x120xBBCR6.png: cover: can't reach de8as167a043l.cloudfront.net (Dns Failed)
+[   3.955] radio: logo https://upload.wikimedia.org/wikipedia/it/0/01/105.png: cover: not found — is this the right address and server type?
+[   4.240] radio: logo https://media.info/l/o/6/6812.1503485369.png: cover: not found — is this the right address and server type?
+[   5.569] intro: 138 of 138 frames shown
+[   6.458] radio: logo https://www.bcc.com.tw/images/lg1.jpg: cover: can't reach www.bcc.com.tw (Connection Failed)
+[   6.634] startup: window shown
+[   6.635] media controls attached
+[   7.139] radio: logo http://www.bigrradio.com/image/favicon/apple-touch-icon.png: cover: not found — is this the right address and server type?
+[   7.952] radio: logo https://sounds.files.bbci.co.uk/3.7.0/networks/bbc_radio_four/colour_default.svg: The image format could not be determined
+[   8.486] radio: logo https://www.europe2.fr/wp-content/themes/melty/europeradio/assets/images/favicons/favicon128.png: cover: not found — is this the right address and server type?
+[  10.229] radio: logo http://www.lbc.co.uk/assets_v4r/lbc/img/favicon-196x196.png: cover: not found — is this the right address and server type?
+[  10.417] radio: logo https://i.karnavalcdn.com/media/site_media/icons/android-icon-192x192.png: cover: the server answered with error 503
+[  11.709] radio: logo http://www.hj0758.cn/favicon.ico: The image format could not be determined
+[  11.865] radio: logo https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLDeG4UfceNKx39_KEr8RQhM3QX5kSdpK6zQ&usqp=CAU: cover: not found — is this the right address and server type?
+[  12.294] radio: logo https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg: The image format could not be determined
+[  12.468] radio: logo https://img.nrj.fr/8loJFyDgG_Gm_fgnk1fhkYIewhI=/medias%2F2021%2F06%2Flogo-nrj_60db2627d4729.svg: cover: wrong user name, password or token
+[  12.558] radio: logo https://www.damarturkfm.com/favicon.ico: The image format could not be determined
+[  12.646] radio: logo https://img.nrj.fr/J6jlakQsQ2siRzCzCI_2IDCQj1E=/80x80/https%3A%2F%2Fplayers.nrjaudio.fm%2Flive-metadata%2Fplayer%2Fimg%2Fplayer-files%2Fnosta%2Flogos%2F640x640%2FP_Nostalgie_Premium_Logo_2023.png: cover: wrong user name, password or token
+[  13.115] radio: logo https://www.radiofrance.fr/dist/favicons/logo-120.png: cover: not found — is this the right address and server type?
+[  21.035] artist info: Aurora Lane: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Lane%22&fmt=json&limit=3: status code 503
+[  22.435] art: artist photo for Aurora Lane failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Lane%22&fmt=json&limit=3: status code 503
+[  25.146] artist info: The Copper Kites: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22The+Copper+Kites%22&fmt=json&limit=3: status code 503
+[  26.250] art: artist photo for The Copper Kites failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22The+Copper+Kites%22&fmt=json&limit=3: status code 503
+[  28.983] artist info: Duna Quartet: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Duna+Quartet%22&fmt=json&limit=3: status code 503
+[  37.178] art: artist photo for Mira Solano failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Mira+Solano%22&fmt=json&limit=3: status code 503
+[  40.046] audio: load Remote("http://localhost:8096/Audio/9025761cde522860bf507198296a2559/stream", Some("mp3"))
+[  40.047] audio: output device "default", F32, 2 ch, 44100 Hz
+[  40.055] audio: server file "audio/mpeg", 0.3 MB
+[  40.055] audio: server file "audio/mpeg", 0.3 MB
+[  40.062] ui: event State(Buffering)
+[  40.068] audio: next track prepared
+[  40.068] audio: source ready, duration Some(20.0)
+[  40.068] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[  40.102] ui: event Position { position: 0.0, duration: Some(20.0) }
+[  40.102] ui: event State(Playing)
+[  42.364] artist info: Static Bloom: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Static+Bloom%22&fmt=json&limit=3: status code 503
+[  43.137] ui: event Position { position: 1.124671201814059, duration: Some(20.0) }
+[  44.159] ui: event Position { position: 2.1494331065759638, duration: Some(20.0) }
+[  45.170] ui: event Position { position: 3.199138321995465, duration: Some(20.0) }
+[  46.213] ui: event Position { position: 4.19891156462585, duration: Some(20.0) }
+[  47.211] ui: event Position { position: 5.198684807256236, duration: Some(20.0) }
+[  47.596] window: mini player
+[  48.231] ui: event Position { position: 6.223514739229025, duration: Some(20.0) }
+[  49.231] ui: event Position { position: 7.24827664399093, duration: Some(20.0) }
+[  49.702] window: 380×132 is below the minimum, enlarging
+[  50.126] lyrics: LRCLIB has nothing for "Aurora Lane - Polar Night"
+[  50.232] ui: event Position { position: 8.248049886621315, duration: Some(20.0) }
+[  51.273] ui: event Position { position: 9.247823129251701, duration: Some(20.0) }
+[  52.274] ui: event Position { position: 10.297528344671202, duration: Some(20.0) }
+[  53.004] window: 380×132 is below the minimum, enlarging
+[  53.007] window: full player
+[  53.045] ui: event Position { position: 11.022426303854875, duration: Some(20.0) }
+[  54.033] ui: event Position { position: 12.04718820861678, duration: Some(20.0) }
+[  55.059] ui: event Position { position: 13.096893424036281, duration: Some(20.0) }
+[  56.081] ui: event Position { position: 14.096666666666666, duration: Some(20.0) }
+[  57.124] ui: event Position { position: 15.121496598639455, duration: Some(20.0) }
+[  58.167] ui: event Position { position: 16.14625850340136, duration: Some(20.0) }
+[  59.014] audio: gapless switch to the next track
+[  59.014] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[  59.175] ui: event Position { position: 17.195963718820863, duration: Some(20.0) }
+[  60.207] ui: event Position { position: 18.195736961451246, duration: Some(20.0) }
+[  61.213] ui: event Position { position: 19.195510204081632, duration: Some(20.0) }
+[  62.000] ui: event Advanced
+[  62.001] ui: event Position { position: 0.0, duration: Some(20.0) }
+[  62.016] audio: server file "audio/mpeg", 0.3 MB
+[  62.017] audio: next track prepared
+[  63.237] ui: event Position { position: 1.2451020408163265, duration: Some(20.0) }
+[  64.023] ui: event Position { position: 2.0199319727891156, duration: Some(20.0) }
+[  65.064] ui: event Position { position: 3.0446938775510204, duration: Some(20.0) }
+[  66.099] ui: event Position { position: 4.094399092970521, duration: Some(20.0) }
+[  67.075] ui: event Position { position: 5.094172335600907, duration: Some(20.0) }
+[  68.127] ui: event Position { position: 6.093945578231293, duration: Some(20.0) }
+[  69.149] ui: event Position { position: 7.118775510204082, duration: Some(20.0) }
+[  70.165] ui: event Position { position: 8.143537414965987, duration: Some(20.0) }
+[  71.178] ui: event Position { position: 9.193242630385488, duration: Some(20.0) }
+[  72.199] ui: event Position { position: 10.193015873015874, duration: Some(20.0) }
+[  73.233] ui: event Position { position: 11.217845804988663, duration: Some(20.0) }
+[  74.231] ui: event Position { position: 12.242607709750567, duration: Some(20.0) }
+[  75.004] ui: event Position { position: 13.017437641723356, duration: Some(20.0) }
+[  76.049] ui: event Position { position: 14.04219954648526, duration: Some(20.0) }
+[  77.105] ui: event Position { position: 15.09625850340136, duration: Some(20.0) }
+[  78.099] ui: event Position { position: 16.10721088435374, duration: Some(20.0) }
+[  78.986] audio: gapless switch to the next track
+[  78.986] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[  79.122] ui: event Position { position: 17.121224489795917, duration: Some(20.0) }
+[  80.155] ui: event Position { position: 18.15827664399093, duration: Some(20.0) }
+[  81.177] ui: event Position { position: 19.172267573696146, duration: Some(20.0) }
+[  81.992] ui: event Advanced
+[  81.993] ui: event Position { position: 0.0, duration: Some(20.0) }
+[  82.006] audio: server file "audio/mpeg", 0.3 MB
+[  82.012] audio: next track prepared
+[  83.172] ui: event Position { position: 1.2003401360544217, duration: Some(20.0) }
+[  84.198] ui: event Position { position: 2.222358276643991, duration: Some(20.0) }
+[  85.004] ui: event Position { position: 3.008458049886621, duration: Some(20.0) }
+[  86.034] ui: event Position { position: 4.015510204081632, duration: Some(20.0) }
+[  87.044] ui: event Position { position: 5.056530612244898, duration: Some(20.0) }
+[  88.049] ui: event Position { position: 6.066938775510204, duration: Some(20.0) }
+[  89.111] ui: event Position { position: 7.111541950113379, duration: Some(20.0) }
+[  90.089] ui: event Position { position: 8.124716553287982, duration: Some(20.0) }
+[  91.157] ui: event Position { position: 9.164058956916099, duration: Some(20.0) }
+[  92.156] ui: event Position { position: 10.177868480725623, duration: Some(20.0) }
+[  93.164] ui: event Position { position: 11.210045351473923, duration: Some(20.0) }
+[  94.196] ui: event Position { position: 12.2221768707483, duration: Some(20.0) }
+[  94.991] ui: event Position { position: 13.008888888888889, duration: Some(20.0) }
+[  95.990] ui: event Position { position: 14.022879818594104, duration: Some(20.0) }
+[  97.046] ui: event Position { position: 15.057324263038549, duration: Some(20.0) }
+[  98.043] ui: event Position { position: 16.067868480725625, duration: Some(20.0) }
+[  98.988] audio: gapless switch to the next track
+[  98.988] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[  99.095] ui: event Position { position: 17.100136054421768, duration: Some(20.0) }
+[ 100.107] ui: event Position { position: 18.13281179138322, duration: Some(20.0) }
+[ 101.152] ui: event Position { position: 19.13984126984127, duration: Some(20.0) }
+[ 101.980] ui: event Advanced
+[ 101.981] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 101.992] audio: server file "audio/mpeg", 0.3 MB
+[ 101.998] audio: next track prepared
+[ 103.149] ui: event Position { position: 1.1862358276643992, duration: Some(20.0) }
+[ 104.220] ui: event Position { position: 2.214671201814059, duration: Some(20.0) }
+[ 105.210] ui: event Position { position: 3.2304081632653063, duration: Some(20.0) }
+[ 106.240] ui: event Position { position: 4.238299319727891, duration: Some(20.0) }
+[ 106.360] player: previous song (asked)
+[ 106.380] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 107.490] ui: event Position { position: 1.1127891156462586, duration: Some(20.0) }
+[ 108.500] ui: event Position { position: 2.1229931972789116, duration: Some(20.0) }
+[ 108.915] lyrics: LRCLIB has nothing for "Aurora Lane - Glass Rivers"
+[ 109.536] ui: event Position { position: 3.165578231292517, duration: Some(20.0) }
+[ 110.547] ui: event Position { position: 4.177845804988662, duration: Some(20.0) }
+[ 111.571] ui: event Position { position: 5.184013605442177, duration: Some(20.0) }
+[ 112.577] ui: event Position { position: 6.202675736961451, duration: Some(20.0) }
+[ 113.621] ui: event Position { position: 7.217732426303855, duration: Some(20.0) }
+[ 114.644] ui: event Position { position: 8.22997732426304, duration: Some(20.0) }
+[ 115.398] ui: event Position { position: 9.015850340136055, duration: Some(20.0) }
+[ 116.426] ui: event Position { position: 10.022947845804989, duration: Some(20.0) }
+[ 117.463] ui: event Position { position: 11.056984126984126, duration: Some(20.0) }
+[ 118.479] ui: event Position { position: 12.071133786848073, duration: Some(20.0) }
+[ 119.506] ui: event Position { position: 13.109115646258504, duration: Some(20.0) }
+[ 120.543] ui: event Position { position: 14.142834467120181, duration: Some(20.0) }
+[ 121.567] ui: event Position { position: 15.151655328798187, duration: Some(20.0) }
+[ 122.565] ui: event Position { position: 16.188072562358276, duration: Some(20.0) }
+[ 123.374] audio: gapless switch to the next track
+[ 123.374] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 123.618] ui: event Position { position: 17.22814058956916, duration: Some(20.0) }
+[ 124.622] ui: event Position { position: 18.237120181405896, duration: Some(20.0) }
+[ 125.322] sleep timer: At(Instant { tv_sec: 2593, tv_nsec: 920719111 })
+[ 125.329] audio: server file "audio/mpeg", 0.3 MB
+[ 125.335] audio: next track prepared
+[ 125.661] ui: event Position { position: 19.2718820861678, duration: Some(20.0) }
+[ 126.371] ui: event Advanced
+[ 126.372] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 126.379] audio: server file "audio/mpeg", 0.3 MB
+[ 126.385] audio: next track prepared
+[ 127.455] ui: event Position { position: 1.039591836734694, duration: Some(20.0) }
+[ 127.805] sleep timer: Off
+[ 128.447] ui: event Position { position: 2.0706575963718823, duration: Some(20.0) }
+[ 129.480] ui: event Position { position: 3.10437641723356, duration: Some(20.0) }
+[ 130.520] ui: event Position { position: 4.112176870748299, duration: Some(20.0) }
+[ 131.535] ui: event Position { position: 5.119841269841269, duration: Some(20.0) }
+[ 132.555] ui: event Position { position: 6.147437641723356, duration: Some(20.0) }
+[ 133.559] ui: event Position { position: 7.1506349206349205, duration: Some(20.0) }
+[ 134.582] ui: event Position { position: 8.179274376417233, duration: Some(20.0) }
+[ 135.599] ui: event Position { position: 9.208095238095238, duration: Some(20.0) }
+[ 136.608] ui: event Position { position: 10.214013605442178, duration: Some(20.0) }
+[ 137.618] ui: event Position { position: 11.24328798185941, duration: Some(20.0) }
+[ 138.626] ui: event Position { position: 12.248321995464853, duration: Some(20.0) }
+[ 139.393] ui: event Position { position: 13.00185941043084, duration: Some(20.0) }
+[ 140.399] ui: event Position { position: 14.030430839002268, duration: Some(20.0) }
+[ 141.408] ui: event Position { position: 15.036938775510205, duration: Some(20.0) }
+[ 142.440] ui: event Position { position: 16.042244897959183, duration: Some(20.0) }
+[ 143.394] audio: gapless switch to the next track
+[ 143.394] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 143.450] ui: event Position { position: 17.076802721088434, duration: Some(20.0) }
+[ 144.496] ui: event Position { position: 18.114013605442178, duration: Some(20.0) }
+[ 145.503] ui: event Position { position: 19.121133786848073, duration: Some(20.0) }
+[ 146.403] ui: event Advanced
+[ 146.404] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 146.415] audio: server file "audio/mpeg", 0.3 MB
+[ 146.421] audio: next track prepared
+[ 147.563] ui: event Position { position: 1.1824489795918367, duration: Some(20.0) }
+[ 148.583] ui: event Position { position: 2.22015873015873, duration: Some(20.0) }
+[ 149.633] ui: event Position { position: 3.2273242630385486, duration: Some(20.0) }
+[ 150.398] ui: event Position { position: 4.0043083900226755, duration: Some(20.0) }
+[ 150.581] radio: logo https://www.todayshotcountry.com/wp-content/uploads/2016/10/cropped-siteicon-180x180.png: cover: not found — is this the right address and server type?
+[ 150.589] radio: logo https://magiccity.radio/wp-content/uploads/2025/01/1.png: cover: can't reach magiccity.radio (Dns Failed)
+[ 150.778] radio: logo https://www.kera.org/wp-content/themes/news-mix/js/jplayer-new/favicon/apple-icon-120x120.png: cover: wrong user name, password or token
+[ 150.968] radio: logo https://www.kcrw.com/music/shows/eclectic24/@@images/square_image/listing-square: cover: the server answered with error 429
+[ 151.416] ui: event Position { position: 5.010680272108844, duration: Some(20.0) }
+[ 151.939] radio: logo https://mrg.fm/img/planethiphop125.jpg: cover: not found — is this the right address and server type?
+[ 152.438] ui: event Position { position: 6.042879818594105, duration: Some(20.0) }
+[ 153.445] ui: event Position { position: 7.04687074829932, duration: Some(20.0) }
+[ 153.631] radio: logo https://superradio.cc/favicon.ico: cover: wrong user name, password or token
+[ 154.459] radio: logo https://static.wixstatic.com/media/ccae7c_0dc62a27920d4e1d9b6037ce83c85517.gif/v1/fill/w_32%2Ch_32%2Clg_1%2Cusm_0.66_1.00_0.01/ccae7c_0dc62a27920d4e1d9b6037ce83c85517.gif: The image format Gif is not supported
+[ 154.465] ui: event Position { position: 8.081473922902495, duration: Some(20.0) }
+[ 154.710] audio: load Url("https://icecast.walmradio.com:8443/classic")
+[ 154.737] ui: event Position { position: 8.332154195011338, duration: Some(20.0) }
+[ 154.737] ui: event State(Buffering)
+[ 155.523] audio: stream content type "audio/mpeg"
+[ 155.638] radio: logo https://pbs.twimg.com/profile_images/227166381/logo-sst-v200x200_400x400.png: cover: not found — is this the right address and server type?
+[ 155.784] audio: source ready, duration None
+[ 155.784] audio: first chunk 2304 samples, 2 ch, 48000 Hz -> device 2 ch, 44100 Hz
+[ 155.807] ui: event StreamTitle("All Of Me by Frankie Laine - Classic Vinyl on walmradio.com")
+[ 155.808] ui: event Position { position: 0.0, duration: None }
+[ 155.808] ui: event State(Playing)
+[ 156.736] radio: logo http://2000fm.net/images/logo.png: cover: not found — is this the right address and server type?
+[ 156.846] ui: event Position { position: 1.0333786848072561, duration: None }
+[ 157.550] radio: logo https://www.kkjz.org/favicon.ico: too small (16×16)
+[ 157.840] ui: event Position { position: 2.037074829931973, duration: None }
+[ 158.282] radio: logo https://images.app.goo.gl/JAGWG3CmzkG6P6bi9: The image format could not be determined
+[ 158.873] ui: event Position { position: 3.0661678004535147, duration: None }
+[ 159.076] radio: logo https://wfmu.org/images/wfmu_logo_94.gif: The image format Gif is not supported
+[ 159.461] radio: logo https://radioparadise.com/rpassets/images/logo/logo_2022_nav_244x64.svg: The image format could not be determined
+[ 159.898] ui: event Position { position: 4.102335600907029, duration: None }
+[ 160.915] ui: event Position { position: 5.10718820861678, duration: None }
+[ 161.941] ui: event Position { position: 6.115351473922902, duration: None }
+[ 162.969] ui: event Position { position: 7.145192743764173, duration: None }
+[ 163.427] radio: logo https://audio.lamusica.com/artworks/5e948c4782812cf282342485.svg: cover: can't reach audio.lamusica.com (Connection Failed)
+[ 164.003] ui: event Position { position: 8.184489795918367, duration: None }
+[ 164.161] radio: logo https://assets.alexjoneslive.com/2026/03/23200745/web-logo.png: cover: wrong user name, password or token
+[ 164.173] radio: logo https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/KEXP_logo_%28black_on_orange%29.svg/1890px-KEXP_logo_%28black_on_orange%29.svg.png: cover: the server answered with error 400
+[ 165.053] ui: event Position { position: 9.215102040816326, duration: None }
+[ 165.476] radio: logo https://www.kexp.org/favicon.ico: too small (16×16)
+[ 166.028] ui: event Position { position: 10.219115646258503, duration: None }
+[ 167.107] ui: event Position { position: 11.248185941043085, duration: None }
+[ 167.716] radio: logo https://kvkvi.com/wp-content/uploads/2024/02/luxa.org-bordered-Groovy-White-600x600-jpg.jpg: cover: can't reach kvkvi.com (Connection Failed)
+[ 168.064] ui: event Position { position: 12.249206349206348, duration: None }
+[ 168.822] ui: event Position { position: 13.023877551020409, duration: None }
+[ 170.100] ui: event Position { position: 14.04843537414966, duration: None }
+[ 170.926] ui: event Position { position: 15.04798185941043, duration: None }
+[ 172.008] ui: event Position { position: 16.047528344671203, duration: None }
+[ 172.917] ui: event Position { position: 17.09700680272109, duration: None }
+[ 173.933] ui: event Position { position: 18.12154195011338, duration: None }
+[ 174.941] ui: event Position { position: 19.12108843537415, duration: None }
+[ 175.954] ui: event Position { position: 20.1456462585034, duration: None }
+[ 176.858] radio: logo https://megarockradio.net/favicon.ico: cover: can't reach megarockradio.net (Connection Failed)
+[ 176.971] ui: event Position { position: 21.145192743764174, duration: None }
+[ 177.991] ui: event Position { position: 22.169750566893423, duration: None }
+[ 179.000] ui: event Position { position: 23.169297052154196, duration: None }
+[ 180.033] ui: event Position { position: 24.218775510204082, duration: None }
+[ 181.020] ui: event Position { position: 25.24331065759637, duration: None }
+[ 182.069] ui: event Position { position: 26.267868480725625, duration: None }
+[ 182.846] ui: event Position { position: 27.042539682539683, duration: None }
+[ 183.865] ui: event Position { position: 28.042086167800452, duration: None }
+[ 184.874] ui: event Position { position: 29.09156462585034, duration: None }
+[ 185.161] podcasts: subscribed to Houston We Have a Podcast (450 episodes)
+[ 185.897] ui: event Position { position: 30.11609977324263, duration: None }
+[ 186.905] ui: event Position { position: 31.1156462585034, duration: None }
+[ 187.971] ui: event Position { position: 32.14020408163265, duration: None }
+[ 188.963] ui: event Position { position: 33.1647619047619, duration: None }
+[ 189.973] ui: event Position { position: 34.164308390022676, duration: None }
+[ 190.997] ui: event Position { position: 35.16385487528345, duration: None }
+[ 192.007] ui: event Position { position: 36.21333333333333, duration: None }
+[ 193.057] ui: event Position { position: 37.23786848072562, duration: None }
+[ 193.789] ui: event Position { position: 38.01253968253968, duration: None }
+[ 194.822] ui: event Position { position: 39.03709750566893, duration: None }
+[ 195.832] ui: event Position { position: 40.036643990929704, duration: None }
+[ 196.888] ui: event Position { position: 41.03619047619048, duration: None }
+[ 197.881] ui: event Position { position: 42.08566893424036, duration: None }
+[ 198.904] ui: event Position { position: 43.11020408163265, duration: None }
+[ 199.921] ui: event Position { position: 44.10993197278911, duration: None }
+[ 200.937] ui: event Position { position: 45.1097052154195, duration: None }
+[ 201.953] ui: event Position { position: 46.134467120181405, duration: None }
+[ 203.002] ui: event Position { position: 47.15922902494331, duration: None }
+[ 204.002] ui: event Position { position: 48.184013605442175, duration: None }
+[ 205.042] ui: event Position { position: 49.208775510204084, duration: None }
+[ 206.032] ui: event Position { position: 50.23353741496599, duration: None }
+[ 207.073] ui: event Position { position: 51.23331065759637, duration: None }
+[ 207.803] ui: event Position { position: 52.00814058956916, duration: None }
+[ 208.848] ui: event Position { position: 53.00791383219955, duration: None }
+[ 209.769] audio: load Remote("https://traffic.megaphone.fm/NATIONALAERONAUTICSANDSPACEADMINISTRATION9691361001.mp3", Some("mp3"))
+[ 209.769] audio: stream reader finished
+[ 209.996] audio: server file "audio/mpeg", 32.3 MB
+[ 210.010] audio: source ready, duration Some(1674.2138775510205)
+[ 210.010] audio: first chunk 2304 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 210.117] ui: event State(Buffering)
+[ 210.117] ui: event Position { position: 0.0, duration: Some(1674.2138775510205) }
+[ 210.117] ui: event State(Playing)
+[ 210.343] audio: server file "audio/mpeg", 32.3 MB
+[ 210.353] audio: next track prepared
+[ 211.071] ui: event Position { position: 1.0247619047619048, duration: Some(1674.2138775510205) }
+[ 212.082] ui: event Position { position: 2.0495238095238095, duration: Some(1674.2138775510205) }
+[ 213.106] ui: event Position { position: 3.0743083900226758, duration: Some(1674.2138775510205) }
+[ 213.439] radio: logo https://wxradio.org/TX-Dallas-KEC56: timed out reading response
+[ 214.109] ui: event Position { position: 4.09907029478458, duration: Some(1674.2138775510205) }
+[ 215.161] ui: event Position { position: 5.098843537414966, duration: Some(1674.2138775510205) }
+[ 216.154] ui: event Position { position: 6.123605442176871, duration: Some(1674.2138775510205) }
+[ 217.173] ui: event Position { position: 7.148367346938776, duration: Some(1674.2138775510205) }
+[ 218.183] ui: event Position { position: 8.173151927437642, duration: Some(1674.2138775510205) }
+[ 219.226] ui: event Position { position: 9.197913832199546, duration: Some(1674.2138775510205) }
+[ 220.248] ui: event Position { position: 10.22267573696145, duration: Some(1674.2138775510205) }
+[ 221.250] ui: event Position { position: 11.222448979591837, duration: Some(1674.2138775510205) }
+[ 222.364] ui: event Position { position: 12.247210884353741, duration: Some(1674.2138775510205) }
+[ 223.060] ui: event Position { position: 13.02204081632653, duration: Some(1674.2138775510205) }
+[ 224.095] ui: event Position { position: 14.021814058956917, duration: Some(1674.2138775510205) }
+[ 225.081] ui: event Position { position: 15.046575963718821, duration: Some(1674.2138775510205) }
+[ 226.119] ui: event Position { position: 16.071360544217686, duration: Some(1674.2138775510205) }
+[ 227.135] ui: event Position { position: 17.096122448979592, duration: Some(1674.2138775510205) }
+[ 228.137] ui: event Position { position: 18.09589569160998, duration: Some(1674.2138775510205) }
+[ 229.140] ui: event Position { position: 19.12065759637188, duration: Some(1674.2138775510205) }
+[ 230.160] ui: event Position { position: 20.145419501133787, duration: Some(1674.2138775510205) }
+[ 231.177] ui: event Position { position: 21.145192743764174, duration: Some(1674.2138775510205) }
+[ 232.194] ui: event Position { position: 22.169977324263037, duration: Some(1674.2138775510205) }
+[ 233.209] ui: event Position { position: 23.194739229024943, duration: Some(1674.2138775510205) }
+[ 234.261] ui: event Position { position: 24.21950113378685, duration: Some(1674.2138775510205) }
+[ 235.269] ui: event Position { position: 25.244263038548752, duration: Some(1674.2138775510205) }
+[ 236.281] ui: event Position { position: 26.244036281179138, duration: Some(1674.2138775510205) }
+[ 237.049] ui: event Position { position: 27.018866213151927, duration: Some(1674.2138775510205) }
+[ 238.066] ui: event Position { position: 28.043628117913833, duration: Some(1674.2138775510205) }
+[ 239.086] ui: event Position { position: 29.068412698412697, duration: Some(1674.2138775510205) }
+[ 240.104] ui: event Position { position: 30.068185941043083, duration: Some(1674.2138775510205) }
+[ 241.153] ui: event Position { position: 31.09294784580499, duration: Some(1674.2138775510205) }
+[ 242.166] ui: event Position { position: 32.117709750566895, duration: Some(1674.2138775510205) }
+[ 243.166] ui: event Position { position: 33.1424716553288, duration: Some(1674.2138775510205) }
+[ 244.184] ui: event Position { position: 34.167256235827665, duration: Some(1674.2138775510205) }
+[ 245.191] ui: event Position { position: 35.16702947845805, duration: Some(1674.2138775510205) }
+[ 246.210] ui: event Position { position: 36.19179138321996, duration: Some(1674.2138775510205) }
+[ 247.263] ui: event Position { position: 37.21655328798186, duration: Some(1674.2138775510205) }
+[ 248.266] ui: event Position { position: 38.24131519274376, duration: Some(1674.2138775510205) }
+[ 249.267] ui: event Position { position: 39.24108843537415, duration: Some(1674.2138775510205) }
+[ 250.028] ui: event Position { position: 40.01591836734694, duration: Some(1674.2138775510205) }
+[ 251.062] ui: event Position { position: 41.015691609977324, duration: Some(1674.2138775510205) }
+[ 252.072] ui: event Position { position: 42.04045351473923, duration: Some(1674.2138775510205) }
+[ 253.083] ui: event Position { position: 43.04022675736962, duration: Some(1674.2138775510205) }
+[ 253.439] audio: load Remote("https://traffic.megaphone.fm/NATIONALAERONAUTICSANDSPACEADMINISTRATION9691361001.mp3", Some("mp3"))
+[ 253.470] ui: event State(Buffering)
+[ 253.644] audio: server file "audio/mpeg", 32.3 MB
+[ 253.663] audio: server file "audio/mpeg", 32.3 MB
+[ 253.666] audio: next track prepared
+[ 253.686] audio: source ready, duration Some(1674.2138775510205)
+[ 253.686] audio: first chunk 2304 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 253.696] ui: event Position { position: 0.0, duration: Some(1674.2138775510205) }
+[ 253.696] ui: event State(Playing)
+[ 253.696] podcasts: resuming at 30 s
+[ 253.743] ui: event Position { position: 30.068163265306122, duration: Some(1674.2138775510205) }
+[ 254.719] ui: event Position { position: 31.09292517006803, duration: Some(1674.2138775510205) }
+[ 255.744] ui: event Position { position: 32.11768707482993, duration: Some(1674.2138775510205) }
+[ 256.776] ui: event Position { position: 33.11746031746031, duration: Some(1674.2138775510205) }
+[ 257.811] ui: event Position { position: 34.14224489795918, duration: Some(1674.2138775510205) }
+[ 258.819] ui: event Position { position: 35.16700680272109, duration: Some(1674.2138775510205) }
+[ 259.829] ui: event Position { position: 36.19176870748299, duration: Some(1674.2138775510205) }
+[ 260.838] ui: event Position { position: 37.191541950113375, duration: Some(1674.2138775510205) }
+[ 261.874] ui: event Position { position: 38.24131519274376, duration: Some(1674.2138775510205) }
+[ 262.882] ui: event Position { position: 39.24108843537415, duration: Some(1674.2138775510205) }
+[ 263.646] ui: event Position { position: 40.01589569160998, duration: Some(1674.2138775510205) }
+[ 263.662] podcasts: downloading https://traffic.megaphone.fm/NATIONALAERONAUTICSANDSPACEADMINISTRATION5999466310.mp3
+[ 264.701] ui: event Position { position: 41.040680272108844, duration: Some(1674.2138775510205) }
+[ 264.990] podcasts: downloaded podcast://6737cff5db5991f05bcaa1b7f87e41cf (43288041 bytes)
+[ 265.712] ui: event Position { position: 42.04045351473923, duration: Some(1674.2138775510205) }
+[ 266.703] ui: event Position { position: 43.06521541950113, duration: Some(1674.2138775510205) }
+[ 267.720] ui: event Position { position: 44.08997732426304, duration: Some(1674.2138775510205) }
+[ 268.749] ui: event Position { position: 45.11473922902494, duration: Some(1674.2138775510205) }
+[ 269.798] ui: event Position { position: 46.11451247165533, duration: Some(1674.2138775510205) }
+[ 270.784] ui: event Position { position: 47.13929705215419, duration: Some(1674.2138775510205) }
+[ 271.817] ui: event Position { position: 48.1640589569161, duration: Some(1674.2138775510205) }
+[ 272.859] ui: event Position { position: 49.188820861678, duration: Some(1674.2138775510205) }
+[ 273.871] ui: event Position { position: 50.21358276643991, duration: Some(1674.2138775510205) }
+[ 274.888] ui: event Position { position: 51.23836734693877, duration: Some(1674.2138775510205) }
+[ 275.885] ui: event Position { position: 52.238140589569156, duration: Some(1674.2138775510205) }
+[ 276.697] ui: event Position { position: 53.037959183673465, duration: Some(1674.2138775510205) }
+[ 277.690] ui: event Position { position: 54.037732426303855, duration: Some(1674.2138775510205) }
+[ 278.707] ui: event Position { position: 55.062494331065764, duration: Some(1674.2138775510205) }
+[ 279.756] ui: event Position { position: 56.08725623582767, duration: Some(1674.2138775510205) }
+[ 280.732] ui: event Position { position: 57.08702947845805, duration: Some(1674.2138775510205) }
+[ 281.781] ui: event Position { position: 58.11179138321995, duration: Some(1674.2138775510205) }
+[ 282.811] ui: event Position { position: 59.13657596371882, duration: Some(1674.2138775510205) }
+[ 283.811] ui: event Position { position: 60.16133786848073, duration: Some(1674.2138775510205) }
+[ 284.830] ui: event Position { position: 61.18609977324263, duration: Some(1674.2138775510205) }
+[ 285.864] ui: event Position { position: 62.210861678004534, duration: Some(1674.2138775510205) }
+[ 286.860] ui: event Position { position: 63.23564625850341, duration: Some(1674.2138775510205) }
+[ 287.894] ui: event Position { position: 64.23541950113379, duration: Some(1674.2138775510205) }
+[ 288.670] ui: event Position { position: 65.01022675736961, duration: Some(1674.2138775510205) }
+[ 289.688] ui: event Position { position: 66.03501133786848, duration: Some(1674.2138775510205) }
+[ 290.719] ui: event Position { position: 67.05977324263038, duration: Some(1674.2138775510205) }
+[ 291.704] ui: event Position { position: 68.05954648526077, duration: Some(1674.2138775510205) }
+[ 292.737] ui: event Position { position: 69.08430839002267, duration: Some(1674.2138775510205) }
+[ 293.772] ui: event Position { position: 70.10907029478459, duration: Some(1674.2138775510205) }
+[ 294.766] ui: event Position { position: 71.13385487528345, duration: Some(1674.2138775510205) }
+[ 295.790] ui: event Position { position: 72.13362811791383, duration: Some(1674.2138775510205) }
+[ 296.810] ui: event Position { position: 73.15839002267573, duration: Some(1674.2138775510205) }
+[ 297.828] ui: event Position { position: 74.18315192743763, duration: Some(1674.2138775510205) }
+[ 298.842] ui: event Position { position: 75.20791383219955, duration: Some(1674.2138775510205) }
+[ 299.859] ui: event Position { position: 76.20768707482993, duration: Some(1674.2138775510205) }
+[ 300.883] ui: event Position { position: 77.2324716553288, duration: Some(1674.2138775510205) }
+[ 301.652] ui: event Position { position: 78.00727891156463, duration: Some(1674.2138775510205) }
+[ 302.669] ui: event Position { position: 79.03206349206349, duration: Some(1674.2138775510205) }
+[ 303.719] ui: event Position { position: 80.0568253968254, duration: Some(1674.2138775510205) }
+[ 304.734] ui: event Position { position: 81.0815873015873, duration: Some(1674.2138775510205) }
+[ 305.747] ui: event Position { position: 82.10634920634921, duration: Some(1674.2138775510205) }
+[ 306.803] ui: event Position { position: 83.13113378684807, duration: Some(1674.2138775510205) }
+[ 307.780] ui: event Position { position: 84.15589569160997, duration: Some(1674.2138775510205) }
+[ 308.791] ui: event Position { position: 85.15566893424037, duration: Some(1674.2138775510205) }
+[ 309.850] ui: event Position { position: 86.18043083900227, duration: Some(1674.2138775510205) }
+[ 310.874] ui: event Position { position: 87.20519274376417, duration: Some(1674.2138775510205) }
+[ 311.900] ui: event Position { position: 88.22997732426303, duration: Some(1674.2138775510205) }
+[ 312.630] ui: event Position { position: 89.00478458049886, duration: Some(1674.2138775510205) }
+[ 313.029] audio: load File("/home/runner/.local/share/unitn/podcasts/6737cff5db5991f05bcaa1b7f87e41cf.mp3")
+[ 313.035] audio: preloading 41.3 MB
+[ 313.035] audio: preloading 41.3 MB
+[ 313.054] ui: event State(Buffering)
+[ 313.055] audio: source ready, duration Some(3577.8873469387754)
+[ 313.055] audio: next track prepared
+[ 313.055] audio: first chunk 2304 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 313.094] ui: event Position { position: 0.0, duration: Some(3577.8873469387754) }
+[ 313.094] ui: event State(Playing)
+[ 314.156] ui: event Position { position: 1.099750566893424, duration: Some(3577.8873469387754) }
+[ 315.209] ui: event Position { position: 2.1245124716553287, duration: Some(3577.8873469387754) }
+[ 316.235] ui: event Position { position: 3.1492743764172335, duration: Some(3577.8873469387754) }
+[ 317.253] ui: event Position { position: 4.174036281179139, duration: Some(3577.8873469387754) }
+[ 318.268] ui: event Position { position: 5.173809523809524, duration: Some(3577.8873469387754) }
+[ 319.275] ui: event Position { position: 6.19859410430839, duration: Some(3577.8873469387754) }
+[ 320.294] ui: event Position { position: 7.223356009070295, duration: Some(3577.8873469387754) }
+[ 321.320] ui: event Position { position: 8.2481179138322, duration: Some(3577.8873469387754) }
+[ 322.334] ui: event Position { position: 9.247891156462584, duration: Some(3577.8873469387754) }
+[ 323.111] ui: event Position { position: 10.022721088435373, duration: Some(3577.8873469387754) }
+[ 324.118] ui: event Position { position: 11.04748299319728, duration: Some(3577.8873469387754) }
+[ 325.131] ui: event Position { position: 12.047256235827664, duration: Some(3577.8873469387754) }
+[ 326.152] ui: event Position { position: 13.072018140589568, duration: Some(3577.8873469387754) }
+[ 327.164] ui: event Position { position: 14.096802721088435, duration: Some(3577.8873469387754) }
+[ 328.181] ui: event Position { position: 15.096575963718822, duration: Some(3577.8873469387754) }
+[ 329.207] ui: event Position { position: 16.121337868480726, duration: Some(3577.8873469387754) }
+[ 330.222] ui: event Position { position: 17.146099773242632, duration: Some(3577.8873469387754) }
+[ 331.263] ui: event Position { position: 18.170861678004535, duration: Some(3577.8873469387754) }
+[ 332.284] ui: event Position { position: 19.195646258503402, duration: Some(3577.8873469387754) }
+[ 333.300] ui: event Position { position: 20.195419501133788, duration: Some(3577.8873469387754) }
+[ 334.333] ui: event Position { position: 21.24517006802721, duration: Some(3577.8873469387754) }
+[ 335.343] ui: event Position { position: 22.269931972789117, duration: Some(3577.8873469387754) }
+[ 336.111] ui: event Position { position: 23.019773242630386, duration: Some(3577.8873469387754) }
+[ 337.145] ui: event Position { position: 24.044535147392292, duration: Some(3577.8873469387754) }
+[ 338.172] ui: event Position { position: 25.069297052154194, duration: Some(3577.8873469387754) }
+[ 339.177] ui: event Position { position: 26.09408163265306, duration: Some(3577.8873469387754) }
+[ 340.183] ui: event Position { position: 27.118843537414968, duration: Some(3577.8873469387754) }
+[ 341.231] ui: event Position { position: 28.14360544217687, duration: Some(3577.8873469387754) }
+[ 342.229] ui: event Position { position: 29.143378684807256, duration: Some(3577.8873469387754) }
+[ 343.252] ui: event Position { position: 30.168140589569163, duration: Some(3577.8873469387754) }
+[ 344.276] ui: event Position { position: 31.192925170068026, duration: Some(3577.8873469387754) }
+[ 345.286] ui: event Position { position: 32.21768707482993, duration: Some(3577.8873469387754) }
+[ 346.286] ui: event Position { position: 33.217460317460315, duration: Some(3577.8873469387754) }
+[ 347.300] ui: event Position { position: 34.242222222222225, duration: Some(3577.8873469387754) }
+[ 348.085] ui: event Position { position: 35.017052154195014, duration: Some(3577.8873469387754) }
+[ 349.092] ui: event Position { position: 36.016825396825396, duration: Some(3577.8873469387754) }
+[ 350.124] ui: event Position { position: 37.0415873015873, duration: Some(3577.8873469387754) }
+[ 351.146] ui: event Position { position: 38.06634920634921, duration: Some(3577.8873469387754) }
+[ 352.166] ui: event Position { position: 39.06612244897959, duration: Some(3577.8873469387754) }
+[ 353.184] ui: event Position { position: 40.09090702947846, duration: Some(3577.8873469387754) }
+[ 354.166] ui: event Position { position: 41.11566893424036, duration: Some(3577.8873469387754) }
+[ 355.180] ui: event Position { position: 42.11544217687075, duration: Some(3577.8873469387754) }
+[ 356.191] ui: event Position { position: 43.14020408163265, duration: Some(3577.8873469387754) }
+[ 357.251] ui: event Position { position: 44.164965986394556, duration: Some(3577.8873469387754) }
+[ 358.262] ui: event Position { position: 45.164739229024946, duration: Some(3577.8873469387754) }
+[ 359.278] ui: event Position { position: 46.18952380952381, duration: Some(3577.8873469387754) }
+[ 360.290] ui: event Position { position: 47.214285714285715, duration: Some(3577.8873469387754) }
+[ 361.301] ui: event Position { position: 48.23904761904762, duration: Some(3577.8873469387754) }
+[ 362.317] ui: event Position { position: 49.26380952380952, duration: Some(3577.8873469387754) }
+[ 363.086] ui: event Position { position: 50.0136507936508, duration: Some(3577.8873469387754) }
+[ 364.098] ui: event Position { position: 51.0384126984127, duration: Some(3577.8873469387754) }
+[ 365.115] ui: event Position { position: 52.03818594104308, duration: Some(3577.8873469387754) }
+[ 366.129] ui: event Position { position: 53.06294784580499, duration: Some(3577.8873469387754) }
+[ 367.142] ui: event Position { position: 54.08773242630385, duration: Some(3577.8873469387754) }
+[ 368.200] ui: event Position { position: 55.11249433106576, duration: Some(3577.8873469387754) }
+[ 369.215] ui: event Position { position: 56.112267573696144, duration: Some(3577.8873469387754) }
+[ 370.238] ui: event Position { position: 57.13702947845805, duration: Some(3577.8873469387754) }
+[ 371.264] ui: event Position { position: 58.18680272108843, duration: Some(3577.8873469387754) }
+[ 372.292] ui: event Position { position: 59.21156462585034, duration: Some(3577.8873469387754) }
+[ 373.312] ui: event Position { position: 60.236326530612246, duration: Some(3577.8873469387754) }
+[ 374.332] ui: event Position { position: 61.26108843537415, duration: Some(3577.8873469387754) }
+[ 375.096] ui: event Position { position: 62.01092970521542, duration: Some(3577.8873469387754) }
+[ 376.123] ui: event Position { position: 63.03569160997733, duration: Some(3577.8873469387754) }
+[ 377.130] ui: event Position { position: 64.06045351473922, duration: Some(3577.8873469387754) }
+[ 378.154] ui: event Position { position: 65.0852380952381, duration: Some(3577.8873469387754) }
+[ 379.184] ui: event Position { position: 66.11, duration: Some(3577.8873469387754) }
+[ 380.226] ui: event Position { position: 67.1347619047619, duration: Some(3577.8873469387754) }
+[ 381.227] ui: event Position { position: 68.1595238095238, duration: Some(3577.8873469387754) }
+[ 382.255] ui: event Position { position: 69.18430839002268, duration: Some(3577.8873469387754) }
+[ 383.268] ui: event Position { position: 70.20907029478458, duration: Some(3577.8873469387754) }
+[ 384.321] ui: event Position { position: 71.23383219954648, duration: Some(3577.8873469387754) }
+[ 385.080] ui: event Position { position: 72.00866213151927, duration: Some(3577.8873469387754) }
+[ 386.124] ui: event Position { position: 73.03342403628118, duration: Some(3577.8873469387754) }
+[ 387.140] ui: event Position { position: 74.05818594104308, duration: Some(3577.8873469387754) }
+[ 388.155] ui: event Position { position: 75.05795918367347, duration: Some(3577.8873469387754) }
+[ 389.173] ui: event Position { position: 76.08274376417233, duration: Some(3577.8873469387754) }
+[ 390.185] ui: event Position { position: 77.10750566893424, duration: Some(3577.8873469387754) }
+[ 391.191] ui: event Position { position: 78.10727891156462, duration: Some(3577.8873469387754) }
+[ 392.196] ui: event Position { position: 79.13204081632654, duration: Some(3577.8873469387754) }
+[ 393.217] ui: event Position { position: 80.13181405895692, duration: Some(3577.8873469387754) }
+[ 394.235] ui: event Position { position: 81.15657596371882, duration: Some(3577.8873469387754) }
+[ 395.253] ui: event Position { position: 82.18136054421768, duration: Some(3577.8873469387754) }
+[ 396.265] ui: event Position { position: 83.20612244897958, duration: Some(3577.8873469387754) }
+[ 397.296] ui: event Position { position: 84.20589569160998, duration: Some(3577.8873469387754) }
+[ 397.801] downloads: Polar Night (jellyfin://localhost:8096/9025761cde522860bf507198296a2559)
+[ 397.806] downloads: Glass Rivers (jellyfin://localhost:8096/ff5d93abf26e896c34666fc0173ffd29)
+[ 397.837] downloads: saved jellyfin://localhost:8096/9025761cde522860bf507198296a2559 as /home/runner/Music/Unitn/Aurora Borealis/Northern Lights/01 Polar Night.mp3 (320951 bytes)
+[ 397.837] downloads: saved jellyfin://localhost:8096/ff5d93abf26e896c34666fc0173ffd29 as /home/runner/Music/Unitn/Aurora Borealis/Northern Lights/02 Glass Rivers.mp3 (320952 bytes)
+[ 398.318] ui: event Position { position: 85.23065759637188, duration: Some(3577.8873469387754) }
+[ 399.093] ui: event Position { position: 86.00548752834467, duration: Some(3577.8873469387754) }
+[ 400.111] ui: event Position { position: 87.03024943310658, duration: Some(3577.8873469387754) }
+[ 401.101] ui: event Position { position: 88.03002267573696, duration: Some(3577.8873469387754) }
+[ 402.128] ui: event Position { position: 89.05478458049886, duration: Some(3577.8873469387754) }
+[ 403.153] ui: event Position { position: 90.07956916099774, duration: Some(3577.8873469387754) }
+[ 404.169] ui: event Position { position: 91.10433106575964, duration: Some(3577.8873469387754) }
+[ 405.214] ui: event Position { position: 92.12909297052154, duration: Some(3577.8873469387754) }
+[ 406.237] ui: event Position { position: 93.15385487528344, duration: Some(3577.8873469387754) }
+[ 407.253] ui: event Position { position: 94.17863945578232, duration: Some(3577.8873469387754) }
+[ 408.261] ui: event Position { position: 95.20340136054422, duration: Some(3577.8873469387754) }
+[ 409.270] ui: event Position { position: 96.2031746031746, duration: Some(3577.8873469387754) }
+[ 410.014] audio: load File("/home/runner/Music/Unitn/Aurora Borealis/Northern Lights/01 Polar Night.mp3")
+[ 410.021] audio: preloading 0.3 MB
+[ 410.021] audio: preloading 0.3 MB
+[ 410.041] audio: source ready, duration Some(20.0)
+[ 410.041] audio: next track prepared
+[ 410.041] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 410.058] ui: event State(Buffering)
+[ 410.058] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 410.058] ui: event State(Playing)
+[ 411.073] ui: event Position { position: 1.049750566893424, duration: Some(20.0) }
+[ 412.115] ui: event Position { position: 2.074512471655329, duration: Some(20.0) }
+[ 413.126] ui: event Position { position: 3.0742857142857143, duration: Some(20.0) }
+[ 414.148] ui: event Position { position: 4.09907029478458, duration: Some(20.0) }
+[ 415.171] ui: event Position { position: 5.123832199546485, duration: Some(20.0) }
+[ 416.220] ui: event Position { position: 6.14859410430839, duration: Some(20.0) }
+[ 417.249] ui: event Position { position: 7.173356009070295, duration: Some(20.0) }
+[ 418.223] ui: event Position { position: 8.19814058956916, duration: Some(20.0) }
+[ 419.279] ui: event Position { position: 9.197913832199546, duration: Some(20.0) }
+[ 420.291] ui: event Position { position: 10.22267573696145, duration: Some(20.0) }
+[ 421.317] ui: event Position { position: 11.247437641723357, duration: Some(20.0) }
+[ 422.050] ui: event Position { position: 12.022267573696146, duration: Some(20.0) }
+[ 423.074] ui: event Position { position: 13.02204081632653, duration: Some(20.0) }
+[ 424.087] ui: event Position { position: 14.046802721088435, duration: Some(20.0) }
+[ 425.142] ui: event Position { position: 15.07156462585034, duration: Some(20.0) }
+[ 426.147] ui: event Position { position: 16.096349206349206, duration: Some(20.0) }
+[ 427.049] audio: gapless switch to the next track
+[ 427.049] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 427.154] ui: event Position { position: 17.121111111111112, duration: Some(20.0) }
+[ 428.165] ui: event Position { position: 18.120884353741495, duration: Some(20.0) }
+[ 429.185] ui: event Position { position: 19.1456462585034, duration: Some(20.0) }
+[ 430.071] ui: event Advanced
+[ 430.072] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 430.077] audio: preloading 0.3 MB
+[ 430.087] audio: next track prepared
+[ 431.248] ui: event Position { position: 1.1701814058956916, duration: Some(20.0) }
+[ 432.222] ui: event Position { position: 2.194965986394558, duration: Some(20.0) }
+[ 433.272] ui: event Position { position: 3.2197278911564626, duration: Some(20.0) }
+[ 434.279] ui: event Position { position: 4.244489795918367, duration: Some(20.0) }
+[ 435.297] ui: event Position { position: 5.244263038548753, duration: Some(20.0) }
+[ 436.067] ui: event Position { position: 6.019092970521542, duration: Some(20.0) }
+[ 437.087] ui: event Position { position: 7.018866213151927, duration: Some(20.0) }
+[ 438.106] ui: event Position { position: 8.043628117913832, duration: Some(20.0) }
+[ 439.115] ui: event Position { position: 9.068390022675738, duration: Some(20.0) }
+[ 440.126] ui: event Position { position: 10.068163265306122, duration: Some(20.0) }
+[ 441.147] ui: event Position { position: 11.09294784580499, duration: Some(20.0) }
+[ 442.165] ui: event Position { position: 12.117709750566894, duration: Some(20.0) }
+[ 443.174] ui: event Position { position: 13.117482993197278, duration: Some(20.0) }
+[ 444.197] ui: event Position { position: 14.142244897959184, duration: Some(20.0) }
+[ 445.213] ui: event Position { position: 15.167006802721088, duration: Some(20.0) }
+[ 446.228] ui: event Position { position: 16.166780045351473, duration: Some(20.0) }
+[ 447.047] audio: gapless switch to the next track
+[ 447.047] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 447.237] ui: event Position { position: 17.19156462585034, duration: Some(20.0) }
+[ 448.248] ui: event Position { position: 18.216326530612246, duration: Some(20.0) }
+[ 449.266] ui: event Position { position: 19.21609977324263, duration: Some(20.0) }
+[ 450.046] ui: event Advanced
+[ 450.047] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 450.056] audio: preloading 0.3 MB
+[ 450.066] audio: next track prepared
+[ 451.054] ui: event Position { position: 1.0156916099773243, duration: Some(20.0) }
+[ 452.065] ui: event Position { position: 2.01546485260771, duration: Some(20.0) }
+[ 453.074] ui: event Position { position: 3.0402267573696147, duration: Some(20.0) }
+[ 454.132] ui: event Position { position: 4.064988662131519, duration: Some(20.0) }
+[ 455.121] ui: event Position { position: 5.089773242630385, duration: Some(20.0) }
+[ 456.140] ui: event Position { position: 6.11453514739229, duration: Some(20.0) }
+[ 457.155] ui: event Position { position: 7.114308390022676, duration: Some(20.0) }
+[ 458.212] ui: event Position { position: 8.164058956916099, duration: Some(20.0) }
+[ 459.242] ui: event Position { position: 9.188843537414966, duration: Some(20.0) }
+[ 460.257] ui: event Position { position: 10.18861678004535, duration: Some(20.0) }
+[ 461.268] ui: event Position { position: 11.213378684807257, duration: Some(20.0) }
+[ 462.292] ui: event Position { position: 12.238140589569161, duration: Some(20.0) }
+[ 463.064] ui: event Position { position: 13.01297052154195, duration: Some(20.0) }
+[ 464.085] ui: event Position { position: 14.037732426303855, duration: Some(20.0) }
+[ 464.781] audio: load File("/home/runner/Music/Unitn/Aurora Borealis/Northern Lights/01 Polar Night.mp3")
+[ 464.782] audio: preloading 0.3 MB
+[ 464.782] audio: preloading 0.3 MB
+[ 464.782] ui: event State(Buffering)
+[ 464.802] audio: next track prepared
+[ 464.802] audio: source ready, duration Some(20.0)
+[ 464.802] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 464.822] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 464.822] ui: event State(Playing)
+[ 465.875] ui: event Position { position: 1.0247619047619048, duration: Some(20.0) }
+[ 466.858] ui: event Position { position: 2.0495238095238095, duration: Some(20.0) }
+[ 467.908] ui: event Position { position: 3.049297052154195, duration: Some(20.0) }
+[ 468.923] ui: event Position { position: 4.0740589569161, duration: Some(20.0) }
+[ 469.938] ui: event Position { position: 5.098843537414966, duration: Some(20.0) }
+[ 470.949] ui: event Position { position: 6.123605442176871, duration: Some(20.0) }
+[ 471.964] ui: event Position { position: 7.148367346938776, duration: Some(20.0) }
+[ 472.980] ui: event Position { position: 8.173129251700681, duration: Some(20.0) }
+[ 474.030] ui: event Position { position: 9.172902494331066, duration: Some(20.0) }
+[ 475.044] ui: event Position { position: 10.197687074829933, duration: Some(20.0) }
+[ 476.064] ui: event Position { position: 11.222448979591837, duration: Some(20.0) }
+[ 477.078] ui: event Position { position: 12.222222222222221, duration: Some(20.0) }
+[ 478.091] ui: event Position { position: 13.246984126984128, duration: Some(20.0) }
+[ 478.863] ui: event Position { position: 14.021814058956917, duration: Some(20.0) }
+[ 479.879] ui: event Position { position: 15.046575963718821, duration: Some(20.0) }
+[ 480.886] ui: event Position { position: 16.071337868480725, duration: Some(20.0) }
+[ 481.831] audio: gapless switch to the next track
+[ 481.831] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 481.907] ui: event Position { position: 17.096122448979592, duration: Some(20.0) }
+[ 482.957] ui: event Position { position: 18.120884353741495, duration: Some(20.0) }
+[ 483.987] ui: event Position { position: 19.1456462585034, duration: Some(20.0) }
+[ 484.841] ui: event Advanced
+[ 484.842] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 484.843] audio: preloading 0.3 MB
+[ 484.853] audio: next track prepared
+[ 486.021] ui: event Position { position: 1.1951927437641723, duration: Some(20.0) }
+[ 487.039] ui: event Position { position: 2.194965986394558, duration: Some(20.0) }
+[ 488.054] ui: event Position { position: 3.2197278911564626, duration: Some(20.0) }
+[ 489.067] ui: event Position { position: 4.244489795918367, duration: Some(20.0) }
+[ 489.839] ui: event Position { position: 5.0193197278911565, duration: Some(20.0) }
+[ 490.848] ui: event Position { position: 6.019092970521542, duration: Some(20.0) }
+[ 491.893] ui: event Position { position: 7.043854875283447, duration: Some(20.0) }
+[ 492.916] ui: event Position { position: 8.068616780045351, duration: Some(20.0) }
+[ 493.928] ui: event Position { position: 9.093401360544219, duration: Some(20.0) }
+[ 494.941] ui: event Position { position: 10.118163265306123, duration: Some(20.0) }
+[ 495.950] ui: event Position { position: 11.117936507936507, duration: Some(20.0) }
+[ 496.375] window: 480×360 is below the minimum, enlarging
+[ 496.983] ui: event Position { position: 12.142698412698413, duration: Some(20.0) }
+[ 497.991] ui: event Position { position: 13.167460317460318, duration: Some(20.0) }
+[ 498.998] ui: event Position { position: 14.192244897959183, duration: Some(20.0) }
