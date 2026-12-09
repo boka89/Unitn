@@ -101,7 +101,7 @@ enum Bg {
     /// Missing covers of downloaded songs were found and saved.
     DownloadCovers,
     /// A song download finished: its size, or why it failed.
-    SongDownloaded { track: Track, result: Result<u64, String> },
+    SongDownloaded { track: Track, result: Result<(PathBuf, u64), String> },
     /// "Sign in with Plex": waiting for the user to approve in the browser.
     PlexWaiting { login: u64, code: Option<String>, opened: bool },
     /// The Plex sign-in was approved in the browser; connecting to the server.
@@ -335,21 +335,6 @@ fn decode_thumb(path: &Path, dir: &Path) -> Option<slint::SharedPixelBuffer<slin
     Some(slint::SharedPixelBuffer::clone_from_slice(rgba.as_raw(), rgba.width(), rgba.height()))
 }
 
-
-/// A podcast episode (its path is a made-up "podcast://…" key).
-/// The stems (md5 of the song key) of the downloaded songs in `dir`.
-fn downloaded_stems(dir: &Path) -> HashSet<String> {
-    std::fs::read_dir(dir)
-        .map(|entries| {
-            entries
-                .flatten()
-                .map(|e| e.path())
-                .filter(|p| p.extension().is_some_and(|x| downloads::TYPES.iter().any(|t| x == *t)))
-                .filter_map(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned()))
-                .collect()
-        })
-        .unwrap_or_default()
-}
 
 /// The album a downloaded song is listed under: its album artist (or
 /// artist) and album title ("Other songs" without one).
@@ -923,7 +908,7 @@ impl App {
         ui.set_mini_bars(ModelRc::from(mini_bars.clone()));
         ui.set_mini_peaks(ModelRc::from(mini_peaks.clone()));
         let spectrum = player.spectrum(VIZ_BARS);
-        let downloaded_songs = downloaded_stems(&paths.songs);
+        let downloaded_songs = downloads::downloaded_stems(&paths.songs);
         Self {
             ui: ui.as_weak(),
             paths,
@@ -2191,8 +2176,15 @@ impl App {
     /// Adds the downloaded songs not in `out` yet: they are on the phone and
     /// play from their files.
     fn add_downloaded_songs(&self, out: &mut Vec<Track>) {
+        // A song saved in the Music folder may be in the library already
+        // (found there by the scan): listed once.
         let listed: HashSet<PathBuf> = out.iter().map(|t| t.path.clone()).collect();
-        out.extend(self.downloaded_library().into_iter().filter(|t| !listed.contains(&t.path)));
+        let files: HashMap<PathBuf, PathBuf> = downloads::load_entries(&self.paths.songs).into_iter().map(|(t, f)| (t.path, f)).collect();
+        out.extend(
+            self.downloaded_library()
+                .into_iter()
+                .filter(|t| !listed.contains(&t.path) && !files.get(&t.path).is_some_and(|f| listed.contains(f))),
+        );
     }
 
     /// Downloaded songs of an album shown in the Music views (its artist and
@@ -4833,15 +4825,14 @@ impl App {
             format!("Downloading {} songs", songs.len())
         });
         self.refresh_song_rows();
-        let (tx, dir) = (self.bg_tx.clone(), self.paths.songs.clone());
+        let (tx, dir, music) = (self.bg_tx.clone(), self.paths.songs.clone(), self.paths.music_downloads.clone());
         thread::spawn(move || {
             for (mut t, url) in songs {
                 let result = if cancel.load(Ordering::Relaxed) {
                     Err("cancelled".to_string())
                 } else {
                     log(format!("downloads: {} ({})", t.title, t.path.display()));
-                    downloads::download(&url, &dir, &t.path, t.stream_ext.as_deref(), &cancel, |_| {})
-                        .map(|(_, bytes)| bytes)
+                    downloads::download(&url, &dir, &music, &t, t.stream_ext.as_deref(), &cancel, |_| {})
                         .map_err(|e| format!("{e:#}"))
                 };
                 // Its cover too, so it shows offline.
@@ -4855,17 +4846,17 @@ impl App {
         });
     }
 
-    fn on_song_downloaded(&mut self, track: Track, result: Result<u64, String>) {
+    fn on_song_downloaded(&mut self, track: Track, result: Result<(PathBuf, u64), String>) {
         let key = track.path.clone();
         let Some(cancel) = self.song_downloads.remove(&key) else { return };
         self.song_batch.1 += 1;
         match result {
-            Ok(bytes) => {
-                log(format!("downloads: saved {} ({bytes} bytes)", key.display()));
+            Ok((file, bytes)) => {
+                log(format!("downloads: saved {} as {} ({bytes} bytes)", key.display(), file.display()));
                 if let Some(stem) = song_stem(&key) {
                     self.downloaded_songs.insert(stem);
                 }
-                if let Err(e) = downloads::remember(&self.paths.songs, &track) {
+                if let Err(e) = downloads::remember(&self.paths.songs, &track, &file) {
                     log(format!("downloads: index: {e:#}"));
                 }
             }

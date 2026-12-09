@@ -191,6 +191,11 @@ fn storage_roots() -> Vec<std::path::PathBuf> {
     roots
 }
 
+/// Where downloaded songs are saved: Music/Unitn on the built-in storage.
+pub(crate) fn music_downloads() -> std::path::PathBuf {
+    std::path::PathBuf::from("/storage/emulated/0/Music/Unitn")
+}
+
 /// Where music usually is on a phone: the Music and Download folders.
 pub(crate) fn music_folders() -> Vec<std::path::PathBuf> {
     let mut folders = Vec::new();

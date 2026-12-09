@@ -52,7 +52,7 @@ fn run(kind: ServerKind, key: &str) -> anyhow::Result<(ServerConfig, String)> {
             let dir = std::env::temp_dir().join(format!("unitn-downloads-{}", kind.label()));
             let cancel = std::sync::atomic::AtomicBool::new(false);
             let url = unitn_core::downloads::source(t).unwrap_or_default();
-            let (file, bytes) = unitn_core::downloads::download(&url, &dir, &t.path, t.stream_ext.as_deref(), &cancel, |_| {})?;
+            let (file, bytes) = unitn_core::downloads::download(&url, &dir, &dir, t, t.stream_ext.as_deref(), &cancel, |_| {})?;
             let played = check_source(&unitn_core::audio::Source::File(file.clone()), 3.0)?;
             println!("  downloaded \"{}\": {} ({bytes} bytes), plays: {played}", t.title, file.display());
             let cover = unitn_core::downloads::save_cover(&dir, t);

@@ -52,9 +52,10 @@ fn run(kind: ServerKind, url: &str, user: &str, secret: &str) -> anyhow::Result<
     let dir = std::env::temp_dir().join(format!("unitn-downloads-{}", kind.label()));
     let url = unitn_core::downloads::source(track).ok_or_else(|| anyhow::anyhow!("server song can't be downloaded"))?;
     let cancel = std::sync::atomic::AtomicBool::new(false);
-    let (file, bytes) = unitn_core::downloads::download(&url, &dir, &track.path, track.stream_ext.as_deref(), &cancel, |_| {})?;
+    let (file, bytes) = unitn_core::downloads::download(&url, &dir, &dir, track, track.stream_ext.as_deref(), &cancel, |_| {})?;
     let offline = check_source(&unitn_core::audio::Source::File(file.clone()), 3.0)?;
     println!("download: {} ({bytes} bytes), plays: {offline}", file.display());
+    unitn_core::downloads::remember(&dir, track, &file)?;
     anyhow::ensure!(unitn_core::downloads::file(&dir, &track.path) == Some(file), "download not found again");
     Ok(format!("{streamed}; downloaded {bytes} bytes"))
 }

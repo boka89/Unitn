@@ -59,6 +59,10 @@ public class MainActivity extends NativeActivity {
                     wanted.add(Manifest.permission.POST_NOTIFICATIONS);
                 } else {
                     wanted.add(Manifest.permission.READ_EXTERNAL_STORAGE);
+                    if (Build.VERSION.SDK_INT <= 28) {
+                        // Saving downloaded songs in Music/Unitn.
+                        wanted.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+                    }
                 }
                 ArrayList<String> missing = new ArrayList<String>();
                 for (String permission : wanted) {
