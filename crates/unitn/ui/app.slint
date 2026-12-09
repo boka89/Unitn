@@ -981,6 +981,8 @@ export component AppWindow inherits Window {
                             label: "Podcasts";
                             selected: root.page == 10;
                             clicked => {
+                                // The podcast search's words go with its results.
+                                if (root.page == 10 || root.podcast-searching) { search.text = ""; }
                                 root.podcast-home();
                                 root.page = 10;
                             }
@@ -2495,6 +2497,7 @@ export component AppWindow inherits Window {
                             // Podcasts: always your shows, not a search or an open show.
                             if (item.page == 10) {
                                 root.search-open = false;
+                                if (root.page == 10 || root.podcast-searching) { search.text = ""; }
                                 root.podcast-home();
                             }
                             root.page = item.page;
