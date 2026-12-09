@@ -91,7 +91,11 @@ enum Bg {
     /// Podcast search (or a pasted RSS link) finished.
     PodcastResults { request: u64, result: Result<Vec<Show>, String> },
     /// Subscribing finished: the show's title, or why it failed.
-    PodcastSubscribed(Result<String, String>),
+    /// The feed of the subscribed show (its title), or why it failed.
+    PodcastSubscribed { feed: String, result: Result<String, String> },
+    /// A show from the search results, opened without subscribing: its
+    /// episodes.
+    PodcastPreview { feed: String, result: Result<podcasts::Feed, String> },
     /// A show's feed was reloaded.
     PodcastRefreshed { feed: String, result: Result<(), String> },
     /// An episode download got further (0..1, or -1 when the size isn't known).
@@ -769,6 +773,12 @@ pub struct App {
     lyrics_for: Option<PathBuf>,
     lyrics_line: Option<usize>,
     podcasts: Vec<Podcast>,
+    /// The show from the search results that is open without being
+    /// subscribed to.
+    podcast_preview: Option<Show>,
+    /// Small copies of the shows' covers for the list (decoding the big
+    /// covers for every row made scrolling hang).
+    podcast_thumbs: HashMap<PathBuf, Option<Image>>,
     podcast_results: Vec<Show>,
     podcast_request: Arc<AtomicU64>,
     /// Feed of the show that is open.
@@ -973,6 +983,8 @@ impl App {
             lyrics_for: None,
             lyrics_line: None,
             podcasts: Vec::new(),
+            podcast_preview: None,
+            podcast_thumbs: HashMap::new(),
             podcast_results: Vec::new(),
             podcast_request: Arc::new(AtomicU64::new(0)),
             podcast_feed: None,
@@ -1689,7 +1701,8 @@ impl App {
             Bg::ServerSearch { request, tracks } => self.on_server_search(request, tracks),
             Bg::Lyrics { track, lyrics, failed } => self.on_lyrics(track, lyrics, failed),
             Bg::PodcastResults { request, result } => self.on_podcast_results(request, result),
-            Bg::PodcastSubscribed(result) => self.on_podcast_subscribed(result),
+            Bg::PodcastSubscribed { feed, result } => self.on_podcast_subscribed(feed, result),
+            Bg::PodcastPreview { feed, result } => self.on_podcast_preview(feed, result),
             Bg::PodcastRefreshed { feed, result } => self.on_podcast_refreshed(feed, result),
             Bg::EpisodeDownload { key, progress } => self.on_episode_download(key, progress),
             Bg::EpisodeDownloaded { key, result } => self.on_episode_downloaded(key, result),
@@ -7367,8 +7380,22 @@ impl App {
     // Podcasts
     // ------------------------------------------------------------------
 
+    /// A show's cover at list size, decoded once (the small copy is kept on
+    /// disk too).
+    fn podcast_thumb(&mut self, cover: &Option<PathBuf>) -> (Image, bool) {
+        let Some(path) = cover else { return (Image::default(), false) };
+        if !self.podcast_thumbs.contains_key(path) {
+            let img = decode_thumb(path, &self.paths.thumbs).map(Image::from_rgba8);
+            self.podcast_thumbs.insert(path.clone(), img);
+        }
+        match self.podcast_thumbs.get(path) {
+            Some(Some(img)) => (img.clone(), true),
+            _ => (Image::default(), false),
+        }
+    }
+
     fn podcast_item(&mut self, show: &Show, cover: &Option<PathBuf>, info: String, subscribed: bool, favorite: bool) -> PodcastItem {
-        let (image, has_image) = self.cover(cover);
+        let (image, has_image) = self.podcast_thumb(cover);
         PodcastItem {
             title: show.title.as_str().into(),
             author: show.author.as_str().into(),
@@ -7394,7 +7421,18 @@ impl App {
             })
             .collect();
         if let Some(ui) = self.ui() {
-            ui.set_podcast_shows(model(items));
+            // The same shows: only their rows change, so a list being
+            // scrolled isn't rebuilt (feeds refresh one by one at start).
+            let rows = ui.get_podcast_shows();
+            if rows.row_count() == items.len() && items.iter().enumerate().all(|(i, it)| rows.row_data(i).is_some_and(|r| r.title == it.title)) {
+                for (i, it) in items.into_iter().enumerate() {
+                    if rows.row_data(i).as_ref() != Some(&it) {
+                        rows.set_row_data(i, it);
+                    }
+                }
+            } else {
+                ui.set_podcast_shows(model(items));
+            }
         }
         self.show_podcast_results();
     }
@@ -7429,6 +7467,7 @@ impl App {
             ui.set_podcast_searching(!query.is_empty());
         }
         self.podcast_feed = None;
+        self.podcast_preview = None;
         if query.is_empty() {
             self.podcast_results.clear();
             self.show_podcast_results();
@@ -7466,15 +7505,88 @@ impl App {
         self.show_podcast_results();
     }
 
+    /// The Subscribe button of a search result: subscribes, or, when
+    /// subscribed already, unsubscribes.
     pub fn podcast_subscribe(&mut self, index: usize) {
         let Some(show) = self.podcast_results.get(index).cloned() else { return };
         if self.podcasts.iter().any(|p| p.show.feed_url == show.feed_url) {
-            if let Some(i) = self.podcasts.iter().position(|p| p.show.feed_url == show.feed_url) {
-                self.podcast_open(i);
-            }
+            self.unsubscribe_feed(&show.feed_url);
             return;
         }
+        self.subscribe_show(show);
+    }
+
+    /// Tapping a search result opens the show without subscribing to it
+    /// (a show subscribed to already opens as usual).
+    pub fn podcast_open_result(&mut self, index: usize) {
+        let Some(show) = self.podcast_results.get(index).cloned() else { return };
+        if let Some(i) = self.podcasts.iter().position(|p| p.show.feed_url == show.feed_url) {
+            self.podcast_open(i);
+            return;
+        }
+        self.podcast_feed = Some(show.feed_url.clone());
+        self.podcast_episodes.clear();
+        if let Some(ui) = self.ui() {
+            ui.set_podcast_title(show.title.as_str().into());
+            ui.set_podcast_author(show.author.as_str().into());
+            ui.set_podcast_description(show.description.as_str().into());
+            ui.set_podcast_image(Image::default());
+            ui.set_podcast_has_image(false);
+            ui.set_podcast_favorite(false);
+            ui.set_podcast_subscribed(false);
+            ui.set_podcast_episodes(ModelRc::default());
+            ui.set_podcast_view(1);
+        }
+        self.podcast_preview = Some(show);
+        self.fetch_podcast_preview();
+    }
+
+    fn fetch_podcast_preview(&mut self) {
+        let Some(show) = self.podcast_preview.clone() else { return };
+        self.set_podcast_status(true, "Loading episodes…");
+        let tx = self.bg_tx.clone();
+        thread::spawn(move || {
+            let result = podcasts::fetch(&show.feed_url).map_err(|e| format!("{e:#}"));
+            let _ = tx.send(Bg::PodcastPreview { feed: show.feed_url, result });
+        });
+    }
+
+    fn on_podcast_preview(&mut self, feed: String, result: Result<podcasts::Feed, String>) {
+        if !self.podcast_preview.as_ref().is_some_and(|s| s.feed_url == feed) || self.podcast_feed.as_deref() != Some(feed.as_str()) {
+            return;
+        }
+        match result {
+            Ok(f) => {
+                self.set_podcast_status(false, "");
+                if let Some(show) = self.podcast_preview.as_mut() {
+                    if show.description.is_empty() {
+                        show.description = f.show.description.clone();
+                    }
+                }
+                if let Some(ui) = self.ui() {
+                    if ui.get_podcast_description().is_empty() {
+                        ui.set_podcast_description(f.show.description.as_str().into());
+                    }
+                }
+                self.podcast_episodes = f.episodes.into_iter().map(|episode| EpisodeState { episode, position: 0.0, played: false }).collect();
+                self.reload_episodes();
+            }
+            Err(e) => self.set_podcast_status(false, &format!("Couldn't load the episodes: {e}")),
+        }
+    }
+
+    /// The Subscribe / Unsubscribe button of the open show.
+    pub fn podcast_toggle_subscription(&mut self) {
+        let Some(feed) = self.podcast_feed.clone() else { return };
+        match self.podcast_preview.clone().filter(|s| s.feed_url == feed) {
+            Some(show) => self.subscribe_show(show),
+            None => self.unsubscribe_feed(&feed),
+        }
+    }
+
+    fn subscribe_show(&mut self, show: Show) {
         self.set_podcast_status(true, &format!("Subscribing to {}…", show.title));
+        let feed_url = show.feed_url.clone();
         let (tx, db, covers) = (self.bg_tx.clone(), self.paths.database.clone(), self.paths.covers.clone());
         thread::spawn(move || {
             let result = (|| -> anyhow::Result<String> {
@@ -7490,11 +7602,12 @@ impl App {
                 log(format!("podcasts: subscribed to {} ({} episodes)", info.title, feed.episodes.len()));
                 Ok(info.title)
             })();
-            let _ = tx.send(Bg::PodcastSubscribed(result.map_err(|e| format!("{e:#}"))));
+            let _ = tx.send(Bg::PodcastSubscribed { feed: feed_url, result: result.map_err(|e| format!("{e:#}")) });
         });
     }
 
-    fn on_podcast_subscribed(&mut self, result: Result<String, String>) {
+    fn on_podcast_subscribed(&mut self, feed: String, result: Result<String, String>) {
+        let ok = result.is_ok();
         match result {
             Ok(title) => {
                 self.set_podcast_status(false, "");
@@ -7506,13 +7619,27 @@ impl App {
             }
         }
         self.refresh_podcasts();
+        // The show is open: it is one of yours now.
+        if ok && self.podcast_feed.as_deref() == Some(feed.as_str()) {
+            self.podcast_preview = None;
+            let cover = self.podcasts.iter().find(|p| p.show.feed_url == feed).map(|p| p.cover.clone()).unwrap_or_default();
+            let (image, has_image) = self.podcast_thumb(&cover);
+            if let Some(ui) = self.ui() {
+                ui.set_podcast_subscribed(true);
+                ui.set_podcast_image(image);
+                ui.set_podcast_has_image(has_image);
+            }
+            self.reload_episodes();
+        }
     }
 
     pub fn podcast_open(&mut self, index: usize) {
         let Some(p) = self.podcasts.get(index).cloned() else { return };
         self.podcast_feed = Some(p.show.feed_url.clone());
-        let (image, has_image) = self.cover(&p.cover);
+        self.podcast_preview = None;
+        let (image, has_image) = self.podcast_thumb(&p.cover);
         if let Some(ui) = self.ui() {
+            ui.set_podcast_subscribed(true);
             ui.set_podcast_title(p.show.title.as_str().into());
             ui.set_podcast_author(p.show.author.as_str().into());
             ui.set_podcast_description(p.show.description.as_str().into());
@@ -7554,6 +7681,7 @@ impl App {
 
     pub fn podcast_back(&mut self) {
         self.podcast_feed = None;
+        self.podcast_preview = None;
         if let Some(ui) = self.ui() {
             ui.set_podcast_view(0);
         }
@@ -7561,9 +7689,23 @@ impl App {
         self.refresh_podcasts();
     }
 
+    /// The Podcasts menu button: always your shows (no search, no open show).
+    pub fn podcast_home(&mut self) {
+        self.podcast_request.fetch_add(1, Ordering::SeqCst);
+        self.podcast_results.clear();
+        self.show_podcast_results();
+        if let Some(ui) = self.ui() {
+            ui.set_podcast_searching(false);
+        }
+        self.podcast_back();
+    }
+
     fn reload_episodes(&mut self) {
         let Some(feed) = self.podcast_feed.clone() else { return };
-        self.podcast_episodes = self.library.episodes(&feed).unwrap_or_default();
+        // A show not subscribed to keeps the episodes read from its feed.
+        if !self.podcast_preview.as_ref().is_some_and(|s| s.feed_url == feed) {
+            self.podcast_episodes = self.library.episodes(&feed).unwrap_or_default();
+        }
         let items: Vec<EpisodeItem> = self.podcast_episodes.iter().map(|e| self.episode_item(&feed, e)).collect();
         if let Some(ui) = self.ui() {
             ui.set_podcast_episodes(model(items));
@@ -7769,6 +7911,9 @@ impl App {
     /// Reloads the open show's feed.
     pub fn podcast_refresh(&mut self) {
         let Some(feed) = self.podcast_feed.clone() else { return };
+        if self.podcast_preview.as_ref().is_some_and(|s| s.feed_url == feed) {
+            return self.fetch_podcast_preview();
+        }
         self.set_podcast_status(true, "");
         let (tx, db) = (self.bg_tx.clone(), self.paths.database.clone());
         thread::spawn(move || {
@@ -7808,29 +7953,41 @@ impl App {
         }
     }
 
-    pub fn podcast_unsubscribe(&mut self) {
-        let Some(feed) = self.podcast_feed.clone() else { return };
-        let title = self.podcasts.iter().find(|p| p.show.feed_url == feed).map(|p| p.show.title.clone()).unwrap_or_default();
-        if let Err(e) = self.library.unsubscribe_podcast(&feed) {
+    /// Unsubscribes from a show. If it is open it stays open, with its
+    /// episodes, and can be subscribed to again.
+    fn unsubscribe_feed(&mut self, feed: &str) {
+        let Some(show) = self.podcasts.iter().find(|p| p.show.feed_url == feed).map(|p| p.show.clone()) else { return };
+        if let Err(e) = self.library.unsubscribe_podcast(feed) {
             return self.show_toast(&format!("Could not unsubscribe: {e}"));
         }
-        self.show_toast(&format!("Unsubscribed from {title}"));
-        self.podcast_back();
+        self.show_toast(&format!("Unsubscribed from {}", show.title));
+        if self.podcast_feed.as_deref() == Some(feed) {
+            self.podcast_preview = Some(show);
+            if let Some(ui) = self.ui() {
+                ui.set_podcast_subscribed(false);
+                ui.set_podcast_favorite(false);
+            }
+        }
+        self.refresh_podcasts();
     }
 
     /// A podcast episode as something the player (and playlists) can take.
     fn episode_track(&mut self, feed: &str, state: &EpisodeState) -> Option<Track> {
-        let show = self.podcasts.iter().find(|p| p.show.feed_url == feed)?;
+        let (title, cover) = match self.podcasts.iter().find(|p| p.show.feed_url == feed) {
+            Some(p) => (p.show.title.clone(), p.cover.clone()),
+            // A show opened from the search results.
+            None => (self.podcast_preview.as_ref().filter(|s| s.feed_url == feed)?.title.clone(), None),
+        };
         let ep = &state.episode;
         let key = Self::episode_key(feed, &ep.guid);
         let track = Track {
             path: key.clone(),
             title: ep.title.clone(),
-            artist: show.show.title.clone(),
-            album: show.show.title.clone(),
-            album_artist: show.show.title.clone(),
+            artist: title.clone(),
+            album: title.clone(),
+            album_artist: title,
             duration_ms: ep.duration * 1000,
-            cover: show.cover.clone(),
+            cover,
             stream_url: Some(ep.audio_url.clone()),
             stream_ext: ep.extension(),
             ..Default::default()
@@ -8065,7 +8222,9 @@ pub fn connect(ui: &AppWindow, app: &Rc<RefCell<App>>) {
     on!(on_podcast_open, |a, i| a.podcast_open(i.max(0) as usize));
     on!(on_podcast_back, |a| a.podcast_back());
     on!(on_podcast_refresh, |a| a.podcast_refresh());
-    on!(on_podcast_unsubscribe, |a| a.podcast_unsubscribe());
+    on!(on_podcast_unsubscribe, |a| a.podcast_toggle_subscription());
+    on!(on_podcast_open_result, |a, i| a.podcast_open_result(i.max(0) as usize));
+    on!(on_podcast_home, |a| a.podcast_home());
     on!(on_podcast_play, |a, i| a.podcast_play(i.max(0) as usize));
     on!(on_podcast_download, |a, i| a.episode_download(i.max(0) as usize));
     on!(on_sleep_timer, |a, choice| a.sleep_timer(choice));

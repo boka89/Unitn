@@ -127,6 +127,8 @@ export component AppWindow inherits Window {
             root.before-player = root.page;
             root.before-player-music = root.music-group;
         }
+        // Phone: back on Podcasts with search results: their search box too.
+        if (root.phone && root.page == 10 && root.podcast-searching && root.podcast-view == 0) { root.search-open = true; }
     }
     /// Phone: the Queue or the playlists were opened from Music's chips, so
     /// they show the Music chips.
@@ -520,7 +522,14 @@ export component AppWindow inherits Window {
     callback podcast-open(int);
     callback podcast-back();
     callback podcast-refresh();
+    /// The open show's Subscribe / Unsubscribe button.
     callback podcast-unsubscribe();
+    /// A search result was tapped: open it without subscribing.
+    callback podcast-open-result(int);
+    /// The Podcasts menu button: back to your shows.
+    callback podcast-home();
+    /// The open show is one you subscribed to.
+    in property <bool> podcast-subscribed: true;
     callback podcast-play(int);
     callback podcast-download(int);
     in property <string> podcast-downloads;
@@ -971,7 +980,10 @@ export component AppWindow inherits Window {
                             icon: @image-url("icons/podcast.svg");
                             label: "Podcasts";
                             selected: root.page == 10;
-                            clicked => { root.page = 10; }
+                            clicked => {
+                                root.podcast-home();
+                                root.page = 10;
+                            }
                         }
                         NavItem {
                             icon: @image-url("icons/queue.svg");
@@ -1903,6 +1915,8 @@ export component AppWindow inherits Window {
                             show-favorite: root.podcast-favorite;
                             current-key: root.current-key;
                             subscribe(i) => { root.podcast-subscribe(i); }
+                            open-result(i) => { root.podcast-open-result(i); }
+                            show-subscribed: root.podcast-subscribed;
                             open-show(i) => { root.podcast-open(i); }
                             back => { root.podcast-back(); }
                             refresh => { root.podcast-refresh(); }
@@ -2478,6 +2492,11 @@ export component AppWindow inherits Window {
                             // Q and Playlists from here show no Now Playing chips.
                             root.music-group = item.page == 4 || item.page == 11;
                             if (item.page == 0 && root.albums-filtered) { root.show-all-albums(); }
+                            // Podcasts: always your shows, not a search or an open show.
+                            if (item.page == 10) {
+                                root.search-open = false;
+                                root.podcast-home();
+                            }
                             root.page = item.page;
                         }
                     }

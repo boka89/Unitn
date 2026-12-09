@@ -2,6 +2,25 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
+## 1.2.2 — test build
+
+- **Downloads are saved in your Music folder**, under readable names:
+  `Music/Unitn/Artist/Album/01 Title.flac` (Android, Windows, macOS, Linux). Other music apps
+  see them, and the library finds them. Songs downloaded before stay where they were and still
+  play. Android 9 and older ask for permission to save files; if saving there fails, the song is
+  kept in the app's own folder as before.
+- **Show music from** (phone ⋮ menu, and the source chips) also lists the online catalogs you
+  turned on (Jamendo, Audius), after the servers: Songs, Albums and Artists then show what's
+  popular there, and the search searches that catalog.
+- **Podcasts**:
+  - The Podcasts menu button always opens your shows, never an old search or an open show.
+    Coming back to Podcasts with search results also brings back the search box.
+  - Tapping a show in the search results opens its episodes **without subscribing**. Only the
+    Subscribe button subscribes; in the results it reads Subscribed, and tapping it again
+    unsubscribes. An open show has a Subscribe / Unsubscribe button and stays open either way.
+  - Scrolling the list of shows quickly no longer hangs the app: the list uses small copies of
+    the covers instead of full-size pictures, and refreshing feeds at start no longer rebuilds it.
+
 ## 1.2.1 — Android test build
 
 - **Downloaded songs show in your music.** Songs downloaded from a music server or an online
