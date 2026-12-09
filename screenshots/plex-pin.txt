@@ -1,0 +1,4 @@
+strong code: 25 characters
+link code: Some("ZKQT")
+sign-in page: https://app.plex.tv/auth#?clientID=unitn-3a171fe562c82da6&code=<code>&context%5Bdevice%5D%5Bproduct%5D=Unitn%20player
+RESULT plex sign-in: OK (strong code 25 chars, link code ZKQT)
