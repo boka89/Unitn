@@ -196,8 +196,10 @@ where
             shared.frames_played.fetch_add(frames, Ordering::Relaxed);
         },
         move |err| {
-            crate::log::log(format!("audio: stream error: {err}"));
-            lost.lost.store(true, Ordering::Relaxed);
+            // A dead device keeps reporting: log only the first time.
+            if !lost.lost.swap(true, Ordering::Relaxed) {
+                crate::log::log(format!("audio: stream error: {err}"));
+            }
         },
         None,
     )?;
