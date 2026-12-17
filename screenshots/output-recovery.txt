@@ -1,0 +1,4 @@
+taking the sound device away at 3.1 s
+command finished: Ok(ExitStatus(unix_wait_status(0)))
+device taken away at 3.1 s; afterwards the position went from 3.1 s to 8.4 s, Playing
+RESULT output recovery: OK (playback went on from 3.1 s on its own)

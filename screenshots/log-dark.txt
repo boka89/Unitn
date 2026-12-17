@@ -1,0 +1,672 @@
+[   0.000] Unitn 1.3.0 on linux x86_64
+[   0.005] startup: creating window
+[   3.103] startup: ready
+[   3.103] audio: load File("/tmp/unitn-intro.m4a")
+[   3.105] startup: library shown in 0 ms
+[   3.105] startup: ready in 0 ms
+[   3.106] audio: output device "default", F32, 2 ch, 44100 Hz
+[   3.109] audio: preloading 0.1 MB
+[   3.129] audio: source ready, duration Some(6.521333333333334)
+[   3.129] audio: first chunk 2048 samples, 2 ch, 48000 Hz -> device 2 ch, 44100 Hz
+[   3.709] servers: library has 2 albums from http://localhost:8096|unitn
+[   3.709] art: looking up 2 albums online
+[   3.710] servers: library has 5 songs from http://localhost:8096|unitn
+[   4.660] radio: logo https://dfm.ru/uploads/favicon.ico: The image format could not be determined
+[   4.977] art: lookup failed for Nine Inch Nails / Ghosts I–IV: https://musicbrainz.org/ws/2/release-group/?query=releasegroup%3A%22Ghosts+I%E2%80%93IV%22+AND+artist%3A%22Nine+Inch+Nails%22&fmt=json&limit=5: status code 503
+[   6.814] radio: logo https://www.kexp.org/static/assets/img/logo-header.svg: The image format could not be determined
+[   6.879] radio: logo https://upload.wikimedia.org/wikipedia/it/0/01/105.png: cover: not found — is this the right address and server type?
+[   7.252] radio: logo http://aggregatorservice.loverad.io/wp-content/uploads/2018/10/90s90s_hiphoprap_600x600.png: cover: not found — is this the right address and server type?
+[   7.995] radio: logo https://www.europe2.fr/wp-content/themes/melty/europeradio/assets/images/favicons/favicon128.png: cover: not found — is this the right address and server type?
+[   8.138] radio: logo https://media.info/l/o/6/6812.1503485369.png: cover: not found — is this the right address and server type?
+[   8.572] intro: 138 of 138 frames shown
+[   9.397] startup: window shown
+[   9.398] media controls attached
+[   9.805] radio: logo https://www.bcc.com.tw/images/lg1.jpg: cover: can't reach www.bcc.com.tw (Connection Failed)
+[  10.157] radio: logo https://de8as167a043l.cloudfront.net/styles/images/logosplus/120x120xBBCR6.png: cover: can't reach de8as167a043l.cloudfront.net (Dns Failed)
+[  11.304] radio: logo https://sounds.files.bbci.co.uk/3.7.0/networks/bbc_radio_four/colour_default.svg: The image format could not be determined
+[  12.403] radio: logo http://www.lbc.co.uk/assets_v4r/lbc/img/favicon-196x196.png: cover: not found — is this the right address and server type?
+[  14.212] radio: logo http://www.hj0758.cn/favicon.ico: cover: can't reach www.hj0758.cn (Dns Failed)
+[  14.456] radio: logo https://i.karnavalcdn.com/media/site_media/icons/android-icon-192x192.png: cover: the server answered with error 503
+[  15.661] radio: logo https://radiohotstar.com/logo.png: cover: can't reach radiohotstar.com (Connection Failed)
+[  17.204] radio: logo https://img.nrj.fr/8loJFyDgG_Gm_fgnk1fhkYIewhI=/medias%2F2021%2F06%2Flogo-nrj_60db2627d4729.svg: cover: wrong user name, password or token
+[  17.630] radio: logo https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLDeG4UfceNKx39_KEr8RQhM3QX5kSdpK6zQ&usqp=CAU: cover: not found — is this the right address and server type?
+[  18.041] radio: logo https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg: The image format could not be determined
+[  18.422] radio: logo https://www.damarturkfm.com/favicon.ico: The image format could not be determined
+[  18.614] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[  18.898] radio: logo https://img.nrj.fr/J6jlakQsQ2siRzCzCI_2IDCQj1E=/80x80/https%3A%2F%2Fplayers.nrjaudio.fm%2Flive-metadata%2Fplayer%2Fimg%2Fplayer-files%2Fnosta%2Flogos%2F640x640%2FP_Nostalgie_Premium_Logo_2023.png: cover: wrong user name, password or token
+[  19.296] radio: logo https://www.radiofrance.fr/dist/favicons/logo-120.png: cover: not found — is this the right address and server type?
+[  20.176] radio: logo http://101smoothjazz.com/favicon.ico: The image format could not be determined
+[  21.407] artist info: Aurora Lane: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Lane%22&fmt=json&limit=3: status code 503
+[  22.503] art: artist photo for Aurora Lane failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Lane%22&fmt=json&limit=3: status code 503
+[  25.148] radio: logo https://vividhbharati.in/uploads/kumar-sanu-songs.jpg: cover: can't reach vividhbharati.in (Connection Failed)
+[  25.315] artist info: The Copper Kites: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22The+Copper+Kites%22&fmt=json&limit=3: status code 503
+[  26.393] art: artist photo for The Copper Kites failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22The+Copper+Kites%22&fmt=json&limit=3: status code 503
+[  29.186] artist info: Duna Quartet: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Duna+Quartet%22&fmt=json&limit=3: status code 503
+[  30.321] art: artist photo for Duna Quartet failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Duna+Quartet%22&fmt=json&limit=3: status code 503
+[  33.133] artist info: Kalimba Kids: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Kalimba+Kids%22&fmt=json&limit=3: status code 503
+[  41.151] audio: load Remote("http://localhost:8096/Audio/9025761cde522860bf507198296a2559/stream", Some("mp3"))
+[  41.152] audio: output device "default", F32, 2 ch, 44100 Hz
+[  41.159] ui: event State(Buffering)
+[  41.161] audio: server file "audio/mpeg", 0.3 MB
+[  41.165] audio: server file "audio/mpeg", 0.3 MB
+[  41.173] audio: next track prepared
+[  41.173] audio: source ready, duration Some(20.0)
+[  41.173] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[  41.200] ui: event Position { position: 0.0, duration: Some(20.0) }
+[  41.200] ui: event State(Playing)
+[  41.652] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[  44.255] ui: event Position { position: 1.124671201814059, duration: Some(20.0) }
+[  45.268] ui: event Position { position: 2.1494331065759638, duration: Some(20.0) }
+[  46.278] ui: event Position { position: 3.1766439909297053, duration: Some(20.0) }
+[  47.289] ui: event Position { position: 4.182403628117914, duration: Some(20.0) }
+[  48.314] ui: event Position { position: 5.2115646258503405, duration: Some(20.0) }
+[  48.626] window: mini player
+[  49.319] ui: event Position { position: 6.243242630385487, duration: Some(20.0) }
+[  50.318] ui: event Position { position: 7.246575963718821, duration: Some(20.0) }
+[  50.711] window: 380×132 is below the minimum, enlarging
+[  51.136] lyrics: LRCLIB has nothing for "Aurora Lane - Polar Night"
+[  51.321] ui: event Position { position: 8.249160997732426, duration: Some(20.0) }
+[  52.081] ui: event Position { position: 9.001133786848072, duration: Some(20.0) }
+[  53.120] ui: event Position { position: 10.029546485260772, duration: Some(20.0) }
+[  53.992] window: 380×132 is below the minimum, enlarging
+[  53.995] window: full player
+[  54.097] ui: event Position { position: 11.00424036281179, duration: Some(20.0) }
+[  55.123] ui: event Position { position: 12.053718820861677, duration: Some(20.0) }
+[  56.178] ui: event Position { position: 13.078276643990929, duration: Some(20.0) }
+[  57.194] ui: event Position { position: 14.10281179138322, duration: Some(20.0) }
+[  58.220] ui: event Position { position: 15.127369614512471, duration: Some(20.0) }
+[  59.229] ui: event Position { position: 16.126916099773243, duration: Some(20.0) }
+[  60.065] audio: gapless switch to the next track
+[  60.065] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[  60.256] ui: event Position { position: 17.126462585034012, duration: Some(20.0) }
+[  61.243] ui: event Position { position: 18.1759410430839, duration: Some(20.0) }
+[  62.273] ui: event Position { position: 19.200498866213152, duration: Some(20.0) }
+[  63.084] ui: event Advanced
+[  63.085] ui: event Position { position: 0.0, duration: Some(20.0) }
+[  63.098] audio: server file "audio/mpeg", 0.3 MB
+[  63.100] audio: next track prepared
+[  63.588] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[  64.292] ui: event Position { position: 1.2245804988662132, duration: Some(20.0) }
+[  65.340] ui: event Position { position: 2.224172335600907, duration: Some(20.0) }
+[  66.343] ui: event Position { position: 3.248956916099773, duration: Some(20.0) }
+[  67.143] ui: event Position { position: 4.023764172335601, duration: Some(20.0) }
+[  68.135] ui: event Position { position: 5.048548752834467, duration: Some(20.0) }
+[  69.180] ui: event Position { position: 6.073310657596372, duration: Some(20.0) }
+[  70.194] ui: event Position { position: 7.0980725623582765, duration: Some(20.0) }
+[  71.198] ui: event Position { position: 8.097845804988662, duration: Some(20.0) }
+[  72.280] ui: event Position { position: 9.122607709750566, duration: Some(20.0) }
+[  73.277] ui: event Position { position: 10.147392290249433, duration: Some(20.0) }
+[  74.284] ui: event Position { position: 11.172154195011338, duration: Some(20.0) }
+[  75.311] ui: event Position { position: 12.171927437641724, duration: Some(20.0) }
+[  76.312] ui: event Position { position: 13.221678004535148, duration: Some(20.0) }
+[  77.369] ui: event Position { position: 14.246462585034013, duration: Some(20.0) }
+[  78.128] ui: event Position { position: 15.021269841269842, duration: Some(20.0) }
+[  79.139] ui: event Position { position: 16.04605442176871, duration: Some(20.0) }
+[  80.115] audio: gapless switch to the next track
+[  80.115] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[  80.194] ui: event Position { position: 17.07081632653061, duration: Some(20.0) }
+[  81.218] ui: event Position { position: 18.095578231292517, duration: Some(20.0) }
+[  82.244] ui: event Position { position: 19.120340136054423, duration: Some(20.0) }
+[  83.120] ui: event Advanced
+[  83.121] ui: event Position { position: 0.0, duration: Some(20.0) }
+[  83.138] audio: server file "audio/mpeg", 0.3 MB
+[  83.141] audio: next track prepared
+[  83.620] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[  84.292] ui: event Position { position: 1.1698866213151928, duration: Some(20.0) }
+[  85.290] ui: event Position { position: 2.1946485260770974, duration: Some(20.0) }
+[  86.344] ui: event Position { position: 3.219410430839002, duration: Some(20.0) }
+[  87.382] ui: event Position { position: 4.244195011337869, duration: Some(20.0) }
+[  88.129] ui: event Position { position: 5.019002267573696, duration: Some(20.0) }
+[  89.163] ui: event Position { position: 6.043786848072562, duration: Some(20.0) }
+[  90.150] ui: event Position { position: 7.043560090702948, duration: Some(20.0) }
+[  91.187] ui: event Position { position: 8.068321995464853, duration: Some(20.0) }
+[  92.243] ui: event Position { position: 9.093083900226757, duration: Some(20.0) }
+[  93.233] ui: event Position { position: 10.142857142857142, duration: Some(20.0) }
+[  94.256] ui: event Position { position: 11.167619047619048, duration: Some(20.0) }
+[  95.293] ui: event Position { position: 12.192380952380953, duration: Some(20.0) }
+[  96.332] ui: event Position { position: 13.217142857142857, duration: Some(20.0) }
+[  97.334] ui: event Position { position: 14.241927437641724, duration: Some(20.0) }
+[  98.472] ui: event Position { position: 15.241700680272109, duration: Some(20.0) }
+[  99.146] ui: event Position { position: 16.016507936507935, duration: Some(20.0) }
+[ 100.102] audio: gapless switch to the next track
+[ 100.103] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 100.159] ui: event Position { position: 17.041292517006802, duration: Some(20.0) }
+[ 101.165] ui: event Position { position: 18.06605442176871, duration: Some(20.0) }
+[ 102.188] ui: event Position { position: 19.09081632653061, duration: Some(20.0) }
+[ 103.106] ui: event Advanced
+[ 103.107] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 103.118] audio: server file "audio/mpeg", 0.3 MB
+[ 103.129] audio: next track prepared
+[ 103.665] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[ 104.224] ui: event Position { position: 1.1153514739229025, duration: Some(20.0) }
+[ 105.258] ui: event Position { position: 2.140136054421769, duration: Some(20.0) }
+[ 106.102] player: previous song (asked)
+[ 106.110] audio: load Remote("http://localhost:8096/Audio/9025761cde522860bf507198296a2559/stream", Some("mp3"))
+[ 106.116] audio: server file "audio/mpeg", 0.3 MB
+[ 106.119] audio: server file "audio/mpeg", 0.3 MB
+[ 106.124] ui: event State(Buffering)
+[ 106.132] audio: source ready, duration Some(20.0)
+[ 106.132] audio: next track prepared
+[ 106.132] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 106.200] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 106.200] ui: event State(Playing)
+[ 106.606] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[ 107.274] ui: event Position { position: 1.1247392290249434, duration: Some(20.0) }
+[ 108.285] ui: event Position { position: 2.149501133786848, duration: Some(20.0) }
+[ 109.303] ui: event Position { position: 3.174263038548753, duration: Some(20.0) }
+[ 110.317] ui: event Position { position: 4.174036281179139, duration: Some(20.0) }
+[ 111.370] ui: event Position { position: 5.198820861678005, duration: Some(20.0) }
+[ 112.394] ui: event Position { position: 6.223582766439909, duration: Some(20.0) }
+[ 113.404] ui: event Position { position: 7.2483446712018145, duration: Some(20.0) }
+[ 114.171] ui: event Position { position: 8.023174603174603, duration: Some(20.0) }
+[ 115.176] ui: event Position { position: 9.047936507936507, duration: Some(20.0) }
+[ 116.227] ui: event Position { position: 10.072698412698413, duration: Some(20.0) }
+[ 117.228] ui: event Position { position: 11.097482993197278, duration: Some(20.0) }
+[ 118.244] ui: event Position { position: 12.097256235827665, duration: Some(20.0) }
+[ 119.278] ui: event Position { position: 13.147006802721089, duration: Some(20.0) }
+[ 120.319] ui: event Position { position: 14.171768707482993, duration: Some(20.0) }
+[ 121.321] ui: event Position { position: 15.196553287981859, duration: Some(20.0) }
+[ 122.361] ui: event Position { position: 16.221315192743763, duration: Some(20.0) }
+[ 123.146] audio: gapless switch to the next track
+[ 123.146] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 123.393] ui: event Position { position: 17.22108843537415, duration: Some(20.0) }
+[ 124.372] ui: event Position { position: 18.245850340136055, duration: Some(20.0) }
+[ 124.641] sleep timer: At(Instant { tv_sec: 2873, tv_nsec: 147622074 })
+[ 124.649] audio: server file "audio/mpeg", 0.3 MB
+[ 124.652] audio: next track prepared
+[ 125.172] ui: event Position { position: 19.020680272108844, duration: Some(20.0) }
+[ 126.142] ui: event Advanced
+[ 126.142] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 126.151] audio: server file "audio/mpeg", 0.3 MB
+[ 126.156] audio: next track prepared
+[ 126.646] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[ 127.040] sleep timer: Off
+[ 127.197] ui: event Position { position: 1.070204081632653, duration: Some(20.0) }
+[ 128.222] ui: event Position { position: 2.0949886621315192, duration: Some(20.0) }
+[ 129.420] ui: event Position { position: 3.119750566893424, duration: Some(20.0) }
+[ 130.280] ui: event Position { position: 4.144512471655329, duration: Some(20.0) }
+[ 131.289] ui: event Position { position: 5.144285714285714, duration: Some(20.0) }
+[ 132.305] ui: event Position { position: 6.169047619047619, duration: Some(20.0) }
+[ 133.330] ui: event Position { position: 7.168820861678005, duration: Some(20.0) }
+[ 134.342] ui: event Position { position: 8.193605442176871, duration: Some(20.0) }
+[ 135.363] ui: event Position { position: 9.218367346938775, duration: Some(20.0) }
+[ 136.373] ui: event Position { position: 10.218140589569161, duration: Some(20.0) }
+[ 137.388] ui: event Position { position: 11.242902494331066, duration: Some(20.0) }
+[ 138.401] ui: event Position { position: 12.242675736961452, duration: Some(20.0) }
+[ 139.167] ui: event Position { position: 13.017505668934241, duration: Some(20.0) }
+[ 140.174] ui: event Position { position: 14.017278911564626, duration: Some(20.0) }
+[ 141.189] ui: event Position { position: 15.04204081632653, duration: Some(20.0) }
+[ 142.205] ui: event Position { position: 16.041814058956916, duration: Some(20.0) }
+[ 143.144] audio: gapless switch to the next track
+[ 143.145] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 143.217] ui: event Position { position: 17.066575963718822, duration: Some(20.0) }
+[ 144.243] ui: event Position { position: 18.091360544217686, duration: Some(20.0) }
+[ 145.266] ui: event Position { position: 19.116122448979592, duration: Some(20.0) }
+[ 146.155] ui: event Advanced
+[ 146.156] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 146.164] audio: server file "audio/mpeg", 0.3 MB
+[ 146.168] audio: next track prepared
+[ 146.662] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[ 147.303] ui: event Position { position: 1.1656462585034013, duration: Some(20.0) }
+[ 148.319] ui: event Position { position: 2.1904308390022678, duration: Some(20.0) }
+[ 148.887] radio: logo http://www.bigrradio.com/image/favicon/apple-touch-icon.png: cover: not found — is this the right address and server type?
+[ 149.337] ui: event Position { position: 3.2151927437641725, duration: Some(20.0) }
+[ 149.470] radio: logo https://radioacid.com/radio-browser/radioacid.png: The image format could not be determined
+[ 149.571] radio: logo https://logodix.com/logos/1638541.png: The image format could not be determined
+[ 150.352] ui: event Position { position: 4.214965986394557, duration: Some(20.0) }
+[ 150.697] radio: logo https://cdn-profiles.tunein.com/s165740/images/logod.jpg: cover: wrong user name, password or token
+[ 151.037] radio: logo https://www.kcrw.com/music/shows/eclectic24/@@images/square_image/listing-square: cover: the server answered with error 429
+[ 151.404] ui: event Position { position: 5.239727891156463, duration: Some(20.0) }
+[ 151.415] radio: logo https://s3.amazonaws.com/media.friskyradio.com/favicon.pnghttps://s3.amazonaws.com/media.friskyradio.com/favicon.png: cover: wrong user name, password or token
+[ 151.425] radio: logo https://www.kkjz.org/favicon.ico: too small (16×16)
+[ 151.864] radio: logo http://2000fm.net/images/logo.png: The image format could not be determined
+[ 152.137] ui: event Position { position: 6.014557823129252, duration: Some(20.0) }
+[ 152.225] radio: logo https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE%2CSIZE%2CURL&url=http%3A%2F%2Fusa9.fastcast4u.com&size=128: cover: not found — is this the right address and server type?
+[ 153.150] ui: event Position { position: 7.014331065759637, duration: Some(20.0) }
+[ 153.380] radio: logo https://pbs.twimg.com/profile_images/227166381/logo-sst-v200x200_400x400.png: cover: not found — is this the right address and server type?
+[ 153.567] radio: logo https://superradio.cc/favicon.ico: cover: wrong user name, password or token
+[ 153.826] audio: load Url("https://icecast.walmradio.com:8443/classic")
+[ 153.842] ui: event State(Buffering)
+[ 153.900] radio: logo https://kvto.net/assets/img/basic/AM1400logo.png: The image format could not be determined
+[ 154.559] audio: stream content type "audio/mpeg"
+[ 154.802] radio: logo https://ravetrax.com/apple-touch-icon.png: cover: can't reach ravetrax.com (Connection Failed)
+[ 154.882] radio: logo http://www.absolutechillout.com/favicon.ico: The image format could not be determined
+[ 154.888] ui: event StreamTitle("Rhythm of the Rain by Floyd Cramer - Classic Vinyl on walmradio.com")
+[ 154.892] audio: source ready, duration None
+[ 154.892] audio: first chunk 2304 samples, 2 ch, 48000 Hz -> device 2 ch, 44100 Hz
+[ 154.928] ui: event Position { position: 0.0, duration: None }
+[ 154.928] ui: event State(Playing)
+[ 155.186] radio: logo https://wfmu.org/images/wfmu_logo_94.gif: The image format Gif is not supported
+[ 155.501] radio: logo https://images.app.goo.gl/JAGWG3CmzkG6P6bi9: The image format could not be determined
+[ 155.675] radio: logo http://www.hpr.org/icon-normal.png: The image format could not be determined
+[ 155.810] radio: logo https://www.todayshotcountry.com/wp-content/uploads/2016/10/cropped-siteicon-180x180.png: The image format could not be determined
+[ 155.895] radio: logo http://stlouisclassicrock.com/favicon.ico: The image format could not be determined
+[ 155.944] ui: event Position { position: 1.0247845804988662, duration: None }
+[ 155.964] radio: logo https://radioparadise.com/rpassets/images/logo/logo_2022_nav_244x64.svg: The image format could not be determined
+[ 156.436] radio: logo https://mrg.fm/img/planethiphop125.jpg: cover: not found — is this the right address and server type?
+[ 156.958] ui: event Position { position: 2.049546485260771, duration: None }
+[ 157.024] radio: logo https://www.wunc.org/apple-touch-icon.png: cover: not found — is this the right address and server type?
+[ 157.090] radio: logo https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/KEXP_logo_%28black_on_orange%29.svg/1890px-KEXP_logo_%28black_on_orange%29.svg.png: cover: the server answered with error 400
+[ 157.279] radio: logo https://www.hd-radio.net/favicon.ico: The image format could not be determined
+[ 157.960] ui: event Position { position: 3.0743083900226758, duration: None }
+[ 158.659] radio: logo https://assets.alexjoneslive.com/2026/03/23200745/web-logo.png: cover: wrong user name, password or token
+[ 158.661] radio: logo https://100hitz.com/favicon.ico: The image format could not be determined
+[ 158.896] radio: logo https://audio.lamusica.com/artworks/5e948c4782812cf282342485.svg: cover: can't reach audio.lamusica.com (Connection Failed)
+[ 158.976] ui: event Position { position: 4.074081632653061, duration: None }
+[ 159.987] ui: event Position { position: 5.098843537414966, duration: None }
+[ 161.046] ui: event Position { position: 6.1236281179138325, duration: None }
+[ 162.064] ui: event Position { position: 7.148390022675737, duration: None }
+[ 162.103] radio: logo https://www.kexp.org/favicon.ico: too small (16×16)
+[ 163.074] ui: event Position { position: 8.173151927437642, duration: None }
+[ 164.077] ui: event Position { position: 9.172925170068027, duration: None }
+[ 165.103] ui: event Position { position: 10.197687074829933, duration: None }
+[ 166.132] ui: event Position { position: 11.222471655328798, duration: None }
+[ 166.143] radio: logo http://wdcb.org/img/favicons/apple-touch-icon-120x120.png: cover: can't reach wdcb.org (Connection Failed)
+[ 167.151] ui: event Position { position: 12.247233560090702, duration: None }
+[ 167.939] ui: event Position { position: 13.022063492063491, duration: None }
+[ 168.669] radio: logo https://kvkvi.com/wp-content/uploads/2024/02/luxa.org-bordered-Groovy-White-600x600-jpg.jpg: cover: can't reach kvkvi.com (Connection Failed)
+[ 168.965] ui: event Position { position: 14.046825396825398, duration: None }
+[ 169.947] ui: event Position { position: 15.046598639455782, duration: None }
+[ 170.360] ui: event StreamTitle("My Heart Belongs to Daddy by 101 Strings Orchestra - Classic Vinyl on walmradio.com")
+[ 171.010] ui: event Position { position: 16.071360544217686, duration: None }
+[ 172.005] ui: event Position { position: 17.121133786848073, duration: None }
+[ 173.009] ui: event Position { position: 18.12090702947846, duration: None }
+[ 174.058] ui: event Position { position: 19.120680272108842, duration: None }
+[ 175.063] ui: event Position { position: 20.14544217687075, duration: None }
+[ 176.065] ui: event Position { position: 21.145215419501135, duration: None }
+[ 177.066] ui: event Position { position: 22.169977324263037, duration: None }
+[ 178.070] ui: event Position { position: 23.169750566893423, duration: None }
+[ 179.115] ui: event Position { position: 24.19451247165533, duration: None }
+[ 180.120] ui: event Position { position: 25.219297052154197, duration: None }
+[ 181.130] ui: event Position { position: 26.21907029478458, duration: None }
+[ 182.143] ui: event Position { position: 27.243832199546485, duration: None }
+[ 183.159] ui: event Position { position: 28.26859410430839, duration: None }
+[ 183.746] podcasts: subscribed to Houston We Have a Podcast (451 episodes)
+[ 183.938] ui: event Position { position: 29.01843537414966, duration: None }
+[ 184.939] ui: event Position { position: 30.043197278911563, duration: None }
+[ 185.979] ui: event Position { position: 31.06795918367347, duration: None }
+[ 186.984] ui: event Position { position: 32.067732426303856, duration: None }
+[ 187.988] ui: event Position { position: 33.09249433106576, duration: None }
+[ 189.029] ui: event Position { position: 34.117278911564625, duration: None }
+[ 190.033] ui: event Position { position: 35.11705215419501, duration: None }
+[ 191.077] ui: event Position { position: 36.16680272108844, duration: None }
+[ 192.078] ui: event Position { position: 37.16657596371882, duration: None }
+[ 193.083] ui: event Position { position: 38.19133786848072, duration: None }
+[ 194.094] ui: event Position { position: 39.19111111111111, duration: None }
+[ 195.112] ui: event Position { position: 40.21589569160998, duration: None }
+[ 196.131] ui: event Position { position: 41.21566893424036, duration: None }
+[ 197.132] ui: event Position { position: 42.240430839002265, duration: None }
+[ 197.893] ui: event Position { position: 43.015260770975054, duration: None }
+[ 198.935] ui: event Position { position: 44.015034013605444, duration: None }
+[ 199.946] ui: event Position { position: 45.01480725623583, duration: None }
+[ 200.950] ui: event Position { position: 46.03956916099773, duration: None }
+[ 201.949] ui: event Position { position: 47.06433106575964, duration: None }
+[ 202.991] ui: event Position { position: 48.06410430839002, duration: None }
+[ 203.994] ui: event Position { position: 49.088866213151924, duration: None }
+[ 204.999] ui: event Position { position: 50.11365079365079, duration: None }
+[ 206.013] ui: event Position { position: 51.11342403628118, duration: None }
+[ 207.029] ui: event Position { position: 52.13818594104308, duration: None }
+[ 208.028] audio: load Remote("https://traffic.megaphone.fm/NATIONALAERONAUTICSANDSPACEADMINISTRATION2952716441.mp3", Some("mp3"))
+[ 208.028] audio: stream reader finished
+[ 208.254] ui: event Position { position: 53.137959183673466, duration: None }
+[ 208.254] ui: event State(Buffering)
+[ 208.269] audio: server file "audio/mpeg", 33.4 MB
+[ 208.353] audio: source ready, duration Some(2888.7771428571427)
+[ 208.353] audio: first chunk 2304 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 208.374] ui: event Position { position: 0.0, duration: Some(2888.7771428571427) }
+[ 208.375] ui: event State(Playing)
+[ 208.453] audio: server file "audio/mpeg", 33.4 MB
+[ 208.527] audio: next track prepared
+[ 208.862] art: artist photo for Houston We Have a Podcast failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Houston+We+Have+a+Podcast%22&fmt=json&limit=3: status code 503
+[ 209.388] ui: event Position { position: 1.0247619047619048, duration: Some(2888.7771428571427) }
+[ 210.400] ui: event Position { position: 2.049546485260771, duration: Some(2888.7771428571427) }
+[ 211.412] ui: event Position { position: 3.0493197278911564, duration: Some(2888.7771428571427) }
+[ 212.422] ui: event Position { position: 4.074081632653061, duration: Some(2888.7771428571427) }
+[ 213.434] ui: event Position { position: 5.0738548752834465, duration: Some(2888.7771428571427) }
+[ 214.482] ui: event Position { position: 6.098616780045352, duration: Some(2888.7771428571427) }
+[ 215.498] ui: event Position { position: 7.123378684807256, duration: Some(2888.7771428571427) }
+[ 216.516] ui: event Position { position: 8.123151927437641, duration: Some(2888.7771428571427) }
+[ 217.526] ui: event Position { position: 9.147936507936508, duration: Some(2888.7771428571427) }
+[ 218.533] ui: event Position { position: 10.147709750566893, duration: Some(2888.7771428571427) }
+[ 219.550] ui: event Position { position: 11.172471655328799, duration: Some(2888.7771428571427) }
+[ 220.601] ui: event Position { position: 12.197233560090703, duration: Some(2888.7771428571427) }
+[ 221.560] ui: event Position { position: 13.197006802721088, duration: Some(2888.7771428571427) }
+[ 222.606] ui: event Position { position: 14.221768707482994, duration: Some(2888.7771428571427) }
+[ 223.612] ui: event Position { position: 15.24655328798186, duration: Some(2888.7771428571427) }
+[ 224.625] ui: event Position { position: 16.246326530612244, duration: Some(2888.7771428571427) }
+[ 225.391] ui: event Position { position: 17.021133786848072, duration: Some(2888.7771428571427) }
+[ 226.413] ui: event Position { position: 18.04591836734694, duration: Some(2888.7771428571427) }
+[ 227.427] ui: event Position { position: 19.045691609977325, duration: Some(2888.7771428571427) }
+[ 228.437] ui: event Position { position: 20.070453514739228, duration: Some(2888.7771428571427) }
+[ 229.450] ui: event Position { position: 21.095215419501134, duration: Some(2888.7771428571427) }
+[ 230.462] ui: event Position { position: 22.09498866213152, duration: Some(2888.7771428571427) }
+[ 231.475] ui: event Position { position: 23.119750566893423, duration: Some(2888.7771428571427) }
+[ 232.500] ui: event Position { position: 24.14453514739229, duration: Some(2888.7771428571427) }
+[ 233.518] ui: event Position { position: 25.144308390022676, duration: Some(2888.7771428571427) }
+[ 234.530] ui: event Position { position: 26.169070294784582, duration: Some(2888.7771428571427) }
+[ 235.544] ui: event Position { position: 27.193832199546485, duration: Some(2888.7771428571427) }
+[ 236.557] ui: event Position { position: 28.19360544217687, duration: Some(2888.7771428571427) }
+[ 237.573] ui: event Position { position: 29.218367346938777, duration: Some(2888.7771428571427) }
+[ 238.584] ui: event Position { position: 30.21814058956916, duration: Some(2888.7771428571427) }
+[ 239.598] ui: event Position { position: 31.242925170068027, duration: Some(2888.7771428571427) }
+[ 240.604] ui: event Position { position: 32.24269841269841, duration: Some(2888.7771428571427) }
+[ 241.369] ui: event Position { position: 33.01750566893424, duration: Some(2888.7771428571427) }
+[ 242.386] ui: event Position { position: 34.017278911564624, duration: Some(2888.7771428571427) }
+[ 243.403] ui: event Position { position: 35.04206349206349, duration: Some(2888.7771428571427) }
+[ 244.419] ui: event Position { position: 36.066825396825394, duration: Some(2888.7771428571427) }
+[ 245.430] ui: event Position { position: 37.06659863945578, duration: Some(2888.7771428571427) }
+[ 246.446] ui: event Position { position: 38.091360544217686, duration: Some(2888.7771428571427) }
+[ 247.455] ui: event Position { position: 39.091133786848076, duration: Some(2888.7771428571427) }
+[ 248.460] ui: event Position { position: 40.09090702947846, duration: Some(2888.7771428571427) }
+[ 249.476] ui: event Position { position: 41.11566893424036, duration: Some(2888.7771428571427) }
+[ 250.490] ui: event Position { position: 42.14045351473923, duration: Some(2888.7771428571427) }
+[ 251.493] audio: load Remote("https://traffic.megaphone.fm/NATIONALAERONAUTICSANDSPACEADMINISTRATION2952716441.mp3", Some("mp3"))
+[ 251.514] ui: event Position { position: 43.14022675736962, duration: Some(2888.7771428571427) }
+[ 251.514] ui: event State(Buffering)
+[ 251.710] audio: server file "audio/mpeg", 33.4 MB
+[ 251.724] audio: server file "audio/mpeg", 33.4 MB
+[ 251.797] audio: source ready, duration Some(2888.7771428571427)
+[ 251.797] audio: next track prepared
+[ 251.797] audio: first chunk 2304 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 251.798] ui: event Position { position: 0.0, duration: Some(2888.7771428571427) }
+[ 251.798] ui: event State(Playing)
+[ 251.798] podcasts: resuming at 30 s
+[ 251.838] ui: event Position { position: 30.468072562358277, duration: Some(2888.7771428571427) }
+[ 251.995] art: artist photo for Houston We Have a Podcast failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Houston+We+Have+a+Podcast%22&fmt=json&limit=3: status code 503
+[ 252.566] ui: event Position { position: 31.217891156462585, duration: Some(2888.7771428571427) }
+[ 253.585] ui: event Position { position: 32.24267573696145, duration: Some(2888.7771428571427) }
+[ 254.608] ui: event Position { position: 33.242448979591835, duration: Some(2888.7771428571427) }
+[ 255.390] ui: event Position { position: 34.017256235827666, duration: Some(2888.7771428571427) }
+[ 256.398] ui: event Position { position: 35.042040816326534, duration: Some(2888.7771428571427) }
+[ 257.409] ui: event Position { position: 36.041814058956916, duration: Some(2888.7771428571427) }
+[ 258.417] ui: event Position { position: 37.06657596371882, duration: Some(2888.7771428571427) }
+[ 259.440] ui: event Position { position: 38.06634920634921, duration: Some(2888.7771428571427) }
+[ 260.462] ui: event Position { position: 39.09111111111111, duration: Some(2888.7771428571427) }
+[ 261.475] ui: event Position { position: 40.0908843537415, duration: Some(2888.7771428571427) }
+[ 261.685] podcasts: downloading https://traffic.megaphone.fm/NATIONALAERONAUTICSANDSPACEADMINISTRATION9691361001.mp3
+[ 262.487] ui: event Position { position: 41.1156462585034, duration: Some(2888.7771428571427) }
+[ 262.967] podcasts: downloaded podcast://7626782ee5b279260a1c1b782d66b9fe (33835372 bytes)
+[ 263.491] ui: event Position { position: 42.115419501133786, duration: Some(2888.7771428571427) }
+[ 264.515] ui: event Position { position: 43.14020408163265, duration: Some(2888.7771428571427) }
+[ 265.498] ui: event Position { position: 44.164965986394556, duration: Some(2888.7771428571427) }
+[ 266.517] ui: event Position { position: 45.164739229024946, duration: Some(2888.7771428571427) }
+[ 267.530] ui: event Position { position: 46.18950113378685, duration: Some(2888.7771428571427) }
+[ 268.554] ui: event Position { position: 47.18927437641723, duration: Some(2888.7771428571427) }
+[ 269.566] ui: event Position { position: 48.21403628117913, duration: Some(2888.7771428571427) }
+[ 270.577] ui: event Position { position: 49.21380952380952, duration: Some(2888.7771428571427) }
+[ 271.599] ui: event Position { position: 50.23859410430839, duration: Some(2888.7771428571427) }
+[ 272.612] ui: event Position { position: 51.26335600907029, duration: Some(2888.7771428571427) }
+[ 273.384] ui: event Position { position: 52.013174603174605, duration: Some(2888.7771428571427) }
+[ 274.386] ui: event Position { position: 53.037959183673465, duration: Some(2888.7771428571427) }
+[ 275.406] ui: event Position { position: 54.037732426303855, duration: Some(2888.7771428571427) }
+[ 276.421] ui: event Position { position: 55.062494331065764, duration: Some(2888.7771428571427) }
+[ 277.436] ui: event Position { position: 56.06226757369615, duration: Some(2888.7771428571427) }
+[ 278.455] ui: event Position { position: 57.08702947845805, duration: Some(2888.7771428571427) }
+[ 279.462] ui: event Position { position: 58.08680272108843, duration: Some(2888.7771428571427) }
+[ 280.484] ui: event Position { position: 59.11156462585034, duration: Some(2888.7771428571427) }
+[ 281.493] ui: event Position { position: 60.111337868480724, duration: Some(2888.7771428571427) }
+[ 282.508] ui: event Position { position: 61.13612244897959, duration: Some(2888.7771428571427) }
+[ 283.516] ui: event Position { position: 62.135895691609974, duration: Some(2888.7771428571427) }
+[ 284.537] ui: event Position { position: 63.16065759637188, duration: Some(2888.7771428571427) }
+[ 285.547] ui: event Position { position: 64.1854195011338, duration: Some(2888.7771428571427) }
+[ 286.560] ui: event Position { position: 65.18519274376418, duration: Some(2888.7771428571427) }
+[ 287.536] ui: event Position { position: 66.20995464852608, duration: Some(2888.7771428571427) }
+[ 288.553] ui: event Position { position: 67.20972789115646, duration: Some(2888.7771428571427) }
+[ 289.570] ui: event Position { position: 68.23451247165534, duration: Some(2888.7771428571427) }
+[ 290.578] ui: event Position { position: 69.23428571428572, duration: Some(2888.7771428571427) }
+[ 291.352] ui: event Position { position: 70.00909297052154, duration: Some(2888.7771428571427) }
+[ 292.370] ui: event Position { position: 71.00886621315193, duration: Some(2888.7771428571427) }
+[ 293.379] ui: event Position { position: 72.03365079365079, duration: Some(2888.7771428571427) }
+[ 294.386] ui: event Position { position: 73.03342403628118, duration: Some(2888.7771428571427) }
+[ 295.405] ui: event Position { position: 74.05818594104308, duration: Some(2888.7771428571427) }
+[ 296.411] ui: event Position { position: 75.05795918367347, duration: Some(2888.7771428571427) }
+[ 297.424] ui: event Position { position: 76.08272108843538, duration: Some(2888.7771428571427) }
+[ 298.443] ui: event Position { position: 77.08249433106576, duration: Some(2888.7771428571427) }
+[ 299.459] ui: event Position { position: 78.10725623582766, duration: Some(2888.7771428571427) }
+[ 300.479] ui: event Position { position: 79.10702947845805, duration: Some(2888.7771428571427) }
+[ 301.497] ui: event Position { position: 80.13181405895692, duration: Some(2888.7771428571427) }
+[ 302.514] ui: event Position { position: 81.1315873015873, duration: Some(2888.7771428571427) }
+[ 303.528] ui: event Position { position: 82.1563492063492, duration: Some(2888.7771428571427) }
+[ 304.510] ui: event Position { position: 83.15612244897959, duration: Some(2888.7771428571427) }
+[ 305.519] ui: event Position { position: 84.18088435374149, duration: Some(2888.7771428571427) }
+[ 306.543] ui: event Position { position: 85.18065759637189, duration: Some(2888.7771428571427) }
+[ 307.553] ui: event Position { position: 86.20541950113379, duration: Some(2888.7771428571427) }
+[ 308.561] ui: event Position { position: 87.20519274376417, duration: Some(2888.7771428571427) }
+[ 309.577] ui: event Position { position: 88.22997732426303, duration: Some(2888.7771428571427) }
+[ 310.597] ui: event Position { position: 89.22975056689343, duration: Some(2888.7771428571427) }
+[ 310.977] audio: load File("/home/runner/.local/share/unitn/podcasts/7626782ee5b279260a1c1b782d66b9fe.mp3")
+[ 310.980] audio: preloading 32.3 MB
+[ 310.980] audio: preloading 32.3 MB
+[ 311.000] audio: source ready, duration Some(1674.2138775510205)
+[ 311.000] audio: next track prepared
+[ 311.000] audio: first chunk 2304 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 311.018] ui: event State(Buffering)
+[ 311.018] ui: event Position { position: 0.0, duration: Some(1674.2138775510205) }
+[ 311.018] ui: event State(Playing)
+[ 311.473] art: artist photo for Houston We Have a Podcast failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Houston+We+Have+a+Podcast%22&fmt=json&limit=3: status code 503
+[ 312.117] ui: event Position { position: 1.099750566893424, duration: Some(1674.2138775510205) }
+[ 313.140] ui: event Position { position: 2.1245124716553287, duration: Some(1674.2138775510205) }
+[ 314.152] ui: event Position { position: 3.124285714285714, duration: Some(1674.2138775510205) }
+[ 315.176] ui: event Position { position: 4.149047619047619, duration: Some(1674.2138775510205) }
+[ 316.188] ui: event Position { position: 5.148820861678004, duration: Some(1674.2138775510205) }
+[ 317.197] ui: event Position { position: 6.1736054421768705, duration: Some(1674.2138775510205) }
+[ 318.205] ui: event Position { position: 7.198367346938776, duration: Some(1674.2138775510205) }
+[ 319.214] ui: event Position { position: 8.19814058956916, duration: Some(1674.2138775510205) }
+[ 320.215] ui: event Position { position: 9.222902494331066, duration: Some(1674.2138775510205) }
+[ 321.256] ui: event Position { position: 10.22267573696145, duration: Some(1674.2138775510205) }
+[ 322.262] ui: event Position { position: 11.247437641723357, duration: Some(1674.2138775510205) }
+[ 323.267] ui: event Position { position: 12.247210884353741, duration: Some(1674.2138775510205) }
+[ 324.032] ui: event Position { position: 13.02204081632653, duration: Some(1674.2138775510205) }
+[ 325.043] ui: event Position { position: 14.021814058956917, duration: Some(1674.2138775510205) }
+[ 326.062] ui: event Position { position: 15.046575963718821, duration: Some(1674.2138775510205) }
+[ 327.070] ui: event Position { position: 16.071360544217686, duration: Some(1674.2138775510205) }
+[ 328.077] ui: event Position { position: 17.096122448979592, duration: Some(1674.2138775510205) }
+[ 329.124] ui: event Position { position: 18.09589569160998, duration: Some(1674.2138775510205) }
+[ 330.127] ui: event Position { position: 19.12065759637188, duration: Some(1674.2138775510205) }
+[ 331.133] ui: event Position { position: 20.145419501133787, duration: Some(1674.2138775510205) }
+[ 332.161] ui: event Position { position: 21.145192743764174, duration: Some(1674.2138775510205) }
+[ 333.176] ui: event Position { position: 22.169977324263037, duration: Some(1674.2138775510205) }
+[ 334.221] ui: event Position { position: 23.194739229024943, duration: Some(1674.2138775510205) }
+[ 335.237] ui: event Position { position: 24.21950113378685, duration: Some(1674.2138775510205) }
+[ 336.246] ui: event Position { position: 25.244263038548752, duration: Some(1674.2138775510205) }
+[ 337.013] ui: event Position { position: 26.01909297052154, duration: Some(1674.2138775510205) }
+[ 338.048] ui: event Position { position: 27.043854875283447, duration: Some(1674.2138775510205) }
+[ 339.062] ui: event Position { position: 28.068639455782314, duration: Some(1674.2138775510205) }
+[ 340.114] ui: event Position { position: 29.093401360544217, duration: Some(1674.2138775510205) }
+[ 341.127] ui: event Position { position: 30.093174603174603, duration: Some(1674.2138775510205) }
+[ 342.127] ui: event Position { position: 31.11793650793651, duration: Some(1674.2138775510205) }
+[ 343.128] ui: event Position { position: 32.117709750566895, duration: Some(1674.2138775510205) }
+[ 344.172] ui: event Position { position: 33.1424716553288, duration: Some(1674.2138775510205) }
+[ 345.184] ui: event Position { position: 34.167256235827665, duration: Some(1674.2138775510205) }
+[ 346.184] ui: event Position { position: 35.16702947845805, duration: Some(1674.2138775510205) }
+[ 347.198] ui: event Position { position: 36.19179138321996, duration: Some(1674.2138775510205) }
+[ 348.211] ui: event Position { position: 37.21655328798186, duration: Some(1674.2138775510205) }
+[ 349.214] ui: event Position { position: 38.21632653061224, duration: Some(1674.2138775510205) }
+[ 350.262] ui: event Position { position: 39.24108843537415, duration: Some(1674.2138775510205) }
+[ 351.266] ui: event Position { position: 40.26587301587302, duration: Some(1674.2138775510205) }
+[ 352.033] ui: event Position { position: 41.015691609977324, duration: Some(1674.2138775510205) }
+[ 353.034] ui: event Position { position: 42.04045351473923, duration: Some(1674.2138775510205) }
+[ 354.058] ui: event Position { position: 43.065238095238094, duration: Some(1674.2138775510205) }
+[ 355.106] ui: event Position { position: 44.09, duration: Some(1674.2138775510205) }
+[ 356.081] ui: event Position { position: 45.089773242630386, duration: Some(1674.2138775510205) }
+[ 357.124] ui: event Position { position: 46.11453514739229, duration: Some(1674.2138775510205) }
+[ 358.129] ui: event Position { position: 47.11430839002268, duration: Some(1674.2138775510205) }
+[ 359.139] ui: event Position { position: 48.11408163265306, duration: Some(1674.2138775510205) }
+[ 360.145] ui: event Position { position: 49.138843537414964, duration: Some(1674.2138775510205) }
+[ 361.157] ui: event Position { position: 50.16362811791383, duration: Some(1674.2138775510205) }
+[ 362.169] ui: event Position { position: 51.16340136054422, duration: Some(1674.2138775510205) }
+[ 363.179] ui: event Position { position: 52.18816326530612, duration: Some(1674.2138775510205) }
+[ 364.182] ui: event Position { position: 53.187936507936506, duration: Some(1674.2138775510205) }
+[ 365.227] ui: event Position { position: 54.212698412698415, duration: Some(1674.2138775510205) }
+[ 366.229] ui: event Position { position: 55.2124716553288, duration: Some(1674.2138775510205) }
+[ 367.269] ui: event Position { position: 56.2372335600907, duration: Some(1674.2138775510205) }
+[ 368.031] ui: event Position { position: 57.01206349206349, duration: Some(1674.2138775510205) }
+[ 369.050] ui: event Position { position: 58.0368253968254, duration: Some(1674.2138775510205) }
+[ 370.073] ui: event Position { position: 59.06160997732426, duration: Some(1674.2138775510205) }
+[ 371.097] ui: event Position { position: 60.08637188208617, duration: Some(1674.2138775510205) }
+[ 372.110] ui: event Position { position: 61.11113378684807, duration: Some(1674.2138775510205) }
+[ 373.113] ui: event Position { position: 62.11090702947846, duration: Some(1674.2138775510205) }
+[ 374.155] ui: event Position { position: 63.135668934240364, duration: Some(1674.2138775510205) }
+[ 375.159] ui: event Position { position: 64.16045351473923, duration: Some(1674.2138775510205) }
+[ 376.177] ui: event Position { position: 65.16022675736961, duration: Some(1674.2138775510205) }
+[ 377.194] ui: event Position { position: 66.18498866213152, duration: Some(1674.2138775510205) }
+[ 378.208] ui: event Position { position: 67.20975056689342, duration: Some(1674.2138775510205) }
+[ 379.261] ui: event Position { position: 68.23451247165534, duration: Some(1674.2138775510205) }
+[ 379.990] ui: event Position { position: 69.00934240362812, duration: Some(1674.2138775510205) }
+[ 381.049] ui: event Position { position: 70.03410430839003, duration: Some(1674.2138775510205) }
+[ 382.067] ui: event Position { position: 71.05888888888889, duration: Some(1674.2138775510205) }
+[ 383.059] ui: event Position { position: 72.05866213151927, duration: Some(1674.2138775510205) }
+[ 384.111] ui: event Position { position: 73.08342403628117, duration: Some(1674.2138775510205) }
+[ 385.125] ui: event Position { position: 74.10818594104309, duration: Some(1674.2138775510205) }
+[ 386.138] ui: event Position { position: 75.10795918367347, duration: Some(1674.2138775510205) }
+[ 387.140] ui: event Position { position: 76.13272108843537, duration: Some(1674.2138775510205) }
+[ 388.139] ui: event Position { position: 77.13249433106576, duration: Some(1674.2138775510205) }
+[ 389.181] ui: event Position { position: 78.15727891156463, duration: Some(1674.2138775510205) }
+[ 390.185] ui: event Position { position: 79.18204081632653, duration: Some(1674.2138775510205) }
+[ 391.191] ui: event Position { position: 80.18181405895692, duration: Some(1674.2138775510205) }
+[ 392.208] ui: event Position { position: 81.20657596371882, duration: Some(1674.2138775510205) }
+[ 393.223] ui: event Position { position: 82.2063492063492, duration: Some(1674.2138775510205) }
+[ 394.224] ui: event Position { position: 83.2311111111111, duration: Some(1674.2138775510205) }
+[ 394.886] downloads: Polar Night (jellyfin://localhost:8096/9025761cde522860bf507198296a2559)
+[ 394.891] downloads: Glass Rivers (jellyfin://localhost:8096/ff5d93abf26e896c34666fc0173ffd29)
+[ 394.914] downloads: saved jellyfin://localhost:8096/9025761cde522860bf507198296a2559 as /home/runner/Music/Unitn/Aurora Borealis/Northern Lights/01 Polar Night.mp3 (320951 bytes)
+[ 394.914] downloads: saved jellyfin://localhost:8096/ff5d93abf26e896c34666fc0173ffd29 as /home/runner/Music/Unitn/Aurora Borealis/Northern Lights/02 Glass Rivers.mp3 (320952 bytes)
+[ 394.993] ui: event Position { position: 84.0059410430839, duration: Some(1674.2138775510205) }
+[ 396.039] ui: event Position { position: 85.03070294784581, duration: Some(1674.2138775510205) }
+[ 397.042] ui: event Position { position: 86.0304761904762, duration: Some(1674.2138775510205) }
+[ 398.083] ui: event Position { position: 87.05526077097505, duration: Some(1674.2138775510205) }
+[ 399.088] ui: event Position { position: 88.08002267573696, duration: Some(1674.2138775510205) }
+[ 400.103] ui: event Position { position: 89.10478458049887, duration: Some(1674.2138775510205) }
+[ 401.114] ui: event Position { position: 90.10455782312926, duration: Some(1674.2138775510205) }
+[ 402.157] ui: event Position { position: 91.12931972789116, duration: Some(1674.2138775510205) }
+[ 403.162] ui: event Position { position: 92.15410430839002, duration: Some(1674.2138775510205) }
+[ 404.167] ui: event Position { position: 93.15387755102041, duration: Some(1674.2138775510205) }
+[ 405.168] ui: event Position { position: 94.17863945578232, duration: Some(1674.2138775510205) }
+[ 406.212] ui: event Position { position: 95.20340136054422, duration: Some(1674.2138775510205) }
+[ 407.073] audio: load File("/home/runner/Music/Unitn/Aurora Borealis/Northern Lights/01 Polar Night.mp3")
+[ 407.077] audio: preloading 0.3 MB
+[ 407.077] audio: preloading 0.3 MB
+[ 407.097] audio: next track prepared
+[ 407.097] audio: source ready, duration Some(20.0)
+[ 407.097] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 407.105] ui: event State(Buffering)
+[ 407.105] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 407.105] ui: event State(Playing)
+[ 407.602] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[ 408.243] ui: event Position { position: 1.1247392290249434, duration: Some(20.0) }
+[ 409.259] ui: event Position { position: 2.1495238095238096, duration: Some(20.0) }
+[ 410.272] ui: event Position { position: 3.1742857142857144, duration: Some(20.0) }
+[ 411.280] ui: event Position { position: 4.1740589569161, duration: Some(20.0) }
+[ 412.290] ui: event Position { position: 5.198820861678005, duration: Some(20.0) }
+[ 413.338] ui: event Position { position: 6.223582766439909, duration: Some(20.0) }
+[ 414.347] ui: event Position { position: 7.223356009070295, duration: Some(20.0) }
+[ 415.348] ui: event Position { position: 8.24814058956916, duration: Some(20.0) }
+[ 416.359] ui: event Position { position: 9.247913832199547, duration: Some(20.0) }
+[ 417.128] ui: event Position { position: 10.022721088435373, duration: Some(20.0) }
+[ 418.139] ui: event Position { position: 11.02249433106576, duration: Some(20.0) }
+[ 419.153] ui: event Position { position: 12.047278911564625, duration: Some(20.0) }
+[ 420.169] ui: event Position { position: 13.047052154195011, duration: Some(20.0) }
+[ 421.172] ui: event Position { position: 14.071814058956916, duration: Some(20.0) }
+[ 422.182] ui: event Position { position: 15.096575963718822, duration: Some(20.0) }
+[ 423.198] ui: event Position { position: 16.096349206349206, duration: Some(20.0) }
+[ 424.116] audio: gapless switch to the next track
+[ 424.116] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 424.246] ui: event Position { position: 17.121111111111112, duration: Some(20.0) }
+[ 425.255] ui: event Position { position: 18.145895691609976, duration: Some(20.0) }
+[ 426.273] ui: event Position { position: 19.145668934240362, duration: Some(20.0) }
+[ 427.117] ui: event Advanced
+[ 427.118] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 427.125] audio: preloading 0.3 MB
+[ 427.135] audio: next track prepared
+[ 427.623] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[ 428.288] ui: event Position { position: 1.170204081632653, duration: Some(20.0) }
+[ 429.292] ui: event Position { position: 2.194965986394558, duration: Some(20.0) }
+[ 430.302] ui: event Position { position: 3.1947392290249432, duration: Some(20.0) }
+[ 431.311] ui: event Position { position: 4.194512471655329, duration: Some(20.0) }
+[ 432.318] ui: event Position { position: 5.219274376417234, duration: Some(20.0) }
+[ 433.331] ui: event Position { position: 6.2440589569161, duration: Some(20.0) }
+[ 434.341] ui: event Position { position: 7.243832199546485, duration: Some(20.0) }
+[ 435.359] ui: event Position { position: 8.26859410430839, duration: Some(20.0) }
+[ 436.126] ui: event Position { position: 9.018412698412698, duration: Some(20.0) }
+[ 437.135] ui: event Position { position: 10.018185941043084, duration: Some(20.0) }
+[ 438.145] ui: event Position { position: 11.04297052154195, duration: Some(20.0) }
+[ 439.158] ui: event Position { position: 12.067732426303856, duration: Some(20.0) }
+[ 440.173] ui: event Position { position: 13.06750566893424, duration: Some(20.0) }
+[ 441.189] ui: event Position { position: 14.092267573696144, duration: Some(20.0) }
+[ 442.194] ui: event Position { position: 15.09204081632653, duration: Some(20.0) }
+[ 443.207] ui: event Position { position: 16.091814058956917, duration: Some(20.0) }
+[ 444.110] audio: gapless switch to the next track
+[ 444.110] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 444.219] ui: event Position { position: 17.11657596371882, duration: Some(20.0) }
+[ 445.227] ui: event Position { position: 18.116349206349206, duration: Some(20.0) }
+[ 446.239] ui: event Position { position: 19.141133786848073, duration: Some(20.0) }
+[ 447.131] ui: event Advanced
+[ 447.132] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 447.136] audio: preloading 0.3 MB
+[ 447.146] audio: next track prepared
+[ 447.656] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[ 448.262] ui: event Position { position: 1.1656689342403628, duration: Some(20.0) }
+[ 449.274] ui: event Position { position: 2.1654421768707484, duration: Some(20.0) }
+[ 450.278] ui: event Position { position: 3.190204081632653, duration: Some(20.0) }
+[ 451.289] ui: event Position { position: 4.1899773242630385, duration: Some(20.0) }
+[ 452.300] ui: event Position { position: 5.214739229024944, duration: Some(20.0) }
+[ 453.357] ui: event Position { position: 6.23952380952381, duration: Some(20.0) }
+[ 454.369] ui: event Position { position: 7.239297052154195, duration: Some(20.0) }
+[ 455.102] ui: event Position { position: 8.014104308390023, duration: Some(20.0) }
+[ 456.148] ui: event Position { position: 9.013877551020409, duration: Some(20.0) }
+[ 457.159] ui: event Position { position: 10.038662131519274, duration: Some(20.0) }
+[ 458.172] ui: event Position { position: 11.063424036281178, duration: Some(20.0) }
+[ 459.184] ui: event Position { position: 12.063197278911565, duration: Some(20.0) }
+[ 460.196] ui: event Position { position: 13.087959183673469, duration: Some(20.0) }
+[ 461.213] ui: event Position { position: 14.087732426303855, duration: Some(20.0) }
+[ 461.600] audio: load File("/home/runner/Music/Unitn/Aurora Borealis/Northern Lights/01 Polar Night.mp3")
+[ 461.600] audio: preloading 0.3 MB
+[ 461.600] audio: preloading 0.3 MB
+[ 461.620] audio: next track prepared
+[ 461.620] audio: source ready, duration Some(20.0)
+[ 461.620] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 461.624] ui: event State(Buffering)
+[ 461.624] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 461.624] ui: event State(Playing)
+[ 462.097] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[ 462.719] ui: event Position { position: 1.0747392290249433, duration: Some(20.0) }
+[ 463.733] ui: event Position { position: 2.0995238095238093, duration: Some(20.0) }
+[ 464.740] ui: event Position { position: 3.124285714285714, duration: Some(20.0) }
+[ 465.791] ui: event Position { position: 4.1240589569161, duration: Some(20.0) }
+[ 466.800] ui: event Position { position: 5.148820861678004, duration: Some(20.0) }
+[ 467.810] ui: event Position { position: 6.14859410430839, duration: Some(20.0) }
+[ 468.820] ui: event Position { position: 7.173356009070295, duration: Some(20.0) }
+[ 469.834] ui: event Position { position: 8.173129251700681, duration: Some(20.0) }
+[ 470.839] ui: event Position { position: 9.197913832199546, duration: Some(20.0) }
+[ 471.853] ui: event Position { position: 10.197687074829933, duration: Some(20.0) }
+[ 472.863] ui: event Position { position: 11.222448979591837, duration: Some(20.0) }
+[ 473.878] ui: event Position { position: 12.222222222222221, duration: Some(20.0) }
+[ 474.886] ui: event Position { position: 13.246984126984128, duration: Some(20.0) }
+[ 475.893] ui: event Position { position: 14.246757369614512, duration: Some(20.0) }
+[ 476.662] ui: event Position { position: 15.021587301587301, duration: Some(20.0) }
+[ 477.670] ui: event Position { position: 16.046349206349205, duration: Some(20.0) }
+[ 478.641] audio: gapless switch to the next track
+[ 478.641] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 478.681] ui: event Position { position: 17.04612244897959, duration: Some(20.0) }
+[ 479.688] ui: event Position { position: 18.070884353741498, duration: Some(20.0) }
+[ 480.697] ui: event Position { position: 19.07065759637188, duration: Some(20.0) }
+[ 481.671] ui: event Advanced
+[ 481.672] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 481.676] audio: preloading 0.3 MB
+[ 481.686] audio: next track prepared
+[ 482.223] art: artist photo for Aurora Borealis failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22Aurora+Borealis%22&fmt=json&limit=3: status code 503
+[ 482.765] ui: event Position { position: 1.0952154195011339, duration: Some(20.0) }
+[ 483.781] ui: event Position { position: 2.1199773242630386, duration: Some(20.0) }
+[ 484.784] ui: event Position { position: 3.1447392290249434, duration: Some(20.0) }
+[ 485.796] ui: event Position { position: 4.144512471655329, duration: Some(20.0) }
+[ 486.811] ui: event Position { position: 5.169274376417234, duration: Some(20.0) }
+[ 487.817] ui: event Position { position: 6.169047619047619, duration: Some(20.0) }
+[ 488.840] ui: event Position { position: 7.193832199546486, duration: Some(20.0) }
+[ 489.845] ui: event Position { position: 8.193605442176871, duration: Some(20.0) }
+[ 490.853] ui: event Position { position: 9.218367346938775, duration: Some(20.0) }
+[ 491.866] ui: event Position { position: 10.218140589569161, duration: Some(20.0) }
+[ 492.873] ui: event Position { position: 11.242902494331066, duration: Some(20.0) }
+[ 493.151] window: 480×360 is below the minimum, enlarging
+[ 493.884] ui: event Position { position: 12.242675736961452, duration: Some(20.0) }
+[ 494.654] ui: event Position { position: 13.017505668934241, duration: Some(20.0) }
+[ 495.657] ui: event Position { position: 14.017278911564626, duration: Some(20.0) }
