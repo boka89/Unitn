@@ -389,6 +389,14 @@ ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=550:duration=14" -ac 2 /tm
 cargo run --release -q -p unitn-core --example crossfade_check -- /tmp/cf-a.wav /tmp/cf-b.wav 4 \
   | tee "$OUT/crossfade.txt" || true
 
+# The sound device goes away mid-song and comes back (like a phone call or a
+# Bluetooth headset dropping out): playback must go on by itself.
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=440:duration=30" -ac 2 /tmp/recover.wav
+cargo run --release -q -p unitn-core --example output_recovery_check -- /tmp/recover.wav \
+  "pulseaudio -k; sleep 3; pulseaudio -D --exit-idle-time=-1 --system=false; sleep 1; pactl load-module module-null-sink sink_name=null >/dev/null; pactl set-default-sink null" \
+  | tee "$OUT/output-recovery.txt" || true
+pactl info >/dev/null 2>&1 || { pulseaudio -D --exit-idle-time=-1 --system=false; sleep 1; pactl load-module module-null-sink sink_name=null; pactl set-default-sink null; }
+
 # "Sign in with Plex": create a real sign-in request and capture plex.tv's page for it.
 if cargo run --release -q -p unitn-core --example plex_pin_check -- /tmp/plex-auth-url.txt | tee "$OUT/plex-pin.txt"; then
   for chrome in google-chrome google-chrome-stable chromium chromium-browser; do

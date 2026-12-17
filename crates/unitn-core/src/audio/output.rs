@@ -24,6 +24,13 @@ pub struct Shared {
     eq_settings: Mutex<EqSettings>,
     /// Bumped on every equalizer change so the callback picks it up.
     eq_version: AtomicU64,
+    /// The device reported an error: the stream is likely gone (a phone call
+    /// took the audio, a Bluetooth headset disconnected, a USB DAC was
+    /// unplugged). The engine opens a new one.
+    pub lost: AtomicBool,
+    /// Counts the device callbacks: when it stops moving, the stream died
+    /// without saying so.
+    pub callbacks: AtomicU64,
 }
 
 /// Samples kept in the visualizer tap.
@@ -41,6 +48,8 @@ impl Shared {
             rate: AtomicU32::new(0),
             eq_settings: Mutex::new(EqSettings::default()),
             eq_version: AtomicU64::new(1),
+            lost: AtomicBool::new(false),
+            callbacks: AtomicU64::new(0),
         }
     }
 
@@ -115,6 +124,7 @@ impl Output {
             SampleFormat::F64 => build::<f64>(&device, &config, s)?,
             other => bail!("unsupported output sample format {other:?}"),
         };
+        shared.lost.store(false, Ordering::Relaxed);
         stream.play()?;
         shared.rate.store(rate, Ordering::Relaxed);
         Ok(Self { _stream: stream, rate, channels })
@@ -128,9 +138,11 @@ where
     let channels = config.channels as usize;
     let mut eq = Equalizer::new(config.sample_rate.0, channels);
     let mut eq_seen = 0u64;
+    let lost = shared.clone();
     let stream = device.build_output_stream(
         config,
         move |data: &mut [T], _: &cpal::OutputCallbackInfo| {
+            shared.callbacks.fetch_add(1, Ordering::Relaxed);
             let version = shared.eq_version.load(Ordering::Relaxed);
             if version != eq_seen {
                 if let Ok(settings) = shared.eq_settings.try_lock() {
@@ -183,7 +195,10 @@ where
             }
             shared.frames_played.fetch_add(frames, Ordering::Relaxed);
         },
-        |err| crate::log::log(format!("audio: stream error: {err}")),
+        move |err| {
+            crate::log::log(format!("audio: stream error: {err}"));
+            lost.lost.store(true, Ordering::Relaxed);
+        },
         None,
     )?;
     Ok(stream)
