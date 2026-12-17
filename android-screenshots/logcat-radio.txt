@@ -1,0 +1,51 @@
+--------- beginning of main
+12-17 14:37:44.166  4007  4026 I unitn   : [   0.000] Unitn 1.3.0 on android x86_64
+12-17 14:37:44.167  4007  4026 I unitn   : [   0.001] startup: creating window
+12-17 14:37:44.170  4007  4026 I unitn   : [   0.004] startup: window shown
+12-17 14:37:44.171  4007  4026 I unitn   : [   0.004] startup: ready
+12-17 14:37:44.172  4007  4026 I unitn   : [   0.005] session: restoring 5 song(s), at 0 s
+12-17 14:37:44.176  4007  4026 I unitn   : [   0.010] startup: library shown in 0 ms
+12-17 14:37:44.178  4007  4026 I unitn   : [   0.012] startup: ready in 2 ms
+12-17 14:37:44.936  4007  4026 I unitn   : [   0.769] ui: autoplay https://oxygenmusic.hu:8443/oxygenmusic
+12-17 14:37:44.936  4007  4027 I unitn   : [   0.770] audio: load Url("https://oxygenmusic.hu:8443/oxygenmusic")
+12-17 14:37:44.938  4007  4039 I unitn   : [   0.772] art: looking up 1 albums online
+12-17 14:37:44.992  4007  4027 I unitn   : [   0.826] audio: output device "default", F32, 2 ch, 44100 Hz
+12-17 14:37:45.038  4007  4026 I unitn   : [   0.872] ui: event State(Buffering)
+12-17 14:37:45.361  4007  4039 I unitn   : [   1.195] art: lookup failed for The Test Tones / Emulator Sessions: https://musicbrainz.org/ws/2/release-group/?query=releasegroup%3A%22Emulator+Sessions%22+AND+artist%3A%22The+Test+Tones%22&fmt=json&limit=5: status code 503
+12-17 14:37:45.608  4007  4067 I unitn   : [   1.442] radio: logo https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg: The image format could not be determined
+12-17 14:37:45.724  4007  4049 I unitn   : [   1.558] audio: stream content type "audio/aac"
+12-17 14:37:45.724  4007  4049 I unitn   : [   1.558] audio: ADTS stream AdtsHeader { object_type: 2, rate_index: 7, channel_config: 2, header_len: 7, frame_len: 772, blocks: 1 }
+12-17 14:37:45.738  4007  4027 I unitn   : [   1.572] audio: source ready, duration None
+12-17 14:37:45.738  4007  4027 I unitn   : [   1.572] audio: first chunk 2048 samples, 2 ch, 22050 Hz -> device 2 ch, 44100 Hz
+12-17 14:37:45.758  4007  4026 I unitn   : [   1.592] ui: event StreamTitle("sombr - 12 to 12")
+12-17 14:37:45.763  4007  4026 I unitn   : [   1.597] ui: event Position { position: 0.0, duration: None }
+12-17 14:37:45.763  4007  4026 I unitn   : [   1.597] ui: event State(Playing)
+12-17 14:37:45.794  4007  4068 I unitn   : [   1.628] radio: logo https://www.damarturkfm.com/favicon.ico: The image format could not be determined
+12-17 14:37:45.838  4007  4075 I unitn   : [   1.672] radio: logo http://www.hj0758.cn/favicon.ico: cover: can't reach www.hj0758.cn (Dns Failed)
+12-17 14:37:45.862  4007  4068 I unitn   : [   1.696] radio: logo https://www.kexp.org/static/assets/img/logo-header.svg: The image format could not be determined
+12-17 14:37:45.943  4007  4075 I unitn   : [   1.777] radio: logo https://upload.wikimedia.org/wikipedia/it/0/01/105.png: cover: not found — is this the right address and server type?
+12-17 14:37:46.010  4007  4075 I unitn   : [   1.844] radio: logo https://www.europe2.fr/wp-content/themes/melty/europeradio/assets/images/favicons/favicon128.png: cover: not found — is this the right address and server type?
+12-17 14:37:46.102  4007  4075 I unitn   : [   1.936] radio: logo https://media.info/l/o/6/6812.1503485369.png: cover: not found — is this the right address and server type?
+12-17 14:37:46.150  4007  4068 I unitn   : [   1.984] radio: logo http://aggregatorservice.loverad.io/wp-content/uploads/2018/10/90s90s_hiphoprap_600x600.png: cover: not found — is this the right address and server type?
+12-17 14:37:46.153  4007  4063 I unitn   : [   1.987] radio: logo https://www.radiofrance.fr/dist/favicons/logo-120.png: cover: not found — is this the right address and server type?
+12-17 14:37:46.180  4007  4068 I unitn   : [   2.014] radio: logo https://de8as167a043l.cloudfront.net/styles/images/logosplus/120x120xBBCR6.png: cover: can't reach de8as167a043l.cloudfront.net (Dns Failed)
+12-17 14:37:46.272  4007  4063 I unitn   : [   2.106] radio: logo https://sounds.files.bbci.co.uk/3.7.0/networks/bbc_radio_four/colour_default.svg: The image format could not be determined
+12-17 14:37:46.392  4007  4075 I unitn   : [   2.226] radio: logo https://www.bcc.com.tw/images/lg1.jpg: cover: can't reach www.bcc.com.tw (Connection Failed)
+12-17 14:37:46.449  4007  4075 I unitn   : [   2.283] radio: logo https://img.nrj.fr/8loJFyDgG_Gm_fgnk1fhkYIewhI=/medias%2F2021%2F06%2Flogo-nrj_60db2627d4729.svg: cover: wrong user name, password or token
+12-17 14:37:46.471  4007  4067 I unitn   : [   2.305] radio: logo https://dfm.ru/uploads/favicon.ico: The image format could not be determined
+12-17 14:37:46.511  4007  4067 I unitn   : [   2.345] radio: logo https://img.nrj.fr/J6jlakQsQ2siRzCzCI_2IDCQj1E=/80x80/https%3A%2F%2Fplayers.nrjaudio.fm%2Flive-metadata%2Fplayer%2Fimg%2Fplayer-files%2Fnosta%2Flogos%2F640x640%2FP_Nostalgie_Premium_Logo_2023.png: cover: wrong user name, password or token
+12-17 14:37:46.625  4007  4075 I unitn   : [   2.459] radio: logo https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLDeG4UfceNKx39_KEr8RQhM3QX5kSdpK6zQ&usqp=CAU: cover: not found — is this the right address and server type?
+12-17 14:37:46.672  4007  4063 I unitn   : [   2.506] radio: logo https://i.karnavalcdn.com/media/site_media/icons/android-icon-192x192.png: cover: the server answered with error 503
+12-17 14:37:47.041  4007  4026 I unitn   : [   2.875] ui: event Position { position: 1.2693197278911565, duration: None }
+12-17 14:37:47.113  4007  4068 I unitn   : [   2.947] radio: logo http://www.lbc.co.uk/assets_v4r/lbc/img/favicon-196x196.png: cover: not found — is this the right address and server type?
+12-17 14:37:48.042  4007  4026 I unitn   : [   3.876] ui: event Position { position: 2.2666666666666666, duration: None }
+12-17 14:37:48.802  4007  4026 I unitn   : [   4.636] ui: event Position { position: 3.0501360544217686, duration: None }
+12-17 14:37:49.802  4007  4026 I unitn   : [   5.636] ui: event Position { position: 4.0508616780045354, duration: None }
+12-17 14:37:50.843  4007  4026 I unitn   : [   6.676] ui: event Position { position: 5.051587301587301, duration: None }
+12-17 14:37:51.843  4007  4026 I unitn   : [   7.676] ui: event Position { position: 6.051995464852608, duration: None }
+12-17 14:37:52.843  4007  4026 I unitn   : [   8.677] ui: event Position { position: 7.098526077097506, duration: None }
+12-17 14:37:55.013  4007  4026 I unitn   : [  10.847] ui: event Position { position: 8.099251700680272, duration: None }
+12-17 14:37:55.014  4007  4026 I unitn   : [  10.847] ui: event Position { position: 9.13467120181406, duration: None }
+12-17 14:37:55.927  4007  4026 I unitn   : [  11.761] ui: event Position { position: 10.086666666666666, duration: None }
+12-17 14:37:56.962  4007  4026 I unitn   : [  12.795] ui: event Position { position: 11.146916099773243, duration: None }
+12-17 14:37:58.000  4007  4026 I unitn   : [  13.834] ui: event Position { position: 12.102154195011337, duration: None }

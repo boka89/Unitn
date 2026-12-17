@@ -1,0 +1,88 @@
+--------- beginning of main
+12-17 14:35:48.865  2374  2400 I unitn   : [ 139.508] player: next song (asked)
+12-17 14:35:48.871  2374  2402 I unitn   : [ 139.515] audio: load File("/storage/emulated/0/Music/TT/ES/2.wav")
+12-17 14:35:48.872  2374  3418 I unitn   : [ 139.516] audio: preloading 4.0 MB
+12-17 14:35:48.900  2374  2402 I unitn   : [ 139.543] audio: source ready, duration Some(24.0)
+12-17 14:35:48.900  2374  2402 I unitn   : [ 139.543] audio: first chunk 2304 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+12-17 14:35:48.992  2374  2400 I unitn   : [ 139.636] ui: event State(Buffering)
+12-17 14:35:48.993  2374  2400 I unitn   : [ 139.636] ui: event Position { position: 0.0, duration: Some(24.0) }
+12-17 14:35:48.993  2374  2400 I unitn   : [ 139.636] ui: event State(Playing)
+12-17 14:35:50.226  2374  2400 I unitn   : [ 140.869] ui: event Position { position: 1.0917006802721088, duration: Some(24.0) }
+12-17 14:35:51.193  2374  2400 I unitn   : [ 141.837] ui: event Position { position: 2.075170068027211, duration: Some(24.0) }
+12-17 14:35:51.432  2374  2400 I unitn   : [ 142.076] player: previous song (asked)
+12-17 14:35:51.436  2374  2402 I unitn   : [ 142.079] audio: load File("/storage/emulated/0/Music/TT/ES/1.wav")
+12-17 14:35:51.436  2374  3428 I unitn   : [ 142.080] audio: preloading 4.0 MB
+12-17 14:35:51.458  2374  3430 I unitn   : [ 142.101] audio: preloading 4.0 MB
+12-17 14:35:51.464  2374  2402 I unitn   : [ 142.108] audio: source ready, duration Some(24.0)
+12-17 14:35:51.465  2374  2402 I unitn   : [ 142.108] audio: first chunk 2304 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+12-17 14:35:51.465  2374  2402 I unitn   : [ 142.108] audio: next track prepared
+12-17 14:35:51.557  2374  2400 I unitn   : [ 142.200] ui: event State(Buffering)
+12-17 14:35:51.557  2374  2400 I unitn   : [ 142.200] ui: event Position { position: 0.0, duration: Some(24.0) }
+12-17 14:35:51.557  2374  2400 I unitn   : [ 142.200] ui: event State(Playing)
+12-17 14:35:52.547  2374  2400 I unitn   : [ 143.190] ui: event Position { position: 1.0007256235827664, duration: Some(24.0) }
+12-17 14:35:53.819  2374  2400 I unitn   : [ 144.462] ui: event Position { position: 2.180498866213152, duration: Some(24.0) }
+12-17 14:35:54.529  2374  2400 I unitn   : [ 145.173] ui: event Position { position: 3.002176870748299, duration: Some(24.0) }
+12-17 14:35:55.870  2374  2400 I unitn   : [ 146.513] ui: event Position { position: 4.321315192743764, duration: Some(24.0) }
+12-17 14:35:56.639  2374  2400 I unitn   : [ 147.283] ui: event Position { position: 5.094603174603175, duration: Some(24.0) }
+12-17 14:35:57.679  2374  2400 I unitn   : [ 148.323] ui: event Position { position: 6.140816326530612, duration: Some(24.0) }
+12-17 14:35:58.679  2374  2400 I unitn   : [ 149.323] ui: event Position { position: 7.141541950113378, duration: Some(24.0) }
+12-17 14:35:59.754  2374  2400 I unitn   : [ 150.397] ui: event Position { position: 8.141836734693877, duration: Some(24.0) }
+12-17 14:36:00.722  2374  2400 I unitn   : [ 151.366] ui: event Position { position: 9.188480725623583, duration: Some(24.0) }
+12-17 14:36:01.763  2374  2400 I unitn   : [ 152.406] ui: event Position { position: 10.227165532879818, duration: Some(24.0) }
+12-17 14:36:02.822  2374  2400 I unitn   : [ 153.465] ui: event Position { position: 11.189931972789116, duration: Some(24.0) }
+12-17 14:36:03.782  2374  2400 I unitn   : [ 154.425] ui: event Position { position: 12.221836734693877, duration: Some(24.0) }
+12-17 14:36:04.927  2374  2400 I unitn   : [ 155.571] ui: event Position { position: 13.219160997732427, duration: Some(24.0) }
+12-17 14:36:05.808  2374  2400 I unitn   : [ 156.452] ui: event Position { position: 14.261836734693878, duration: Some(24.0) }
+12-17 14:36:06.609  2374  2400 I unitn   : [ 157.252] ui: event Position { position: 15.010884353741497, duration: Some(24.0) }
+12-17 14:36:07.609  2374  2400 I unitn   : [ 158.252] ui: event Position { position: 16.05249433106576, duration: Some(24.0) }
+12-17 14:36:08.649  2374  2400 I unitn   : [ 159.292] ui: event Position { position: 17.04981859410431, duration: Some(24.0) }
+12-17 14:36:09.649  2374  2400 I unitn   : [ 160.292] ui: event Position { position: 18.104036281179138, duration: Some(24.0) }
+12-17 14:36:10.689  2374  2400 I unitn   : [ 161.332] ui: event Position { position: 19.104761904761904, duration: Some(24.0) }
+12-17 14:36:11.689  2374  2400 I unitn   : [ 162.332] ui: event Position { position: 20.150975056689344, duration: Some(24.0) }
+12-17 14:36:12.550  2374  2402 I unitn   : [ 163.194] audio: gapless switch to the next track
+12-17 14:36:12.550  2374  2402 I unitn   : [ 163.194] audio: first chunk 2304 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+12-17 14:36:12.729  2374  2400 I unitn   : [ 163.372] ui: event Position { position: 21.15170068027211, duration: Some(24.0) }
+12-17 14:36:13.731  2374  2400 I unitn   : [ 164.375] ui: event Position { position: 22.149818594104307, duration: Some(24.0) }
+12-17 14:36:14.751  2374  2400 I unitn   : [ 165.395] ui: event Position { position: 23.147165532879818, duration: Some(24.0) }
+12-17 14:36:15.573  2374  2400 I unitn   : [ 166.216] ui: event Advanced
+12-17 14:36:15.578  2374  2400 I unitn   : [ 166.222] ui: event Position { position: 0.0, duration: Some(24.0) }
+12-17 14:36:16.777  2374  2400 I unitn   : [ 167.420] ui: event Position { position: 1.2324943310657597, duration: Some(24.0) }
+12-17 14:36:17.820  2374  2400 I unitn   : [ 168.464] ui: event Position { position: 2.2298185941043083, duration: Some(24.0) }
+12-17 14:36:18.305  2374  3502 I unitn   : [ 168.949] radio: logo https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.rtve.es/play/radio/radio-3/&size=16: too small (16×16)
+12-17 14:36:18.580  2374  2400 I unitn   : [ 169.224] ui: event Position { position: 3.0195918367346937, duration: Some(24.0) }
+12-17 14:36:18.593  2374  3497 I unitn   : [ 169.237] radio: logo https://www.kexp.org/favicon.ico: too small (16×16)
+12-17 14:36:18.942  2374  3502 I unitn   : [ 169.586] radio: logo http://www.r101.it/favicon_7.ico?v=1722509814243: cover: not found — is this the right address and server type?
+12-17 14:36:19.441  2374  3500 I unitn   : [ 170.084] radio: logo https://d1ujqdpfgkvqfi.cloudfront.net/favicon-generator/htdocs/favicons/2025-04-26/7358e7e8c2649a65c1a9d821887e32e3.ico.png: cover: wrong user name, password or token
+12-17 14:36:19.580  2374  2400 I unitn   : [ 170.224] ui: event Position { position: 4.02031746031746, duration: Some(24.0) }
+12-17 14:36:20.307  2374  3497 I unitn   : [ 170.950] radio: logo https://www.fip.fr/dist/favicons/logo-120.png: cover: not found — is this the right address and server type?
+12-17 14:36:20.622  2374  2400 I unitn   : [ 171.265] ui: event Position { position: 5.017823129251701, duration: Some(24.0) }
+12-17 14:36:21.208  2374  3497 I unitn   : [ 171.852] radio: logo https://sounds.files.bbci.co.uk/3.9.4/networks/bbc_radio_two/blocks-white_default.svg: The image format could not be determined
+12-17 14:36:21.623  2374  2400 I unitn   : [ 172.266] ui: event Position { position: 6.0672562358276645, duration: Some(24.0) }
+12-17 14:36:21.969  2374  3502 I unitn   : [ 172.612] radio: logo https://www.best-of-rock.fm/favicons/apple-touch-icon.png: cover: not found — is this the right address and server type?
+12-17 14:36:22.509  2374  3497 I unitn   : [ 173.153] radio: logo https://upload.wikimedia.org/wikipedia/commons/0/08/VRT_Radio_1_logo.svg: The image format could not be determined
+12-17 14:36:22.664  2374  2400 I unitn   : [ 173.307] ui: event Position { position: 7.0679818594104304, duration: Some(24.0) }
+12-17 14:36:23.397  2374  3497 I unitn   : [ 174.040] radio: logo https://upload.wikimedia.org/wikipedia/commons/9/98/Studio_Brussel_logo_%282023-%29.svg: The image format could not be determined
+12-17 14:36:23.664  2374  2400 I unitn   : [ 174.308] ui: event Position { position: 8.100498866213153, duration: Some(24.0) }
+12-17 14:36:24.289  2374  3502 I unitn   : [ 174.932] radio: logo https://assets.radioapi.me/radios/01J65CR99GVHS3A7CT7D53C415.jpg: cover: not found — is this the right address and server type?
+12-17 14:36:24.690  2374  2400 I unitn   : [ 175.334] ui: event Position { position: 9.097823129251701, duration: Some(24.0) }
+12-17 14:36:25.695  2374  2400 I unitn   : [ 176.338] ui: event Position { position: 10.140498866213152, duration: Some(24.0) }
+12-17 14:36:25.755  2374  3502 I unitn   : [ 176.398] radio: logo https://www.ndr.de//apple-touch-icon-57x57.png: cover: wrong user name, password or token
+12-17 14:36:26.736  2374  2400 I unitn   : [ 177.380] ui: event Position { position: 11.160498866213151, duration: Some(24.0) }
+12-17 14:36:26.914  2374  3497 I unitn   : [ 177.557] radio: logo http://www.bigrradio.com/image/favicon/apple-touch-icon.png: cover: not found — is this the right address and server type?
+12-17 14:36:27.737  2374  2400 I unitn   : [ 178.381] ui: event Position { position: 12.157823129251701, duration: Some(24.0) }
+12-17 14:36:28.746  2374  2400 I unitn   : [ 179.390] ui: event Position { position: 13.15517006802721, duration: Some(24.0) }
+12-17 14:36:29.698  2374  3499 I unitn   : [ 180.342] radio: logo https://megarockradio.net/favicon.ico: cover: can't reach megarockradio.net (Connection Failed)
+12-17 14:36:29.786  2374  2400 I unitn   : [ 180.430] ui: event Position { position: 14.209523809523809, duration: Some(24.0) }
+12-17 14:36:30.792  2374  2400 I unitn   : [ 181.435] ui: event Position { position: 15.240498866213152, duration: Some(24.0) }
+12-17 14:36:31.832  2374  2400 I unitn   : [ 182.475] ui: event Position { position: 16.2378231292517, duration: Some(24.0) }
+12-17 14:36:32.592  2374  2400 I unitn   : [ 183.235] ui: event Position { position: 17.029750566893423, duration: Some(24.0) }
+12-17 14:36:33.592  2374  2400 I unitn   : [ 184.236] ui: event Position { position: 18.028503401360545, duration: Some(24.0) }
+12-17 14:36:34.632  2374  2400 I unitn   : [ 185.276] ui: event Position { position: 19.025827664399092, duration: Some(24.0) }
+12-17 14:36:35.632  2374  2400 I unitn   : [ 186.276] ui: event Position { position: 20.077414965986396, duration: Some(24.0) }
+12-17 14:36:36.673  2374  2400 I unitn   : [ 187.317] ui: event Position { position: 21.078140589569163, duration: Some(24.0) }
+12-17 14:36:37.674  2374  2400 I unitn   : [ 188.317] ui: event Position { position: 22.108503401360544, duration: Some(24.0) }
+12-17 14:36:38.714  2374  2400 I unitn   : [ 189.357] ui: event Position { position: 23.105827664399094, duration: Some(24.0) }
+12-17 14:36:39.556  2374  2402 I unitn   : [ 190.200] audio: ended
+12-17 14:36:39.594  2374  2400 I unitn   : [ 190.238] ui: event Ended
+12-17 14:37:25.679  2374  2400 I unitn   : [ 236.323] likes: added /storage/emulated/0/Music/TT/ES/2.wav
+12-17 14:37:28.707  2374  2400 I unitn   : [ 239.351] likes: removed /storage/emulated/0/Music/TT/ES/2.wav

@@ -1,0 +1,29 @@
+--------- beginning of main
+12-17 14:37:59.006  4183  4203 I unitn   : android: open_url test: true
+12-17 14:37:59.006  4183  4203 I unitn   : [   0.000] Unitn 1.3.0 on android x86_64
+12-17 14:37:59.010  4183  4203 I unitn   : [   0.005] startup: creating window
+12-17 14:37:59.051  4183  4203 I unitn   : [   0.045] startup: window shown
+12-17 14:37:59.051  4183  4203 I unitn   : [   0.045] startup: ready
+12-17 14:37:59.051  4183  4203 I unitn   : [   0.045] session: restoring 1 song(s), at 8 s
+12-17 14:37:59.052  4183  4203 I unitn   : [   0.046] startup: library shown in 0 ms
+12-17 14:37:59.055  4183  4203 I unitn   : [   0.049] startup: ready in 3 ms
+12-17 14:38:00.978  4183  4344 I unitn   : [   1.973] art: looking up 1 albums online
+12-17 14:38:01.063  4183  4347 I unitn   : [   2.058] radio: logo https://www.kexp.org/static/assets/img/logo-header.svg: The image format could not be determined
+12-17 14:38:01.087  4183  4346 I unitn   : [   2.082] radio: logo https://upload.wikimedia.org/wikipedia/it/0/01/105.png: cover: not found — is this the right address and server type?
+12-17 14:38:01.120  4183  4347 I unitn   : [   2.114] radio: logo https://www.europe2.fr/wp-content/themes/melty/europeradio/assets/images/favicons/favicon128.png: cover: not found — is this the right address and server type?
+12-17 14:38:01.148  4183  4346 I unitn   : [   2.143] radio: logo https://media.info/l/o/6/6812.1503485369.png: cover: not found — is this the right address and server type?
+12-17 14:38:01.161  4183  4346 I unitn   : [   2.155] radio: logo https://de8as167a043l.cloudfront.net/styles/images/logosplus/120x120xBBCR6.png: cover: can't reach de8as167a043l.cloudfront.net (Dns Failed)
+12-17 14:38:01.309  4183  4345 I unitn   : [   2.303] radio: logo http://aggregatorservice.loverad.io/wp-content/uploads/2018/10/90s90s_hiphoprap_600x600.png: cover: not found — is this the right address and server type?
+12-17 14:38:01.316  4183  4346 I unitn   : [   2.310] radio: logo https://sounds.files.bbci.co.uk/3.7.0/networks/bbc_radio_four/colour_default.svg: The image format could not be determined
+12-17 14:38:01.337  4183  4346 I unitn   : [   2.331] radio: logo http://www.hj0758.cn/favicon.ico: cover: can't reach www.hj0758.cn (Dns Failed)
+12-17 14:38:01.428  4183  4347 I unitn   : [   2.423] radio: logo https://www.bcc.com.tw/images/lg1.jpg: cover: can't reach www.bcc.com.tw (Connection Failed)
+12-17 14:38:01.488  4183  4344 I unitn   : [   2.482] art: lookup failed for The Test Tones / Emulator Sessions: https://musicbrainz.org/ws/2/release-group/?query=releasegroup%3A%22Emulator+Sessions%22+AND+artist%3A%22The+Test+Tones%22&fmt=json&limit=5: status code 503
+12-17 14:38:01.517  4183  4347 I unitn   : [   2.512] radio: logo https://img.nrj.fr/8loJFyDgG_Gm_fgnk1fhkYIewhI=/medias%2F2021%2F06%2Flogo-nrj_60db2627d4729.svg: cover: wrong user name, password or token
+12-17 14:38:01.599  4183  4346 I unitn   : [   2.593] radio: logo https://i.karnavalcdn.com/media/site_media/icons/android-icon-192x192.png: cover: the server answered with error 503
+12-17 14:38:01.729  4183  4346 I unitn   : [   2.724] radio: logo https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg: The image format could not be determined
+12-17 14:38:01.802  4183  4348 I unitn   : [   2.796] radio: logo https://dfm.ru/uploads/favicon.ico: The image format could not be determined
+12-17 14:38:01.854  4183  4348 I unitn   : [   2.848] radio: logo https://img.nrj.fr/J6jlakQsQ2siRzCzCI_2IDCQj1E=/80x80/https%3A%2F%2Fplayers.nrjaudio.fm%2Flive-metadata%2Fplayer%2Fimg%2Fplayer-files%2Fnosta%2Flogos%2F640x640%2FP_Nostalgie_Premium_Logo_2023.png: cover: wrong user name, password or token
+12-17 14:38:01.944  4183  4347 I unitn   : [   2.938] radio: logo https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLDeG4UfceNKx39_KEr8RQhM3QX5kSdpK6zQ&usqp=CAU: cover: not found — is this the right address and server type?
+12-17 14:38:02.048  4183  4346 I unitn   : [   3.042] radio: logo https://www.damarturkfm.com/favicon.ico: The image format could not be determined
+12-17 14:38:02.065  4183  4348 I unitn   : [   3.060] radio: logo https://www.radiofrance.fr/dist/favicons/logo-120.png: cover: not found — is this the right address and server type?
+12-17 14:38:02.132  4183  4345 I unitn   : [   3.127] radio: logo http://www.lbc.co.uk/assets_v4r/lbc/img/favicon-196x196.png: cover: not found — is this the right address and server type?
