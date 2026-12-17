@@ -43,6 +43,8 @@ public class PlaybackService extends Service {
     private PowerManager.WakeLock wakeLock;
     private AudioManager audio;
     private boolean hasFocus;
+    /** Paused for a call or a short interruption: play again when it's over. */
+    private boolean pausedForFocus;
     private boolean noisyRegistered;
     private boolean playing;
     private String coverPath = "";
@@ -51,12 +53,21 @@ public class PlaybackService extends Service {
     private final AudioManager.OnAudioFocusChangeListener focusListener = new AudioManager.OnAudioFocusChangeListener() {
         @Override
         public void onAudioFocusChange(int change) {
-            // A call, another player, navigation prompts: pause.
+            // A call, another player, navigation prompts: pause. After a call
+            // or a prompt (a "transient" loss) the focus comes back: play on.
             if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
                 if (change == AudioManager.AUDIOFOCUS_LOSS) {
                     hasFocus = false;
+                    pausedForFocus = false;
+                } else if (playing) {
+                    pausedForFocus = true;
                 }
                 MainActivity.command(MainActivity.PAUSE, 0);
+            } else if (change == AudioManager.AUDIOFOCUS_GAIN) {
+                if (pausedForFocus) {
+                    pausedForFocus = false;
+                    MainActivity.command(MainActivity.PLAY, 0);
+                }
             }
         }
     };
@@ -65,6 +76,7 @@ public class PlaybackService extends Service {
     private final BroadcastReceiver noisyReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            pausedForFocus = false;
             MainActivity.command(MainActivity.PAUSE, 0);
         }
     };
@@ -141,6 +153,9 @@ public class PlaybackService extends Service {
     /** New song, play/pause or a seek. */
     void update(String title, String artist, String album, String cover, long positionMs, long durationMs, boolean playing) {
         this.playing = playing;
+        if (playing) {
+            pausedForFocus = false;
+        }
         if (title == null) title = "";
         if (artist == null) artist = "";
         if (album == null) album = "";

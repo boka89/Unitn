@@ -2,7 +2,16 @@
 
 Older versions: see the [changelog on the website](https://unitn.bokors.net/changelog/).
 
-## 1.2.2 — test build
+## 1.3.0 — 2026-12-17
+
+- **Music goes on after a phone call or a lost Bluetooth headset.** When a call, a Bluetooth
+  headset dropping out or an unplugged USB sound card took the audio away, Unitn stayed silent
+  until it was closed and opened again. Now it opens the sound output again by itself, on the
+  speaker or headphones in use, and continues from the same moment (Android, Windows, macOS,
+  Linux). On Android it also plays on by itself when the call ends, like other music apps;
+  when the headset disconnects it pauses, and **Play** continues on the phone's speaker.
+
+## 1.2.2 — 2026-12-09
 
 - **Downloads are saved in your Music folder**, under readable names:
   `Music/Unitn/Artist/Album/01 Title.flac` (Android, Windows, macOS, Linux). Other music apps

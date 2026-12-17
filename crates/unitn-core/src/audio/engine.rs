@@ -92,7 +92,15 @@ struct Engine {
     tail: Option<Clock>,
     /// Crossfade length in seconds (0 = plain gapless).
     crossfade: f64,
+    /// Watching the device: the callback count last seen and since when.
+    watch: (u64, Instant),
+    /// The output was lost: when to try opening it again, how many tries
+    /// failed, and the old output's rate (positions were counted in it).
+    reopen: Option<(Instant, u32, f64)>,
 }
+
+/// No device callback for this long while playing: the stream is dead.
+const STALLED_OUTPUT: Duration = Duration::from_secs(2);
 
 /// Body of the audio thread.
 pub fn run(commands: Receiver<Command>, events: Sender<PlayerEvent>, shared: Arc<Shared>) {
@@ -114,6 +122,8 @@ pub fn run(commands: Receiver<Command>, events: Sender<PlayerEvent>, shared: Arc
         written_frames: 0,
         tail: None,
         crossfade: 0.0,
+        watch: (0, Instant::now()),
+        reopen: None,
     };
 
     loop {
@@ -138,6 +148,7 @@ pub fn run(commands: Receiver<Command>, events: Sender<PlayerEvent>, shared: Arc
             Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => return,
         }
+        engine.check_output();
         engine.check_opened();
         engine.step();
     }
@@ -480,6 +491,78 @@ impl Engine {
             self.current = None;
             self.tail = None;
             self.emit(PlayerEvent::Ended);
+        }
+    }
+
+    /// Notices a dead output stream and opens a new one on the device in use
+    /// now, then carries on from the same moment, playing or paused as before.
+    /// Phones lose the stream to calls and Bluetooth disconnects; computers
+    /// when a headset or USB DAC goes away (or sometimes after sleep).
+    fn check_output(&mut self) {
+        if self.output.is_some() {
+            let count = self.shared.callbacks.load(Ordering::Relaxed);
+            if count != self.watch.0 {
+                self.watch = (count, Instant::now());
+            }
+            let lost = self.shared.lost.load(Ordering::Relaxed);
+            let stalled = self.current.is_some() && self.watch.1.elapsed() > STALLED_OUTPUT;
+            if !lost && !stalled {
+                return;
+            }
+            log(if lost { "audio: output lost, opening it again" } else { "audio: output stopped, opening it again" });
+            let rate = self.output.as_ref().map_or(44_100, |o| o.rate) as f64;
+            self.output = None; // closes the dead stream
+            self.reopen = Some((Instant::now(), 0, rate));
+        }
+        let Some((at, tries, old_rate)) = self.reopen else { return };
+        if self.current.is_none() {
+            // Nothing playing: the next load opens the output.
+            self.reopen = None;
+            return;
+        }
+        if Instant::now() < at {
+            return;
+        }
+        match Output::open(self.shared.clone()) {
+            Ok(out) => {
+                self.reopen = None;
+                self.watch = (self.shared.callbacks.load(Ordering::Relaxed), Instant::now());
+                self.resume_on(out, old_rate);
+            }
+            Err(e) => {
+                // No device right now (e.g. during a call): keep trying.
+                if tries % 30 == 0 {
+                    log(format!("audio: cannot open the output yet: {e:#}"));
+                }
+                self.reopen = Some((Instant::now() + Duration::from_secs(1), tries + 1, old_rate));
+            }
+        }
+    }
+
+    /// Continues the current source on a freshly opened output, whose rate
+    /// and channels may differ from the old one.
+    fn resume_on(&mut self, out: Output, old_rate: f64) {
+        let played = self.shared.frames_played.load(Ordering::Relaxed);
+        if self.tail.take().is_some() {
+            // Was moving on to the next song: it's the one playing now.
+            self.emit(PlayerEvent::Advanced);
+        }
+        let (channels, rate) = (out.channels, out.rate);
+        self.output = Some(out);
+        let Some(cur) = self.current.as_mut() else { return };
+        let position = cur.base + played.saturating_sub(cur.start_frame) as f64 / old_rate;
+        log(format!("audio: output open again ({channels} ch, {rate} Hz), going on from {position:.1} s"));
+        cur.resampler = Resampler::new(channels, rate);
+        if matches!(cur.feed, Feed::File(_)) {
+            // Drops what was decoded for the old device and decodes again.
+            self.seek(position);
+        } else {
+            // Live radio: it just goes on with what arrives now.
+            self.shared.lock().clear();
+            cur.base = position;
+            cur.start_frame = 0;
+            self.written_frames = 0;
+            self.shared.frames_played.store(0, Ordering::Relaxed);
         }
     }
 
