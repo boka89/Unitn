@@ -1,0 +1,380 @@
+[   0.000] Unitn 1.3.0 on linux x86_64
+[   0.001] startup: creating window
+[   0.023] startup: window shown
+[   0.023] startup: ready
+[   0.024] session: restoring 2 song(s), at 0 s
+[   0.025] audio: preloading 0.3 MB
+[   0.026] startup: library shown in 0 ms
+[   0.028] startup: ready in 2 ms
+[   0.267] art: looking up 1 albums online
+[   0.424] media controls attached
+[   0.525] audio: next track prepared
+[   0.619] art: lookup failed for Aurora Lane / Best Of: https://musicbrainz.org/ws/2/release-group/?query=releasegroup%3A%22Best+Of%22+AND+artist%3A%22Aurora+Lane%22&fmt=json&limit=5: status code 503
+[  12.854] artist info: The Copper Kites: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22The+Copper+Kites%22&fmt=json&limit=3: status code 503
+[  13.823] art: artist photo for The Copper Kites failed: https://musicbrainz.org/ws/2/artist/?query=artist%3A%22The+Copper+Kites%22&fmt=json&limit=3: status code 503
+[  22.529] radio: logo https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg: The image format could not be determined
+[  22.545] radio: logo http://www.hj0758.cn/favicon.ico: cover: can't reach www.hj0758.cn (Dns Failed)
+[  22.756] radio: logo https://www.kexp.org/static/assets/img/logo-header.svg: The image format could not be determined
+[  22.836] radio: logo https://upload.wikimedia.org/wikipedia/it/0/01/105.png: cover: not found — is this the right address and server type?
+[  22.854] radio: logo https://www.radiofrance.fr/dist/favicons/logo-120.png: cover: not found — is this the right address and server type?
+[  23.024] radio: logo https://www.europe2.fr/wp-content/themes/melty/europeradio/assets/images/favicons/favicon128.png: cover: not found — is this the right address and server type?
+[  23.107] radio: logo http://aggregatorservice.loverad.io/wp-content/uploads/2018/10/90s90s_hiphoprap_600x600.png: cover: not found — is this the right address and server type?
+[  23.114] radio: logo https://dfm.ru/uploads/favicon.ico: The image format could not be determined
+[  23.151] radio: logo https://de8as167a043l.cloudfront.net/styles/images/logosplus/120x120xBBCR6.png: cover: can't reach de8as167a043l.cloudfront.net (Dns Failed)
+[  23.187] radio: logo https://sounds.files.bbci.co.uk/3.7.0/networks/bbc_radio_four/colour_default.svg: The image format could not be determined
+[  23.224] radio: logo https://media.info/l/o/6/6812.1503485369.png: cover: not found — is this the right address and server type?
+[  23.244] radio: logo https://www.damarturkfm.com/favicon.ico: The image format could not be determined
+[  23.307] radio: logo https://img.nrj.fr/8loJFyDgG_Gm_fgnk1fhkYIewhI=/medias%2F2021%2F06%2Flogo-nrj_60db2627d4729.svg: cover: wrong user name, password or token
+[  23.386] radio: logo https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLDeG4UfceNKx39_KEr8RQhM3QX5kSdpK6zQ&usqp=CAU: cover: not found — is this the right address and server type?
+[  23.420] radio: logo https://img.nrj.fr/J6jlakQsQ2siRzCzCI_2IDCQj1E=/80x80/https%3A%2F%2Fplayers.nrjaudio.fm%2Flive-metadata%2Fplayer%2Fimg%2Fplayer-files%2Fnosta%2Flogos%2F640x640%2FP_Nostalgie_Premium_Logo_2023.png: cover: wrong user name, password or token
+[  23.538] radio: logo https://i.karnavalcdn.com/media/site_media/icons/android-icon-192x192.png: cover: the server answered with error 503
+[  24.014] radio: logo http://www.lbc.co.uk/assets_v4r/lbc/img/favicon-196x196.png: cover: not found — is this the right address and server type?
+[  26.787] radio: logo https://www.bcc.com.tw/images/lg1.jpg: cover: can't reach www.bcc.com.tw (Connection Failed)
+[  28.160] audio: load File("/home/runner/Music/Unitn/Aurora Borealis/Northern Lights/01 Polar Night.mp3")
+[  28.164] audio: output device "default", F32, 2 ch, 44100 Hz
+[  28.165] audio: preloading 0.3 MB
+[  28.165] audio: preloading 0.3 MB
+[  28.185] audio: next track prepared
+[  28.185] audio: source ready, duration Some(20.0)
+[  28.185] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[  28.198] ui: event State(Buffering)
+[  28.198] ui: event Position { position: 0.0, duration: Some(20.0) }
+[  28.198] ui: event State(Playing)
+[  31.261] ui: event Position { position: 1.124671201814059, duration: Some(20.0) }
+[  32.264] ui: event Position { position: 2.1494331065759638, duration: Some(20.0) }
+[  33.282] ui: event Position { position: 3.199138321995465, duration: Some(20.0) }
+[  34.302] ui: event Position { position: 4.19891156462585, duration: Some(20.0) }
+[  35.346] ui: event Position { position: 5.223741496598639, duration: Some(20.0) }
+[  35.723] window: mini player
+[  36.359] ui: event Position { position: 6.223514739229025, duration: Some(20.0) }
+[  37.361] ui: event Position { position: 7.24827664399093, duration: Some(20.0) }
+[  37.837] window: 380×132 is below the minimum, enlarging
+[  38.361] ui: event Position { position: 8.248049886621315, duration: Some(20.0) }
+[  39.363] ui: event Position { position: 9.247823129251701, duration: Some(20.0) }
+[  40.124] ui: event Position { position: 10.02265306122449, duration: Some(20.0) }
+[  41.125] ui: event Position { position: 11.022426303854875, duration: Some(20.0) }
+[  41.138] window: 380×132 is below the minimum, enlarging
+[  41.140] window: full player
+[  42.169] ui: event Position { position: 12.04718820861678, duration: Some(20.0) }
+[  43.196] ui: event Position { position: 13.096893424036281, duration: Some(20.0) }
+[  44.226] ui: event Position { position: 14.096666666666666, duration: Some(20.0) }
+[  45.245] ui: event Position { position: 15.121496598639455, duration: Some(20.0) }
+[  46.256] ui: event Position { position: 16.121269841269843, duration: Some(20.0) }
+[  47.123] audio: gapless switch to the next track
+[  47.123] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[  47.260] ui: event Position { position: 17.146031746031746, duration: Some(20.0) }
+[  48.293] ui: event Position { position: 18.195736961451246, duration: Some(20.0) }
+[  49.316] ui: event Position { position: 19.195510204081632, duration: Some(20.0) }
+[  50.125] ui: event Advanced
+[  50.126] ui: event Position { position: 0.0, duration: Some(20.0) }
+[  50.129] audio: preloading 0.3 MB
+[  50.139] audio: next track prepared
+[  51.127] ui: event Position { position: 1.0201587301587303, duration: Some(20.0) }
+[  52.148] ui: event Position { position: 2.044920634920635, duration: Some(20.0) }
+[  53.175] ui: event Position { position: 3.0946258503401363, duration: Some(20.0) }
+[  54.215] ui: event Position { position: 4.094399092970521, duration: Some(20.0) }
+[  55.214] ui: event Position { position: 5.094172335600907, duration: Some(20.0) }
+[  56.239] ui: event Position { position: 6.1439909297052155, duration: Some(20.0) }
+[  57.267] ui: event Position { position: 7.193696145124717, duration: Some(20.0) }
+[  58.340] ui: event Position { position: 8.193469387755101, duration: Some(20.0) }
+[  59.311] ui: event Position { position: 9.21829931972789, duration: Some(20.0) }
+[  60.361] ui: event Position { position: 10.243061224489797, duration: Some(20.0) }
+[  61.410] ui: event Position { position: 11.292766439909297, duration: Some(20.0) }
+[  62.153] ui: event Position { position: 12.01766439909297, duration: Some(20.0) }
+[  63.151] ui: event Position { position: 13.042426303854874, duration: Some(20.0) }
+[  64.186] ui: event Position { position: 14.092131519274377, duration: Some(20.0) }
+[  65.206] ui: event Position { position: 15.091904761904761, duration: Some(20.0) }
+[  66.261] ui: event Position { position: 16.11673469387755, duration: Some(20.0) }
+[  67.122] audio: gapless switch to the next track
+[  67.122] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[  67.288] ui: event Position { position: 17.141496598639456, duration: Some(20.0) }
+[  68.288] ui: event Position { position: 18.191201814058957, duration: Some(20.0) }
+[  69.282] ui: event Position { position: 19.190975056689343, duration: Some(20.0) }
+[  70.138] ui: event Advanced
+[  70.139] ui: event Position { position: 0.0, duration: Some(20.0) }
+[  70.148] audio: preloading 0.3 MB
+[  70.158] audio: next track prepared
+[  71.378] ui: event Position { position: 1.2405668934240364, duration: Some(20.0) }
+[  72.367] ui: event Position { position: 2.2902721088435376, duration: Some(20.0) }
+[  73.166] ui: event Position { position: 3.0401587301587303, duration: Some(20.0) }
+[  74.161] ui: event Position { position: 4.089863945578231, duration: Some(20.0) }
+[  75.200] ui: event Position { position: 5.089637188208616, duration: Some(20.0) }
+[  76.218] ui: event Position { position: 6.089410430839003, duration: Some(20.0) }
+[  77.238] ui: event Position { position: 7.114240362811791, duration: Some(20.0) }
+[  78.262] ui: event Position { position: 8.139002267573696, duration: Some(20.0) }
+[  79.287] ui: event Position { position: 9.188707482993197, duration: Some(20.0) }
+[  80.307] ui: event Position { position: 10.188480725623583, duration: Some(20.0) }
+[  81.342] ui: event Position { position: 11.213310657596372, duration: Some(20.0) }
+[  82.369] ui: event Position { position: 12.238072562358276, duration: Some(20.0) }
+[  83.158] ui: event Position { position: 13.012902494331065, duration: Some(20.0) }
+[  84.144] ui: event Position { position: 14.03766439909297, duration: Some(20.0) }
+[  85.226] ui: event Position { position: 15.087369614512472, duration: Some(20.0) }
+[  86.176] ui: event Position { position: 16.087142857142858, duration: Some(20.0) }
+[  87.113] audio: gapless switch to the next track
+[  87.113] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[  87.228] ui: event Position { position: 17.086916099773244, duration: Some(20.0) }
+[  88.227] ui: event Position { position: 18.111746031746033, duration: Some(20.0) }
+[  89.260] ui: event Position { position: 19.136507936507936, duration: Some(20.0) }
+[  90.111] ui: event Advanced
+[  90.112] ui: event Position { position: 0.0, duration: Some(20.0) }
+[  90.121] audio: preloading 0.3 MB
+[  90.131] audio: next track prepared
+[  91.291] ui: event Position { position: 1.185986394557823, duration: Some(20.0) }
+[  92.350] ui: event Position { position: 2.210816326530612, duration: Some(20.0) }
+[  92.867] player: previous song (asked)
+[  92.877] audio: load File("/home/runner/Music/Unitn/Aurora Borealis/Northern Lights/01 Polar Night.mp3")
+[  92.877] audio: preloading 0.3 MB
+[  92.877] audio: preloading 0.3 MB
+[  92.890] ui: event State(Buffering)
+[  92.897] audio: source ready, duration Some(20.0)
+[  92.897] audio: next track prepared
+[  92.897] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[  92.931] ui: event Position { position: 0.0, duration: Some(20.0) }
+[  92.931] ui: event State(Playing)
+[  94.134] ui: event Position { position: 1.1997278911564626, duration: Some(20.0) }
+[  95.117] ui: event Position { position: 2.2245578231292518, duration: Some(20.0) }
+[  96.133] ui: event Position { position: 3.2493197278911565, duration: Some(20.0) }
+[  97.185] ui: event Position { position: 4.299024943310657, duration: Some(20.0) }
+[  97.916] ui: event Position { position: 5.0239229024943315, duration: Some(20.0) }
+[  98.958] ui: event Position { position: 6.048684807256236, duration: Some(20.0) }
+[  99.983] ui: event Position { position: 7.098390022675737, duration: Some(20.0) }
+[ 101.019] ui: event Position { position: 8.098163265306123, duration: Some(20.0) }
+[ 102.076] ui: event Position { position: 9.122993197278912, duration: Some(20.0) }
+[ 103.067] ui: event Position { position: 10.147755102040817, duration: Some(20.0) }
+[ 104.082] ui: event Position { position: 11.197460317460317, duration: Some(20.0) }
+[ 105.133] ui: event Position { position: 12.222290249433106, duration: Some(20.0) }
+[ 106.136] ui: event Position { position: 13.24705215419501, duration: Some(20.0) }
+[ 107.157] ui: event Position { position: 14.296757369614513, duration: Some(20.0) }
+[ 107.936] ui: event Position { position: 15.021655328798186, duration: Some(20.0) }
+[ 108.961] ui: event Position { position: 16.096349206349206, duration: Some(20.0) }
+[ 109.903] audio: gapless switch to the next track
+[ 109.903] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 110.013] ui: event Position { position: 17.096122448979592, duration: Some(20.0) }
+[ 111.012] ui: event Position { position: 18.12095238095238, duration: Some(20.0) }
+[ 111.480] sleep timer: At(Instant { tv_sec: 3118, tv_nsec: 68063469 })
+[ 111.487] audio: preloading 0.3 MB
+[ 111.497] audio: next track prepared
+[ 112.033] ui: event Position { position: 19.145714285714284, duration: Some(20.0) }
+[ 112.918] ui: event Advanced
+[ 112.919] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 112.928] audio: preloading 0.3 MB
+[ 112.938] audio: next track prepared
+[ 113.871] sleep timer: Off
+[ 114.061] ui: event Position { position: 1.1951927437641723, duration: Some(20.0) }
+[ 115.072] ui: event Position { position: 2.194965986394558, duration: Some(20.0) }
+[ 116.137] ui: event Position { position: 3.219795918367347, duration: Some(20.0) }
+[ 117.132] ui: event Position { position: 4.219569160997732, duration: Some(20.0) }
+[ 118.156] ui: event Position { position: 5.244331065759638, duration: Some(20.0) }
+[ 118.932] ui: event Position { position: 6.019160997732427, duration: Some(20.0) }
+[ 119.919] ui: event Position { position: 7.018934240362812, duration: Some(20.0) }
+[ 120.935] ui: event Position { position: 8.074036281179138, duration: Some(20.0) }
+[ 121.974] ui: event Position { position: 9.079795918367347, duration: Some(20.0) }
+[ 122.982] ui: event Position { position: 10.111201814058957, duration: Some(20.0) }
+[ 124.009] ui: event Position { position: 11.115986394557822, duration: Some(20.0) }
+[ 125.033] ui: event Position { position: 12.144625850340136, duration: Some(20.0) }
+[ 126.044] ui: event Position { position: 13.152086167800453, duration: Some(20.0) }
+[ 127.058] ui: event Position { position: 14.180884353741497, duration: Some(20.0) }
+[ 128.067] ui: event Position { position: 15.186462585034013, duration: Some(20.0) }
+[ 129.086] ui: event Position { position: 16.217437641723357, duration: Some(20.0) }
+[ 129.886] audio: gapless switch to the next track
+[ 129.886] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 130.119] ui: event Position { position: 17.22591836734694, duration: Some(20.0) }
+[ 131.120] ui: event Position { position: 18.233174603174604, duration: Some(20.0) }
+[ 131.882] ui: event Position { position: 19.017573696145124, duration: Some(20.0) }
+[ 132.897] ui: event Advanced
+[ 132.898] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 132.898] audio: preloading 0.3 MB
+[ 132.908] audio: next track prepared
+[ 133.923] ui: event Position { position: 1.0560544217687076, duration: Some(20.0) }
+[ 134.969] ui: event Position { position: 2.0610204081632655, duration: Some(20.0) }
+[ 135.958] ui: event Position { position: 3.0909297052154194, duration: Some(20.0) }
+[ 136.997] ui: event Position { position: 4.124512471655329, duration: Some(20.0) }
+[ 138.036] ui: event Position { position: 5.131609977324263, duration: Some(20.0) }
+[ 139.024] ui: event Position { position: 6.164920634920635, duration: Some(20.0) }
+[ 140.077] ui: event Position { position: 7.172018140589569, duration: Some(20.0) }
+[ 141.066] ui: event Position { position: 8.200816326530612, duration: Some(20.0) }
+[ 142.081] ui: event Position { position: 9.229931972789116, duration: Some(20.0) }
+[ 143.114] ui: event Position { position: 10.23562358276644, duration: Some(20.0) }
+[ 143.898] ui: event Position { position: 11.020680272108844, duration: Some(20.0) }
+[ 144.930] ui: event Position { position: 12.050975056689342, duration: Some(20.0) }
+[ 145.925] ui: event Position { position: 13.061088435374149, duration: Some(20.0) }
+[ 146.962] ui: event Position { position: 14.097301587301587, duration: Some(20.0) }
+[ 148.014] ui: event Position { position: 15.13204081632653, duration: Some(20.0) }
+[ 149.043] ui: event Position { position: 16.139478458049886, duration: Some(20.0) }
+[ 149.882] audio: gapless switch to the next track
+[ 149.883] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 150.038] ui: event Position { position: 17.175714285714285, duration: Some(20.0) }
+[ 151.077] ui: event Position { position: 18.185283446712017, duration: Some(20.0) }
+[ 152.100] ui: event Position { position: 19.216190476190476, duration: Some(20.0) }
+[ 152.906] ui: event Advanced
+[ 152.907] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 152.914] audio: preloading 0.3 MB
+[ 152.924] audio: next track prepared
+[ 153.885] ui: event Position { position: 1.0015646258503401, duration: Some(20.0) }
+[ 154.880] ui: event Position { position: 2.0143083900226757, duration: Some(20.0) }
+[ 155.901] ui: event Position { position: 3.0178458049886623, duration: Some(20.0) }
+[ 156.938] ui: event Position { position: 4.049909297052154, duration: Some(20.0) }
+[ 157.955] ui: event Position { position: 5.053968253968254, duration: Some(20.0) }
+[ 158.965] ui: event Position { position: 6.086507936507936, duration: Some(20.0) }
+[ 159.983] ui: event Position { position: 7.091632653061224, duration: Some(20.0) }
+[ 160.995] ui: event Position { position: 8.121133786848073, duration: Some(20.0) }
+[ 162.025] ui: event Position { position: 9.124149659863946, duration: Some(20.0) }
+[ 163.033] ui: event Position { position: 10.155283446712017, duration: Some(20.0) }
+[ 164.035] ui: event Position { position: 11.164399092970521, duration: Some(20.0) }
+[ 165.086] ui: event Position { position: 12.199002267573697, duration: Some(20.0) }
+[ 166.110] ui: event Position { position: 13.206349206349206, duration: Some(20.0) }
+[ 167.088] ui: event Position { position: 14.240068027210885, duration: Some(20.0) }
+[ 168.143] ui: event Position { position: 15.248344671201814, duration: Some(20.0) }
+[ 168.877] ui: event Position { position: 16.001632653061225, duration: Some(20.0) }
+[ 169.860] audio: gapless switch to the next track
+[ 169.860] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 169.887] ui: event Position { position: 17.031655328798188, duration: Some(20.0) }
+[ 170.940] ui: event Position { position: 18.03544217687075, duration: Some(20.0) }
+[ 171.952] ui: event Position { position: 19.06732426303855, duration: Some(20.0) }
+[ 172.896] ui: event Advanced
+[ 172.897] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 172.904] audio: preloading 0.3 MB
+[ 172.914] audio: next track prepared
+[ 173.992] ui: event Position { position: 1.1039002267573697, duration: Some(20.0) }
+[ 175.005] ui: event Position { position: 2.1081179138321997, duration: Some(20.0) }
+[ 176.010] ui: event Position { position: 3.1388662131519274, duration: Some(20.0) }
+[ 177.024] ui: event Position { position: 4.144943310657596, duration: Some(20.0) }
+[ 178.034] ui: event Position { position: 5.151179138321996, duration: Some(20.0) }
+[ 179.058] ui: event Position { position: 6.181836734693878, duration: Some(20.0) }
+[ 180.069] ui: event Position { position: 7.189546485260771, duration: Some(20.0) }
+[ 181.088] ui: event Position { position: 8.221519274376417, duration: Some(20.0) }
+[ 182.098] ui: event Position { position: 9.234104308390023, duration: Some(20.0) }
+[ 183.118] ui: event Position { position: 10.265510204081632, duration: Some(20.0) }
+[ 183.906] ui: event Position { position: 11.018253968253969, duration: Some(20.0) }
+[ 184.935] ui: event Position { position: 12.052721088435375, duration: Some(20.0) }
+[ 185.942] ui: event Position { position: 13.058231292517007, duration: Some(20.0) }
+[ 186.970] ui: event Position { position: 14.090770975056689, duration: Some(20.0) }
+[ 187.985] ui: event Position { position: 15.097936507936508, duration: Some(20.0) }
+[ 189.014] ui: event Position { position: 16.133514739229025, duration: Some(20.0) }
+[ 189.873] audio: gapless switch to the next track
+[ 189.874] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 190.017] ui: event Position { position: 17.16560090702948, duration: Some(20.0) }
+[ 191.062] ui: event Position { position: 18.17541950113379, duration: Some(20.0) }
+[ 192.063] ui: event Position { position: 19.21356009070295, duration: Some(20.0) }
+[ 192.898] ui: event Advanced
+[ 192.900] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 192.908] audio: preloading 0.3 MB
+[ 192.918] audio: next track prepared
+[ 193.869] ui: event Position { position: 1.0077777777777779, duration: Some(20.0) }
+[ 194.894] ui: event Position { position: 2.0228571428571427, duration: Some(20.0) }
+[ 195.943] ui: event Position { position: 3.0542403628117913, duration: Some(20.0) }
+[ 196.970] ui: event Position { position: 4.084920634920635, duration: Some(20.0) }
+[ 197.978] ui: event Position { position: 5.091791383219955, duration: Some(20.0) }
+[ 198.992] ui: event Position { position: 6.1223356009070296, duration: Some(20.0) }
+[ 200.006] ui: event Position { position: 7.127437641723356, duration: Some(20.0) }
+[ 201.027] ui: event Position { position: 8.158231292517007, duration: Some(20.0) }
+[ 202.048] ui: event Position { position: 9.164875283446712, duration: Some(20.0) }
+[ 203.056] ui: event Position { position: 10.17095238095238, duration: Some(20.0) }
+[ 204.076] ui: event Position { position: 11.203990929705215, duration: Some(20.0) }
+[ 205.088] ui: event Position { position: 12.208843537414966, duration: Some(20.0) }
+[ 205.724] audio: load File("/home/runner/Music/Unitn/Aurora Borealis/Northern Lights/01 Polar Night.mp3")
+[ 205.724] audio: preloading 0.3 MB
+[ 205.724] audio: preloading 0.3 MB
+[ 205.742] ui: event State(Buffering)
+[ 205.744] audio: source ready, duration Some(20.0)
+[ 205.744] audio: next track prepared
+[ 205.744] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 205.782] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 205.782] ui: event State(Playing)
+[ 206.868] ui: event Position { position: 1.105827664399093, duration: Some(20.0) }
+[ 207.886] ui: event Position { position: 2.1361451247165535, duration: Some(20.0) }
+[ 208.911] ui: event Position { position: 3.164467120181406, duration: Some(20.0) }
+[ 209.938] ui: event Position { position: 4.171609977324263, duration: Some(20.0) }
+[ 210.967] ui: event Position { position: 5.177823129251701, duration: Some(20.0) }
+[ 211.975] ui: event Position { position: 6.209954648526077, duration: Some(20.0) }
+[ 212.997] ui: event Position { position: 7.218707482993198, duration: Some(20.0) }
+[ 214.005] ui: event Position { position: 8.251428571428571, duration: Some(20.0) }
+[ 214.760] ui: event Position { position: 9.00374149659864, duration: Some(20.0) }
+[ 215.811] ui: event Position { position: 10.034036281179139, duration: Some(20.0) }
+[ 216.828] ui: event Position { position: 11.064716553287981, duration: Some(20.0) }
+[ 217.845] ui: event Position { position: 12.09814058956916, duration: Some(20.0) }
+[ 218.876] ui: event Position { position: 13.103242630385488, duration: Some(20.0) }
+[ 219.901] ui: event Position { position: 14.13312925170068, duration: Some(20.0) }
+[ 220.901] ui: event Position { position: 15.143106575963719, duration: Some(20.0) }
+[ 221.911] ui: event Position { position: 16.17421768707483, duration: Some(20.0) }
+[ 222.750] audio: gapless switch to the next track
+[ 222.750] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 222.944] ui: event Position { position: 17.181315192743764, duration: Some(20.0) }
+[ 223.960] ui: event Position { position: 18.187324263038548, duration: Some(20.0) }
+[ 224.973] ui: event Position { position: 19.218616780045352, duration: Some(20.0) }
+[ 225.757] ui: event Advanced
+[ 225.758] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 225.765] audio: preloading 0.3 MB
+[ 225.775] audio: next track prepared
+[ 226.773] ui: event Position { position: 1.0031065759637188, duration: Some(20.0) }
+[ 227.806] ui: event Position { position: 2.0347619047619045, duration: Some(20.0) }
+[ 228.822] ui: event Position { position: 3.0387755102040814, duration: Some(20.0) }
+[ 229.840] ui: event Position { position: 4.073083900226758, duration: Some(20.0) }
+[ 230.865] ui: event Position { position: 5.083605442176871, duration: Some(20.0) }
+[ 231.886] ui: event Position { position: 6.114965986394558, duration: Some(20.0) }
+[ 232.907] ui: event Position { position: 7.1486394557823125, duration: Some(20.0) }
+[ 233.925] ui: event Position { position: 8.153424036281178, duration: Some(20.0) }
+[ 234.924] ui: event Position { position: 9.18342403628118, duration: Some(20.0) }
+[ 235.984] ui: event Position { position: 10.214399092970522, duration: Some(20.0) }
+[ 237.006] ui: event Position { position: 11.223310657596372, duration: Some(20.0) }
+[ 237.987] ui: event Position { position: 12.256530612244898, duration: Some(20.0) }
+[ 238.771] ui: event Position { position: 13.015804988662131, duration: Some(20.0) }
+[ 239.798] ui: event Position { position: 14.026167800453514, duration: Some(20.0) }
+[ 240.806] ui: event Position { position: 15.056530612244899, duration: Some(20.0) }
+[ 241.827] ui: event Position { position: 16.06111111111111, duration: Some(20.0) }
+[ 242.757] audio: gapless switch to the next track
+[ 242.757] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 242.867] ui: event Position { position: 17.092358276643992, duration: Some(20.0) }
+[ 243.864] ui: event Position { position: 18.121950113378684, duration: Some(20.0) }
+[ 244.916] ui: event Position { position: 19.13061224489796, duration: Some(20.0) }
+[ 245.765] ui: event Advanced
+[ 245.766] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 245.771] audio: preloading 0.3 MB
+[ 245.781] audio: next track prepared
+[ 246.947] ui: event Position { position: 1.1909750566893424, duration: Some(20.0) }
+[ 247.949] ui: event Position { position: 2.199229024943311, duration: Some(20.0) }
+[ 248.540] audio: load File("/home/runner/Music/Unitn/Aurora Borealis/Northern Lights/01 Polar Night.mp3")
+[ 248.540] audio: preloading 0.3 MB
+[ 248.540] audio: preloading 0.3 MB
+[ 248.557] ui: event State(Buffering)
+[ 248.560] audio: source ready, duration Some(20.0)
+[ 248.560] audio: next track prepared
+[ 248.560] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 248.602] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 248.602] ui: event State(Playing)
+[ 249.751] ui: event Position { position: 1.1589115646258503, duration: Some(20.0) }
+[ 250.762] ui: event Position { position: 2.165714285714286, duration: Some(20.0) }
+[ 251.784] ui: event Position { position: 3.2019501133786847, duration: Some(20.0) }
+[ 252.798] ui: event Position { position: 4.206190476190476, duration: Some(20.0) }
+[ 253.806] ui: event Position { position: 5.2391836734693875, duration: Some(20.0) }
+[ 254.821] ui: event Position { position: 6.248208616780046, duration: Some(20.0) }
+[ 255.592] ui: event Position { position: 7.007301587301587, duration: Some(20.0) }
+[ 256.606] ui: event Position { position: 8.039659863945579, duration: Some(20.0) }
+[ 257.615] ui: event Position { position: 9.048480725623582, duration: Some(20.0) }
+[ 258.667] ui: event Position { position: 10.055351473922903, duration: Some(20.0) }
+[ 259.685] ui: event Position { position: 11.08687074829932, duration: Some(20.0) }
+[ 260.691] ui: event Position { position: 12.116009070294785, duration: Some(20.0) }
+[ 261.741] ui: event Position { position: 13.145442176870748, duration: Some(20.0) }
+[ 262.764] ui: event Position { position: 14.161496598639456, duration: Some(20.0) }
+[ 263.776] ui: event Position { position: 15.168548752834466, duration: Some(20.0) }
+[ 264.790] ui: event Position { position: 16.199319727891158, duration: Some(20.0) }
+[ 265.576] audio: gapless switch to the next track
+[ 265.576] audio: first chunk 94 samples, 2 ch, 44100 Hz -> device 2 ch, 44100 Hz
+[ 265.805] ui: event Position { position: 17.203605442176872, duration: Some(20.0) }
+[ 266.826] ui: event Position { position: 18.234421768707485, duration: Some(20.0) }
+[ 267.843] ui: event Position { position: 19.242698412698413, duration: Some(20.0) }
+[ 268.622] ui: event Advanced
+[ 268.623] ui: event Position { position: 0.0, duration: Some(20.0) }
+[ 268.627] audio: preloading 0.3 MB
+[ 268.637] audio: next track prepared
+[ 269.631] ui: event Position { position: 1.0321541950113378, duration: Some(20.0) }
+[ 270.659] ui: event Position { position: 2.060453514739229, duration: Some(20.0) }
+[ 271.672] ui: event Position { position: 3.0680498866213153, duration: Some(20.0) }
+[ 272.682] ui: event Position { position: 4.099637188208617, duration: Some(20.0) }
+[ 273.697] ui: event Position { position: 5.107777777777778, duration: Some(20.0) }
+[ 274.731] ui: event Position { position: 6.139229024943311, duration: Some(20.0) }
+[ 275.752] ui: event Position { position: 7.169705215419501, duration: Some(20.0) }
+[ 276.779] ui: event Position { position: 8.172154195011338, duration: Some(20.0) }
+[ 277.802] ui: event Position { position: 9.20485260770975, duration: Some(20.0) }
+[ 278.788] ui: event Position { position: 10.20938775510204, duration: Some(20.0) }
+[ 279.839] ui: event Position { position: 11.240272108843538, duration: Some(20.0) }

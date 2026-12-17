@@ -1,0 +1,4 @@
+strong code: 25 characters
+link code: Some("NVRP")
+sign-in page: https://app.plex.tv/auth#?clientID=unitn-f92096dc5c899a8e&code=<code>&context%5Bdevice%5D%5Bproduct%5D=Unitn%20player
+RESULT plex sign-in: OK (strong code 25 chars, link code NVRP)
